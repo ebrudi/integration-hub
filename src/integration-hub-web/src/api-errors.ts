@@ -1,0 +1,12 @@
+/** Treat proxy HTML and structured validation diagnostics as untrusted plain text. */
+export function apiErrorMessage(status:number,body:string,language='en'):string {
+ const tr=language==='tr';
+ const common:Record<number,[string,string]>={0:['The network connection failed. Check that the local application is running and retry.','Ağ bağlantısı başarısız. Yerel uygulamanın çalıştığını kontrol edip tekrar deneyin.'],401:['Sign-in failed or your session expired. Please sign in again.','Giriş başarısız veya oturumunuz sona erdi. Lütfen tekrar giriş yapın.'],403:['You do not have permission for this action.','Bu işlem için yetkiniz yok.'],404:['The requested record was not found. Refresh the list and try again.','İstenen kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.'],409:['This action conflicts with the current record. Refresh and review it before retrying.','Bu işlem kaydın güncel durumuyla çakışıyor. Yenileyip inceleyerek tekrar deneyin.'],413:['The input exceeds the allowed size. Use a smaller document.','Girdi izin verilen boyutu aşıyor. Daha küçük bir belge kullanın.'],429:['Too many requests. Wait a minute and try again.','Çok fazla istek gönderildi. Bir dakika bekleyip tekrar deneyin.'],502:['The API is temporarily unreachable. Wait a moment, then retry.','API geçici olarak erişilemiyor. Biraz bekleyip tekrar deneyin.'],503:['The service is temporarily unavailable. Wait a moment, then retry.','Hizmet geçici olarak kullanılamıyor. Biraz bekleyip tekrar deneyin.'],504:['The service did not respond in time. Retry after checking its health.','Hizmet zamanında yanıt vermedi. Sağlık durumunu kontrol edip tekrar deneyin.']};
+ const fallback=common[status]?.[tr?1:0]||(tr?'İstek tamamlanamadı. Girdiyi kontrol edip tekrar deneyin.':'The request could not be completed. Check the input and try again.');
+ if(status>=500||status===401||status===403||status===429)return fallback;
+ let detail=body.slice(0,4096);
+ try{const parsed:unknown=JSON.parse(detail);if(parsed&&typeof parsed==='object'){const p=parsed as Record<string,unknown>;detail=[p['detail'],p['error'],p['title']].find(value=>typeof value==='string') as string||''}}catch{}
+ if(!detail.trim()||/<\s*!?\s*(doctype|html|head|body|script|style)\b/i.test(detail))return fallback;
+ detail=detail.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').trim();
+ return fallback+' '+(tr?'Ayrıntı: ':'Details: ')+detail;
+}

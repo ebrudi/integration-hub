@@ -1,5 +1,6 @@
 export interface Message {
  id:string;
+ origin?:string;workflowExecutionId?:string;
  correlationId:string;
  source:string;
  target:string;

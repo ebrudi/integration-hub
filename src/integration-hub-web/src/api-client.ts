@@ -1,4 +1,5 @@
 import {Injectable} from '@angular/core';
+import {apiErrorMessage} from './api-errors';
 
 export class ApiError extends Error {
  constructor(public readonly status:number,message:string){super(message)}
@@ -9,17 +10,16 @@ export class ApiError extends Error {
 export class ApiClient {
  onUnauthorized?:()=>void;
  async request(path:string,token:string,body?:unknown):Promise<any>{
-  const response=await fetch('/api'+path,{
+  let response:Response;try{response=await fetch('/api'+path,{
    method:body===undefined?'GET':'POST',
    headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
    ...(body===undefined?{}:{body:JSON.stringify(body)})
-  });
+  })}catch{throw new ApiError(0,apiErrorMessage(0,'',document.documentElement.lang))}
   if(!response.ok){
    if(response.status===401&&token)this.onUnauthorized?.();
-   let detail=(await response.text()).slice(0,4096);
-   try{const problem=JSON.parse(detail);detail=problem.detail||problem.title||problem.error||detail}catch{}
-   throw new ApiError(response.status,detail||'Request failed ('+response.status+')');
+   throw new ApiError(response.status,apiErrorMessage(response.status,await response.text(),document.documentElement.lang));
   }
-  return response.status===204?null:response.json();
+  if(response.status===204)return null;
+  try{return await response.json()}catch{throw new ApiError(502,apiErrorMessage(502,'',document.documentElement.lang))}
  }
 }
