@@ -14,3 +14,9 @@ artifacts/
 *.user
 # Build logs outside artifacts can be large; do not commit generated logs.
 *-build-*.log
+**/.tools/
+.cache/
+*.log
+**/.aot/
+tests/e2e/results.json
+tests/e2e/artifacts/

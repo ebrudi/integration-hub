@@ -1,4 +1,4 @@
-# ADR 002 — Development deployment and connector boundary
+# ADR 002 â€” Development deployment and connector boundary
 Status: accepted, 2026-11-26.
 
 Compose is a local Development demonstration, with explicit synthetic credentials and loopback API/UI ports. PostgreSQL, RabbitMQ and mock ERP have no host-published ports. Persistent named volumes preserve data across restart; Stop.ps1 does not delete volumes. Environment overrides are supported without storing actual secrets in Git.

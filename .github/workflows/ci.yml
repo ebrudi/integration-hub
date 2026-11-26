@@ -12,10 +12,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.402'
-      - run: dotnet restore IntegrationHub.slnx
+      - run: dotnet restore IntegrationHub.slnx --locked-mode
       - run: dotnet build IntegrationHub.slnx --no-restore --configuration Release
       - run: dotnet test IntegrationHub.slnx --no-build --configuration Release --logger trx
-      - run: dotnet list IntegrationHub.slnx package --vulnerable --include-transitive
+      - name: Audit restored NuGet graph
+        shell: pwsh
+        run: ./scripts/Audit-Dependencies.ps1
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -37,9 +39,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --build -d --wait --wait-timeout 240
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
       - name: Authenticated integration smoke
-        shell: pwsh
-        run: ./scripts/Smoke.ps1
+        run: node scripts/smoke.mjs
+      - name: ERP runtime contract
+        run: docker compose exec -T erp-mock python - < tests/erp-mock/test_http.py
+      - run: npm ci
+        working-directory: src/integration-hub-web
+      - run: npx playwright install --with-deps chromium
+        working-directory: src/integration-hub-web
+      - run: npx playwright test
+        working-directory: src/integration-hub-web
+        env:
+          NODE_PATH: ${{ github.workspace }}/src/integration-hub-web/node_modules
       - if: failure()
         run: docker compose logs
       - if: always()

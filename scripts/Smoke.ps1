@@ -30,6 +30,8 @@ Assert-HttpStatus POST '/api/auth/login' @{username='admin';password='incorrect'
 $login = Call-Api POST '/api/auth/login' @{username='admin';password=$password}
 $auth = @{Authorization="Bearer $($login.token)"}
 Assert ($login.role -eq 'Admin') 'Admin development login'
+Assert-HttpStatus POST '/api/mappings' @{name='Invalid null rules';rules=$null} $auth 400
+Assert-HttpStatus POST '/api/mappings/preview' @{payload='{}';sourceFormat='JSON';rules=@(@{target='x';operation='eval'})} $auth 400
 $viewer = Call-Api POST '/api/auth/login' @{username='viewer';password=$password}
 $viewerAuth = @{Authorization="Bearer $($viewer.token)"}
 Assert-HttpStatus POST '/api/messages' @{source='test';target='test';sourceFormat='JSON';targetFormat='XML';payload='{}'} $viewerAuth 403
@@ -78,4 +80,3 @@ $receipts = & $docker compose exec -T erp-mock python -c "import json,urllib.req
 if ($LASTEXITCODE -ne 0) { throw 'ERP receipt inspection failed.' }
 Assert ($receipts -match [regex]::Escape($order.id)) 'Local ERP receipt matches durable message ID'
 Write-Host 'Authenticated smoke suite completed.'
-

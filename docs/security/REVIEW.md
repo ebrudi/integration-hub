@@ -1,4 +1,4 @@
-﻿# Interim source security review
+# Interim source security review
 
 Reviewed 2026-11-26 during active implementation. This is a source review, not a penetration test or production-readiness certificate. Owners were notified directly; remediation status must be rechecked against final code and actual tests.
 
@@ -55,3 +55,37 @@ Exit0; no known vulnerable packages reported by configured sources. SEC-01 depen
 Additional observed limitation: ERP mock deduplicates with an in-memory dictionary protected by a lock. This prevents concurrent duplicate submissions during one process lifetime, but receipts/deduplication are lost on restart. Durable exactly-once delivery is not guaranteed.
 
 Additional owner feedback: Worker initially used default HTTP redirect/timeout policy, unlike API. Backend notified to align both policies. Keep SEC-02, SEC-03..07 pending until concrete follow-up review/tests.
+
+## Source follow-up after owner fixes
+
+Observed in current source (runtime validation still tracked separately):
+
+- SEC-02 outbound stable header now uses immutable message ID, with database row locking and state recheck. Mock restart durability limitation remains.
+- SEC-03 corrected payload now passes into processor and is assigned after ReloadAsync.
+- SEC-04 timeout exceptions are caught when caller cancellation is not requested; worker and API now both configure10-second timeout and no redirects.
+- SEC-06 three-attempt cap now appears inside processing lock and retry endpoint.
+- SEC-07 login and message submit null strings are guarded; mapping request/rule null values still need hardening.
+- SEC-05 field100,000-character and serialized output2,000,000-character checks added. Output cap is checked after full allocation. Concatenation can still multiply repeated input references/separators before cap; owner notified to add per-rule and cumulative expansion bounds.
+
+No runtime attack or concurrency result is implied by these source observations.
+
+## QA acceptance follow-up
+
+- API health request to http://localhost:5180/health during this review could not connect; no runtime API result is claimed from that attempt.
+- Source review found preview null payload/sourceFormat, null mapping entries, partner null fields and numeric overflow can produce500 instead of controlled400. Backend notified for targeted validation; submit/login null guards already exist.
+- Frontend owner addressed discovered top-level source-path rendering, retry button after exhausted attempts, stale logout state and added saved mapping selection for message submission. Browser acceptance still needs a real run.
+- Mapping concatenation now builds through a bounded StringBuilder with100,000-character field cap and cumulative2,000,000-character serialized mapping budget; the earlier repeated-concat allocation bypass is addressed in source. No stress benchmark run by reviewer.
+- XML/JSON are not type/namespace-preserving round trips: XML local names discard namespace URI/prefix; JSON null serializes xsi:nil but XML parser does not reconstruct null; empty arrays disappear when serialized as XML child properties; mixed-content text is dropped when elements exist. README states lossy scope. Tests should not imply lossless namespace preservation merely because namespaced input is accepted.
+- CSV values beginning `=`, `+`, `-` or `@` are preserved, including when quoted. The application displays text and does not itself evaluate spreadsheet formulas. If CSV is later downloaded/opened in spreadsheet software, introduce an explicit spreadsheet-safe export mode rather than silently corrupting transformation data. No spreadsheet export feature was observed.
+- EDIFACT and X12 remain unimplemented engine formats; fixture presence is not parsing support.
+- Direct test reference SSH.NET2025.1.0 was found to have two high advisories on official NuGet; owner updated manifest2026.0.1. Final restored-graph audit pending. Earlier clean API audit did not cover this newly changed integration-test graph.
+
+## Final source update from backend
+
+Backend reports unit12/12 and current API/integration-test vulnerability scans clear; actual command evidence belongs to TEST_REPORT. Source now handles `xsi:nil=true` as JSON null and rejects ambiguous attribute local names. The earlier null round-trip limitation for xsi:nil has therefore been addressed. Namespace URI/prefix and mixed-content/empty-array lossiness remain. Source pending-message recovery was added; restart behavior still requires integration verification.
+
+## Advanced mapping verification checkpoint
+
+The advanced mapping source was reviewed after implementation. Date input uses a complete-calendar TryParseExact whitelist with explicit offset preservation/default UTC; output formats are whitelisted. Addition/multiplication use invariant decimal parsing with checked overflow. Boolean accepts exact lowercase true/false. Conditional JSON permits exactly three unique ordinal string keys, has100,000-character/depth4 bounds, and returns literal strings through ordinal equality. Configuration validation no longer executes rules against empty sample data, and duplicate/ancestor target paths are rejected. No arbitrary code or new dependency was introduced.
+
+Root reported actual final commands at this checkpoint: `Test.cmd` passed63 backend unit tests,3 PostgreSQL integration tests,3 frontend unit tests,31 API smoke assertions and6 ERP tests; `E2E.cmd` passed5 real-browser tests in11.1seconds, including advanced mapping preview. Restart verification preserved26 messages and10 mapping versions. These are scoped observed test results supplied by the coordinating agent; the authoritative command details and artifacts remain in TEST_REPORT. They are not a penetration test, exhaustive fuzzing result or production security certification.

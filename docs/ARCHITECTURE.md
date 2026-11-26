@@ -8,9 +8,9 @@ flowchart LR
   Application --> Domain
   API --> Infrastructure
   Infrastructure --> DB[(PostgreSQL)]
-  Infrastructure --> MQ[RabbitMQ]
+  Infrastructure -. planned .-> MQ[RabbitMQ]
   Worker[Background worker] --> DB
-  Worker --> MQ
+  Worker -. planned .-> MQ
   Worker --> ERP[Local synthetic ERP]
 ```
 
@@ -24,3 +24,6 @@ See ADRs for decisions. Diagram shows intended MVP boundaries; implemented trans
 - https://dotnet.microsoft.com/en-us/platform/support/policy
 
 Use container Node 22 for Angular 21 because host Node 20.18 does not satisfy its supported minimum. Package lock files record resolved versions. License approval remains pending; no project license is granted by this repository yet.
+
+## Implemented processing boundary
+Message submission persists then transforms synchronously in the API. The separate worker polls PostgreSQL for scheduled failed ERP deliveries. RabbitMQ is provisioned but has no publisher/consumer integration yet; broker dispatch and DLQ remain Phase4 work. API/worker share the infrastructure processor, which locks message rows and rechecks state before processing. A stable message ID is sent to the local ERP as its idempotency key. Mock receipt durability is limited to its process lifetime.

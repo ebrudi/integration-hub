@@ -5,3 +5,12 @@
 .git
 .env
 artifacts
+**/.tools
+artifacts-build-*.log
+**/test-results
+**/playwright-report
+**/.cache
+.env.*
+!.env.example
+tests/e2e/results.json
+tests/e2e/artifacts

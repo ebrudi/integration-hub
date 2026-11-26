@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const base=process.env.API_URL||'http://localhost:5180';
+const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'admin',password:process.env.DEMO_PASSWORD||'IntegrationHub!2026_Local'})});
+assert.equal(login.status,200);const {token}=await login.json();
+async function read(path){
+ for(let attempt=0;attempt<4;attempt++){
+  try{const r=await fetch(base+path,{headers:{Authorization:`Bearer ${token}`,Connection:'close'},signal:AbortSignal.timeout(5000)});assert.equal(r.status,200);return await r.json();}
+  catch(error){if(attempt===3)throw error;await new Promise(resolve=>setTimeout(resolve,250));}
+ }
+}
+const before=await read('/api/dashboard');
+const mappings=await read('/api/mappings');
+const docker=process.env.DOCKER_EXE||(process.platform==='win32'?'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe':'docker');
+function compose(args){const p=spawnSync(docker,['compose',...args],{cwd:root,encoding:'utf8',timeout:120000});process.stdout.write(p.stdout||'');process.stderr.write(p.stderr||'');assert.equal(p.status,0,p.error?.message||p.stderr);}
+compose(['restart','postgres','api','worker']);
+compose(['up','-d','--wait','--wait-timeout','90','api','worker','web']);
+const after=await read('/api/dashboard');const restored=await read('/api/mappings');
+assert.equal(after.total,before.total,'Messages must survive service restart');
+assert.deepEqual(restored.map(x=>x.id).sort(),mappings.map(x=>x.id).sort(),'Mapping versions must survive restart');
+console.log(`PASS service-restart persistence: ${after.total} messages and ${restored.length} immutable mapping versions retained.`);
