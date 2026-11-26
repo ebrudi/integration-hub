@@ -1,25 +1,17 @@
 # Release preparation
 
-Target ebrudi/integration-hub, proposed v0.1.0-beta. Unpublished; no remote, push, release tag or final source license created. Overall status: **HOLD**, see [current gates](RELEASE_READINESS.md).
+Target ebrudi/integration-hub, proposed v0.1.0-beta. **Unpublished, HOLD**. No remote repository, push/tag/release or final source license exists.
 
-## Actual stages
+The reviewable package includes English/Turkish READMEs, actual synthetic PNGs, architecture/ADRs/Mermaid, six local demos, the saved-mapping journey, API examples, security/troubleshooting/contribution guides, changelog, exact dependency notices and SHA-pinned GitHub Actions. Generated credentials, backup archives, databases, scanner DBs and traces stay ignored.
 
-Original 14 commits remain intact. Phase IV source commit7da4bcc adds retention/key-provider/cron/CSV fixes with 313 unit/16 integration proof. Commitda3619d adds encrypted recovery/TLS/isolated install and lighter ERP probe. Commit9f80f00 orders timelines/verifies proxy restart, and9cbc6a9 contains the verified UI/browser/screenshots. The final documentation stage is in actual git log; no future hash is invented.
+Phase V local source milestones include 5199a66 for actual workflow monitoring and f766273 for saved-version feedback/catalogs/drafts and 23-case browser proof. Subsequent hardening/operations/docs hashes are recorded in actual git log; no future hash or fake history is invented. Full regression/failures: [TEST_REPORT](TEST_REPORT.md).
 
-The original 473 suite members were rerun, with a corrected real protocol test image-build adapter. Current exact results, earlier failures and new checks belong to [TEST_REPORT](TEST_REPORT.md). Local tests do not establish hosted CI or production readiness.
+Exact seven deployed images now match reviewed scans with zero Critical/High; remaining findings and support limitations remain documented. Owner review is still needed for Git author attribution, historical screenshot business metadata, local task-helper log cleanup, final MIT/Apache-2.0 choice and publication scope. No history rewrite or cleanup is automatic.
 
-## Reviewable publication package
+[Release draft](phase-v/RELEASE_NOTES.md), [user journey](phase-v/USER_JOURNEY.md), [release gates](RELEASE_READINESS.md) and [publish checklist](GITHUB_PUBLISH_CHECKLIST.md) provide the concrete review package. Apache-2.0 is recommended for its explicit patent terms; dependencies retain their own obligations. Hosted CI has not run and no success badge is claimed.
 
-English/Turkish READMEs, actual PNGs, architecture/ADRs/Mermaid, A-F demo guide, API examples, troubleshooting/security/contribution/changelog, dependency notices and a read-only GitHub Actions definition are present. New encrypted backup/restore/TLS/clean-install scripts are local/isolated, not paid services. Generated keys/config/backups/logs/traces/scanner DBs stay ignored.
-
-[MIT/Apache comparison](phase-iv/LICENSE_REVIEW.md) recommends Apache-2.0 for its explicit patent terms, subject to owner choice. Third-party obligations including mock dependencies remain independent. No final LICENSE was added.
-
-Repository description: B2B integration workspace with .NET10, Angular, bounded visual workflows, safe mapping, RabbitMQ outbox and scoped EDI inspection.
+Description: B2B integration workspace with .NET10, Angular, visual workflows, safe mapping, RabbitMQ outbox and scoped EDI inspection.
 
 Topics: b2b-integration, dotnet, angular, postgresql, rabbitmq, data-mapping, middleware, docker-compose, clean-architecture.
 
-## Gates before external writes
-
-OS image scans are BLOCKED; no vulnerability clearance is claimed. One non-noreply Git author identity requires owner privacy review. Hosted CI is unobserved; no passing badge. Owner must approve final license, repository/visibility/contents, push and public release separately. Never rewrite history or change global Git identity automatically.
-
-Use [GITHUB_PUBLISH_CHECKLIST](GITHUB_PUBLISH_CHECKLIST.md) before requesting concrete final approval. No executable publication commands are needed while blockers remain.
+A local beta is not production certification. Full broker restore, independent clean-machine install, HA/KMS/rotation/public TLS/offsite DR and representative sustained capacity remain outside the verified scope.

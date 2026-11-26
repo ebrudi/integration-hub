@@ -4,7 +4,7 @@
 
 **Yayın hazırlığı: v0.1.0-beta — yayımlanmadı.** Tüm demo verileri sentetiktir. Public repository oluşturulmadı, push yapılmadı, ücretli servis kullanılmadı ve nihai proje lisansı seçilmedi.
 
-Yerel doğrulama: **544 test/kontrol** (495 regresyon + 49 operasyon), **yedi sağlıklı servis** ve **60 gerçek ekran görüntüsü**. Kanıtlar [test raporunda](docs/TEST_REPORT.md) ve [yayın kapılarında](docs/RELEASE_READINESS.md). OS image taraması **BLOCKED**; NuGet/npm ve10 sabit Python sürümünün kontrol edilen kaynaklarında advisory bildirilmedi. Üretime hazırlık veya sıfır açık iddiası yoktur.
+Yerel doğrulama: **579 test/kontrol** başarılı: 313 backend unit, 23 integration, 19 frontend unit ve 23 gerçek Chrome testi dahil. Yedi güncel servis sağlıklı; 67 gerçek PNG mevcut. Kullanıcının beş kurallı mapping kaydı korundu. Çalışan yedi image için **kritik/yüksek bulgu yok**; 67 orta, 28 düşük ve bir sınıflandırılmamış bulgu sürüyor. Tam sonuçlar [test raporunda](docs/TEST_REPORT.md), sınırlar [yayın kapılarında](docs/RELEASE_READINESS.md). Gizlilik, lisans ve yayın onayları bekleniyor; üretim veya sıfır açık iddiası yoktur.
 
 [English](README.md) · [Gerçek test sonuçları](docs/TEST_REPORT.md) · [API örnekleri](docs/API_EXAMPLES.md) · [Altı demo](docs/DEMO_WALKTHROUGH.md) · [Sorun giderme](docs/TROUBLESHOOTING.md)
 
@@ -12,8 +12,8 @@ Yerel doğrulama: **544 test/kontrol** (495 regresyon + 49 operasyon), **yedi sa
 
 | Çalışma alanı | Yetenekler |
 |---|---|
-| Workflow Designer | On altı düğüm türü, sürükle-bırak, bağlantı düzenleme, zoom/pan/minimap, undo/redo, doğrulama, değiştirilemez sürümler, gerçek yürütme ve maskelenmiş düğüm geçmişi |
-| Mapping Studio | On dört sınırlı işlem, iç içe alan ağaçları, array/lookup, önizleme ve test verisi, sürümleme, doğrulanan JSON içe/dışa aktarma |
+| Workflow Designer | On altı düğüm türü, görsel bağlantılar, zoom/pan/minimap, undo/redo, sürümleme ve gerçek yürütme; ad/sürümle mapping seçimi, connection/schema katalogları, oturumda taslak koruma ve gerçek Message Monitor sonucuna bağlantı |
+| Mapping Studio | On dört sınırlı işlem, iç içe ağaçlar, array/lookup, test/önizleme ve sürümleme; görünür yükleme bildirimi, editöre kaydırma/odak ve kopyalanabilir sürüm kimliği |
 | Mesajlaşma | Transactional PostgreSQL outbox, RabbitMQ quorum kuyruklar, publisher confirm, kalıcı işlem sonrası ACK, artan retry gecikmesi, DLQ ve generation tabanlı tekrar koruması |
 | Bağlantılar | Gerçek yerel HTTP GET/POST/PUT/PATCH/DELETE; SOAP 1.1/1.2 Echo/Fault ve bağımsız WSDL inceleme; FTP/SFTP dosya listeleme/yükleme/indirme ve ad filtreleme |
 | EDI Editör | ORDERS/INVOIC/DESADV/ORDRSP D96A ve X12 850/810/856/997 004010 için sekiz sentetik profil; yapısal doğrulama, görsel alan düzenleme, JSON/XML, serileştirme ve eşleme |
@@ -67,7 +67,7 @@ node scripts/production-security-check.mjs
 
 Yoğun giriş yapan test paketlerini sırayla çalıştırın. Testler sunucunun hız sınırını korur. Container testleri izole yerel kaynaklar kullanır; normal başlangıç/test işlemi proje verilerini sıfırlamaz. GitHub Actions tanımlıdır; gözlemlenmiş uzak CI sonucu olmadan başarılı CI iddiası yoktur.
 
-Küçük yerel ölçüm:20 istekte API p95 **18,94 ms**; dört eşzamanlı gönderimle sekiz gerçek broker işi **3,663 sn** içinde tamamlandı. Bu sonuçlar üretim kapasitesi/SLO kanıtı değildir; [ortam ve sonuçlar](docs/phase-iv/PERFORMANCE.md).
+Küçük yerel ölçüm: izole güncel ortamda 20 istekte API p95 **13,89 ms**; dört eşzamanlı gönderimle sekiz gerçek broker işi **2,193 sn** içinde tamamlandı. Üretim kapasitesi/SLO kanıtı değildir; [ortam ve sonuçlar](docs/phase-v/PERFORMANCE.md).
 
 ## Mimari ve sınırlar
 
@@ -110,7 +110,7 @@ Apache-2.0 öneridir; nihai karar verilmemiştir ve kaynak kod için lisans hakk
 
 ## Phase IV kalite ve yayın denetimi
 
-Güncel sonuçların kaynağı [test raporu](docs/TEST_REPORT.md) ve [yayın kapılarıdır](docs/RELEASE_READINESS.md). Önceki473 kontrol/28 ekran görüntüsü Phase III tarihsel sonucudur. OS image taraması **BLOCKED**; Python advisory yenilemesi resmi PyPI kaynağından tamamlandı. Sıfır açık veya üretime hazırlık iddiası yoktur.
+Güncel sonuçların kaynağı [test raporu](docs/TEST_REPORT.md) ve [yayın kapılarıdır](docs/RELEASE_READINESS.md). Önceki473 kontrol/28 ekran görüntüsü Phase III tarihsel sonucudur. Yedi güncel image için kritik/yüksek bulgu yok; kalan riskler SECURITY_AUDIT dosyasında. Python advisory yenilemesi resmi PyPI kaynağından tamamlandı. Sıfır açık veya üretime hazırlık iddiası yoktur.
 
 [Şifreli yedekleme ve izole geri yükleme](docs/phase-iv/BACKUP_RESTORE.md), [yerel TLS/DR örnekleri](docs/phase-iv/PRODUCTION_OPERATIONS.md), [temiz kurulum doğrulaması](docs/phase-iv/CLEAN_INSTALL.md) ve [retention rehberi](docs/phase-iv/RETENTION.md) gerçek kapsamı açıklar. Retention varsayılan olarak kapalıdır; Admin önizlemesi ve süreli açık onayla en fazla50 kaydın içeriği temizlenebilir. Kimlik/idempotency/audit korunur; ana ortamda temizlik testi yapılmaz.
 

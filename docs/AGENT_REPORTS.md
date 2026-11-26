@@ -1,22 +1,20 @@
 # Agent reports
 
-Updated 2026-11-26. Phase IV used root plus **three actual child agents**, with four concurrency slots. Eleven requested disciplines were grouped into real work packages; no eleven-agent claim.
+Updated 2026-11-27. Phase V used root plus **three actual child agents** within four concurrency slots. Requested specialist roles were grouped; no fictitious eleven-agent claim.
 
-| Actual agent | Disciplines / ownership | Independent review |
+| Actual agent | Ownership and disciplines | Independent review/evidence |
 |---|---|---|
-| root |Senior Architecture, Backend/Database, QA orchestration, Release Manager/Writer; retention policy/API/tests, cron/CSV fixes, shared Program/Compose/CI, final reports/Git |Protocol encryption/key-provider, backup/TLS/restore boundaries, integration and final evidence |
-| phase4_security |Security, Independent Code Review, release/license QA; scanner/advisory/publication scripts, key-provider abstraction/protocol DI and tests |Other agents' retention, scheduler/schema/protocol/auth; publication history and notices |
-| phase4_operations |Integration, Database, DevOps, operational QA; backup/restore/TLS/DR, protocol fixture build fix, unique-project clean install |Other agents' cron/CSV validators and broker/backup recovery assumptions |
-| phase4_ui |UI/UX Auditor, Frontend, browser QA; web/E2E/screenshots and visual evidence |Earlier agents' keyboard, layout, busy/role/preview states and localization |
+| root | Architecture, backend/database workflow monitoring, release orchestration, final reports/Git | Reviewed frontend draft/role/error contract, operations safety and scanner scope; final313/23 backend,31/36/46 API and measured performance |
+| phase4_ui | Frontend/UI/UX, tests/e2e/phase5-user.spec.ts, screenshots, phase-v/UI.md | Real owner five-rule journey plus isolated23 Chrome,19 frontend units,180-view matrix; current raster audit |
+| phase4_operations | QA/Integration/Database/DevOps, preservation/rollout/isolated fixtures/scripts, phase-v/QA.md and ISOLATED.md | Reviewed root's durable monitor/no-duplicate design; seven PostgreSQL tests,24 runtime assertions,49 operations+9 identity+6 ERP; preserved main state |
+| phase4_security | Independent security/code/license/privacy review, advisory/scan/index scripts, phase-v/SECURITY.md and LICENSE_PRIVACY.md, third-party notices | Reviewed other agents' frontend/security boundaries, official DB integrity and exact seven deployed image identities, staged/history/license inventory |
 
-Ownership was explicit in phase-iv/OWNERSHIP.md. Root granted narrow protocol/DI and test-fixture changes; shared files stayed coordinated. Main auth-heavy API/browser/persistence windows were handed off; source freezes and SDK builds coordinated. Security agent reviewed root retention rather than only its own code. Operations found cron wildcard-day and header-only CSV bugs; root fixed and added meaningful regressions.
+File ownership was explicit. Shared Compose/backend/root reports stayed root-owned; test/runtime windows were serialized. Source freezes preceded final builds/browser tests. UI used synthetic isolated public captures and kept actual owner proof ignored; no owner mapping version was edited. Operations found the real missing monitor contract, reviewed backend behavior and added independent database/runtime assertions rather than validating only its own code.
 
-## Actual evidence
+Final local results: **579=506 regression+49 operations+24 new runtime**; seven healthy main services;67 genuine PNGs.313 backend units,23 integration,19 frontend units,23 Chrome and31/36/46 API pass. Native persistence retained181 messages/81 mapping versions, all65 ERP receipt contents and stable broker/volume identities. Exact scan records match all seven running images:0Critical/0High,67Medium/28Low/oneUnknown remain.
 
-Final observed evidence:313 backend unit/16 integration,17 frontend unit/21 real Chrome,31+36+46 API,9 production and6 ERP cases passed. Defined regression495 plus49 operational checks totals544; repeated fresh-stack112 assertions are not double counted.60 actual PNGs include32 new, and180 new viewport/theme/language combinations passed. Current main proxy/persistence retained152 messages/66 mapping versions. Exact artifacts and scope belong to TEST_REPORT.
+Actual Phase V commits before the final documentation checkpoint:5199a66 backend monitor;f766273 frontend/browser;ce2509f image hardening/scanner/notices;953556f isolated operations/state preservation. Inspect git log for the final documentation hash. No fabricated commits/test results.
 
-Earlier protocol fixture image build failed; same Dockerfile direct build passed and the test adapter was corrected without changing transport/security assertions. Root accidentally overlapped npm installation with E2E module loading, then reran sequentially. Fresh-install harness first retained a resolved main network name, then corrected names/ownership assertions; a later constrained startup health timeout was recorded. No failures were hidden by lowering security/business criteria.
+Earlier failed fixtures/downloads/API-recreation attempts and PowerShell native-status ambiguity remain in TEST_REPORT and independent reports. A broker helper's default Docker logging could retain a local raw archive; no cleanup was authorized, stopped helpers remain, future helpers disable logging. Old3.65GB Grype scratch is untouched. Historical PNG business metadata/Git author privacy, final license and public repository/push remain owner gates. No other project/global/Codex/paid-service change occurred.
 
-Security scans: NuGet/npm and10 exact Python pins report zero entries in checked feeds. Initial Python TLS failures were resolved using strict-HTTPS Windows curl. OS assessment remains BLOCKED,0/7 images: three official Trivy mirrors failed; one bounded Grype archive attempt stopped on low speed. The existing SQLite passes read-only structure/age checks but lacks authenticated upstream content evidence. No TLS/hash/age bypass, original scratch mutation or deletion occurred. Git author privacy remains an owner gate.
-
-Actual local source commits:7da4bcc core;da3619d recovery;9f80f00 timeline/proxy;9cbc6a9 UI/browser/screenshots. The final docs/security/CI checkpoint follows in actual git log. No push, public repository, source license, history rewrite, paid service, global Node/Codex change or other-project modification occurred. Historical Phase II/III ownership reports remain in their phase directories.
+Historical Phase II-IV reports remain in phase directories and archived test reports; their older BLOCKED scan verdicts describe their time, not the now-verified Phase V fleet.

@@ -1,6 +1,6 @@
 # Backlog
 
-Updated 2026-11-26. Phase IV acceptance evidence: TEST_REPORT and phase-iv reports.
+Updated 2026-11-27. Phase IV acceptance evidence: TEST_REPORT and phase-iv reports.
 
 ## Implemented and locally verified
 
@@ -16,7 +16,7 @@ Updated 2026-11-26. Phase IV acceptance evidence: TEST_REPORT and phase-iv repor
 
 ## Remaining acceptance
 
-1. P0 Complete verified current advisory DB and seven OS image scans; retain current three-feed audit evidence and refresh before release when needed.
+1. P0 Keep verified current advisory DB/seven deployed-image scans fresh; zero Critical/High now verified, residual findings and RabbitMQ support upgrade remain tracked.
 2. P0 Owner license/author privacy/repository/visibility/push/release decisions; no automatic history rewrite.
 3. P1 Observed hosted CI and independent clean-machine human installation.
 4. P1 Production KMS/rotation/owner provisioning, public TLS, coordinated full-state/offsite DR and representative capacity/HA.
@@ -25,3 +25,7 @@ Updated 2026-11-26. Phase IV acceptance evidence: TEST_REPORT and phase-iv repor
 7. Housekeeping: preserve ignored3.65 GB scanner scratch after previous cleanup rejection unless applicable owner approval changes.
 
 Do not erase main data for tests, delete foreign resources, relax security to pass tests or infer completion from source alone.
+
+## Phase V verified increment
+
+Saved mapping load/ID feedback, named mapping/connection/schema choices, session workflow drafts and actual workflow-to-monitor identity pass regression.579 tests/checks,67 genuine PNGs and7 healthy patched services. Existing81 mapping versions and65 ERP receipts are preserved. Advisory DB authenticity and all7 exact deployed-image scans now PASS within feed scope;0Critical/0High. Owner author/historical-screenshot privacy, helper-log cleanup, final license and publication remain BLOCKED; hosted CI remains NOT TESTED.

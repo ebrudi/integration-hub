@@ -45,6 +45,12 @@ JWT validation includes current database account status/role/security version. A
 
 ## Runtime
 
-SDK 10.0.402 and exact package locks; Angular21 builds with Docker Node 22.22.0, leaving host 20.18.0 untouched. Only127.0.0.1 ports4280/5180 are published. Seven project services use health checks, persistent data where needed, restart policies and CPU/memory caps. API/worker/web/ERP/protocol mock are nonroot, read-only, cap-dropALL/no-new-privileges; standard database/broker images retain their required startup permissions. Production override requires private values but is not a certified deployment. Local TLS and encrypted backup/isolated restore rehearsals are documented in phase-iv. Production key rotation/KMS, full DR, OS image review and representative capacity remain gates.
+SDK 10.0.402 and exact package locks; Angular21 builds with Docker Node 22.22.0, leaving host 20.18.0 untouched. Only127.0.0.1 ports4280/5180 are published. Seven project services use health checks, persistent data where needed, restart policies and CPU/memory caps. API/worker/web/ERP/protocol mock are nonroot, read-only, cap-dropALL/no-new-privileges; standard database/broker images retain their required startup permissions. Production override requires private values but is not a certified deployment. Local TLS and encrypted backup/isolated restore rehearsals are documented in phase-iv. Production key rotation/KMS, full DR and representative capacity remain gates; current seven-image assessment is in SECURITY_AUDIT.
 
 Phase IV key retrieval uses ICredentialKeyProvider with cancellation and zeroed disposable key material. The local file provider preserves the existing v1 envelopes and read-only key-volume boundary; no cloud implementation exists. Retention approvals use process-local HMAC and transactional policy/eligibility/replay checks, with a maximum50-record batch and execution disabled by default.
+
+## Phase V workflow observation and image supply chain
+
+Each new real workflow execution is atomically paired with one masked workflow-origin monitored message. Actual node/terminal outcomes update that identity; legacy outbox/dispatcher/processor/replay reject it, preventing duplicate Send. Interrupted recovery fences late completion without replaying side effects. Historical runs are not backfilled. See [ADR0011](adr/0011-workflow-monitoring-identity.md).
+
+Final pinned images have verified official advisory DB/layer evidence and exact live platform/config matches. PostgreSQL helper uses pinned Go and a signed same-branch Alpine patch; unused Python installers stay out of runtime stages. Main broker hostname is stable for persisted node identity. Remaining findings, amd64/support limits and owner publication gates remain in SECURITY_AUDIT.

@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-11-26. The local beta and production/enterprise ambitions have separate acceptance gates.
+Updated 2026-11-27. The local beta and production/enterprise ambitions have separate acceptance gates.
 
 | Area | Local delivery | Remaining |
 |---|---|---|
@@ -15,3 +15,7 @@ Updated 2026-11-26. The local beta and production/enterprise ambitions have sepa
 | Release |Independent audit, actual tests/screenshots/notices/local CI definition|OS image scan blocked, owner privacy/license/publication decisions, observed hosted CI |
 
 Exact counts/evidence: TEST_REPORT. Current gates: RELEASE_READINESS. No source LICENSE, public push or paid service has been authorized.
+
+## Phase V verified increment
+
+Saved mapping load/ID feedback, named mapping/connection/schema choices, session workflow drafts and actual workflow-to-monitor identity pass regression.579 tests/checks,67 genuine PNGs and7 healthy patched services. Existing81 mapping versions and65 ERP receipts are preserved. Advisory DB authenticity and all7 exact deployed-image scans now PASS within feed scope;0Critical/0High. Owner author/historical-screenshot privacy, helper-log cleanup, final license and publication remain BLOCKED; hosted CI remains NOT TESTED.

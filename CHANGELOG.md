@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase V - Unpublished final fixes
+
+- Fixed visible mapping-version load, focus/scroll and copy fallback; added mapping name/version, connection and schema selections.
+- Preserved workflow drafts within the session and blocked invalid configuration save/run.
+- Linked actual workflow executions to durable masked message history without duplicate dispatch or legacy replay.
+- Verified579 tests/checks,7 healthy patched services and67 actual PNGs; preserved81 mapping versions and65 ERP receipts.
+- Verified official advisory DB integrity and all7 exact deployed images:0Critical/0High, residual67Medium/28Low/oneUnknown.
+- Updated pinned runtimes, signed libxml2 and rebuilt gosu with preserved upstream notices.
+- Release remains HOLD for owner privacy/license/publication decisions and local backup-helper log cleanup; no public push or history rewrite.
+
 ## Phase IV — Unpublished local audit
 
 - Added default-disabled Admin content retention with signed, bounded approvals, transactional revalidation, replay protection and preserved idempotency/audit.

@@ -1,8 +1,8 @@
 # Known issues and limits
 
-Updated 2026-11-26. Local beta scope is explicit; no full production or EDI certification claim.
+Updated 2026-11-27. Local beta scope is explicit; no full production or EDI certification claim.
 
-- **BLOCKED:** current container OS vulnerability assessment. Three official Trivy DB downloads timed out;0/7 images scanned and trusted DB integrity unverified; scratch structure and embedded-age checks pass. Python advisory refresh was recovered via strict-HTTPS Windows curl with10 exact versions andzero entries; this does not clear OS vulnerabilities.
+- Current seven deployed images match reviewed scans: zero Critical/High; 67 Medium,28 Low,one Unknown remain. Advisory freshness must be renewed. RabbitMQ4.2.9 is on a community-EOL line; a persisted-state-aware 4.3 upgrade is deferred. PostgreSQL secure helper build currently supports Linux amd64 only.
 - **BLOCKED owner decisions:** final source license, author metadata disclosure/privacy plan, repository creation/visibility, push and release. No history rewrite is authorized.
 - Retention is manual logical content erasure, disabled by default. Identity/idempotency, audit, metadata, broker envelopes and backups survive. No legal full-record erasure or automatic background purge. Restart invalidates previews. Failed messages are protected; terminal failed workflow content can be eligible.
 - Credential key retrieval now has an asynchronous provider boundary and bounded local file implementation. No deployed KMS/HSM, rotation service, escrow or cloud provider.
@@ -23,3 +23,7 @@ Updated 2026-11-26. Local beta scope is explicit; no full production or EDI cert
 See RELEASE_READINESS for authoritative gates and NEXT_STEPS for safe continuation.
 
 API-authored workflows must supply canvas x/y coordinates: omitted positions are zero and overlap on load. No automatic graph layout is claimed; the visual editor can arrange/save a new version.
+
+- Unsaved workflow drafts survive node/workspace navigation in memory only; reload/sign-out discards them. Catalogs expose supported records, not generic connection-credential CRUD. Workflow-origin monitor records deliberately reject legacy retry/reprocess; historical executions are not backfilled.
+- Historical screenshots may contain the owner-supplied mapping label; owner privacy review is required before publication. Current public captures were regenerated with isolated synthetic data.
+- Stopped task-owned broker-backup helper logs may hold a plaintext archive copy; backups are authenticated/encrypted and no logs are tracked. Cleanup requires owner approval; no deletion occurred. Future helpers disable logging.

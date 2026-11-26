@@ -1,23 +1,16 @@
 # Next steps
 
-Continue only in C:/Projects/integration-hub. Read AGENTS, PROJECT_STATUS, TEST_REPORT, RELEASE_READINESS, SECURITY_AUDIT and phase-iv reports. Preserve main PostgreSQL/RabbitMQ/protocol key/secret/trust/data volumes and actual history.
+Continue only in C:/Projects/integration-hub. Read AGENTS, PROJECT_STATUS, TEST_REPORT, RELEASE_READINESS, SECURITY_AUDIT and phase-v reports. Preserve all main volumes and existing immutable mapping definitions.
 
-## Verified handoff
+1. Review historical screenshot business metadata and Git author attribution with the owner. Current public screenshots are synthetic; historical blobs may contain the owner-supplied mapping label. No history rewrite is authorized.
+2. Obtain narrowly scoped owner approval before removing stopped task-owned broker-backup helper containers/logs. Exact local inventory is ignored under artifacts/phase5. Do not remove application volumes or the previously rejected Grype scratch.
+3. Owner selects the final source license, repository visibility and exact reviewed contents, then explicitly authorizes creation/push/tag/release. Apache-2.0 remains a recommendation only. Prefer the actual GitHub-provided noreply identity for future repository-local commits after confirmation.
+4. After an authorized push, observe hosted CI on the exact revision. No badge implies an unobserved successful run.
+5. Refresh advisory metadata and exact image/feed assessments when evidence ages. Evaluate a separately tested state-preserving RabbitMQ4.3 migration, residual Medium/Low/Unknown findings and additional PostgreSQL architectures.
+6. Production owner lifecycle, KMS/rotation/public TLS/HA/offsite recovery and full broker restore need separate rehearsals. Current local backup/TLS/DR examples do not establish RPO/RTO or production readiness.
 
-Local scope:495 regression cases + 49 operational checks= 544 passed, seven healthy services,60 actual PNGs. Final 21 Chrome has zero failures/skips/flaky. Main restart retained 152 messages/66 mapping versions and encrypted pinned SFTP access. A-F outcomes and 180 new combinations are documented. No main retention batch was executed.
+Use Start.cmd/Test.cmd/E2E.cmd/Status.cmd/Stop.cmd. Frontend uses pinned Docker Node22; no global update. Serialize auth-heavy suites and exclusive persistence/recreation windows. Unsaved workflow drafts are memory-only across SPA workspaces, not durable across reload/sign-out.
 
-## Open priorities
+For a synthetic fresh final-image workspace use phase5-workspace.mjs create --confirm-final-images; its ignored context holds credentials and random loopback ports. Derive current API bindings after any recreation. Verify ownership/health, run tests sequentially, then use scoped stop; persistent fixtures are retained. Actual owner-journey overrides belong only in process environment and ignored evidence, never public captures. Positive retention and restore tests remain isolated.
 
-1. Obtain a complete trusted current advisory archive (or independently trusted exact raw DB digest), validate checksum/age, then scan the exact seven running images and assess actual findings. The existing SQLite passes quick_check and metadata age only; never fabricate import metadata or bypass TLS/hash/freshness. Three Trivy mirrors and one bounded Grype archive attempt failed.
-2. Review final contents/history and author privacy. Owner chooses MIT/Apache source license and author disclosure/privacy plan, then explicitly authorizes repository/visibility/push/release. No automatic history rewrite or global identity change.
-3. Observe hosted CI only after an authorized push. Current exact action SHAs and local checks do not imply a remote run.
-4. Implement/rehearse production owner lifecycle, KMS/rotation, public TLS renewal/trusted proxies and coordinated full protocol/broker/recipient/offsite recovery. Current examples are bounded local evidence, not RPO/RTO or HA guarantees.
-5. Extend generic connectors, binary/stateful file lifecycle, broader EDI/schema/cron/dynamic localization, representative capacity and independent clean-machine/accessibility evidence.
-
-## Reproduction
-
-Start.cmd/Test.cmd/E2E.cmd/Status.cmd/Stop.cmd preserve policy and use pinned Docker Node 22. Finish npm installation/build before browser; serialize auth-heavy/runtime suites. Persistence restarts main services and requires an exclusive browser/mutation window.
-
-Operational scripts: backup-restore-check.mjs; Node tests under tests/backup; tls-check.mjs; clean-install-check.mjs; nginx-dns-check.mjs; production-config-check.mjs. Docs: docs-check.mjs. Publication: security-publication.py. Python feed refresh: security-python-advisories.py. NuGet/npm feed checks are separate; refresh all feeds before release when evidence ages.
-
-Positive retention and restore tests use isolated synthetic targets only. Default main retention execution remains off. Do not erase main data, prune persistent fixtures or delete the ignored3.65 GB Grype scratch without applicable owner approval. Prior cleanup rejection was not bypassed. The stopped unique clean-install projects/configs/volumes and small failed-download artifacts remain for review; see phase-iv/DISK_REVIEW.md.
+Security reproduction: security-phase5-verify-db.py, security-phase5-scan.py, security-phase5-final-images.py, security-phase5-privacy.py and security-phase5-licenses.py. Do not bypass checksum/TLS/freshness, suppress scan findings, rewrite history or delete scratch to force a PASS.

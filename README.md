@@ -4,7 +4,7 @@ A local B2B integration workspace built with .NET 10, Angular 21, PostgreSQL and
 
 **Release preparation: v0.1.0-beta — unpublished.** All demo data is synthetic. No public repository, push, paid service or final project-license decision has been made.
 
-Verified locally: **544 tests/checks** (495 regression + 49 operational), **seven healthy services** and **60 actual screenshots**. Exact counts and earlier failures are in the [test report](docs/TEST_REPORT.md). Container OS scanning remains **BLOCKED**; NuGet, npm and ten exact Python pins report no advisories in the checked feeds. No zero-CVE or production-ready claim is made. See [release gates](docs/RELEASE_READINESS.md) and [scan evidence](docs/phase-iv/SECURITY_SCAN.md).
+Verified locally: **579 tests/checks**, including 313 backend unit, 23 integration, 19 frontend unit and 23 real Chrome tests. Seven patched services are healthy, and 67 real PNGs are available. Exact accounting and earlier failures are in the [test report](docs/TEST_REPORT.md). The exact seven deployed images match reviewed scans: **zero Critical/High**, with 67 Medium, 28 Low and one Unknown remaining. NuGet, npm and ten exact Python pins report no advisories in checked feeds. Release stays HOLD for owner privacy/license/publication decisions. See [release gates](docs/RELEASE_READINESS.md) and [security evidence](docs/phase-v/SECURITY.md).
 
 [Türkçe](README.tr.md) · [Actual test results](docs/TEST_REPORT.md) · [API examples](docs/API_EXAMPLES.md) · [Six demos](docs/DEMO_WALKTHROUGH.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
@@ -12,8 +12,8 @@ Verified locally: **544 tests/checks** (495 regression + 49 operational), **seve
 
 | Workspace | Capabilities |
 |---|---|
-| Workflow designer | Sixteen node types, drag/drop and editable connections, zoom/pan/minimap, undo/redo, validation, immutable versions, real execution and masked node history |
-| Mapping studio | Fourteen bounded operations, nested field trees, arrays and lookups, preview/test data, versioning and strict JSON import/export |
+| Workflow designer | Sixteen node types, drag/drop connections, zoom/pan/minimap, undo/redo, immutable versions and real execution; mapping name/version and connection/schema catalogs; session draft preservation and a direct link to the actual monitored outcome |
+| Mapping studio | Fourteen bounded operations, nested trees, arrays/lookups, preview, immutable versions and import/export; visible load confirmation, editor focus/scroll and copyable version ID |
 | Messaging | Transactional PostgreSQL outbox, RabbitMQ quorum queues, publisher confirms, manual ACK, exponential retry, DLQ and generation-based duplicate protection |
 | Connections | Real local HTTP GET/POST/PUT/PATCH/DELETE; SOAP 1.1/1.2 Echo/Fault and self-contained WSDL inspection; FTP/SFTP list/upload/download and filename filters |
 | EDI editor | Eight declared synthetic profiles: ORDERS/INVOIC/DESADV/ORDRSP D96A and X12 850/810/856/997 004010; structural validation, visual element editing, JSON/XML, serialization and mapping |
@@ -71,7 +71,7 @@ node scripts/production-security-check.mjs
 
 Run login-heavy suites sequentially. Tests respect the server's rate-limit windows. Automated container tests create isolated local resources; ordinary startup/testing does not reset project data. CI is defined in .github/workflows; no hosted result is claimed until it actually runs.
 
-Local performance smoke: API p95 **18.94ms** for20 requests; eight real broker jobs completed in3.663s at concurrency4. These small measurements are not production capacity/SLO evidence; see [environment and results](docs/phase-iv/PERFORMANCE.md).
+Local performance smoke on the isolated patched stack: API p95 **13.89ms** for20 requests; eight real broker jobs completed in **2.193s** at concurrency4. These small observations are not production capacity/SLO evidence; see [environment and results](docs/phase-v/PERFORMANCE.md).
 
 ## Architecture
 
@@ -98,17 +98,17 @@ The modular monolith has separate API/worker processes and additive migration hi
 - Cron is numeric five-field syntax with a bounded 366-day search; intervals are 60–86400 seconds. Schema validation is a documented subset, not full JSON Schema/XSD coverage.
 - Retention previews never erase content. A separately enabled Admin operation erases at most50 approved records' content while retaining identity/idempotency/audit. File polling through schedules is not an archival watcher/deduplication ledger.
 - Payload masking is bounded inspection, not general PII/DLP. ERP mock idempotency receipts are process-local; no durable distributed exactly-once claim.
-- Static UI labels are bilingual; some server diagnostics and identifiers remain English. Production load/availability, OS image CVEs, account recovery/secret rotation and hosted CI remain separate release gates.
+- Static UI labels are bilingual; some server diagnostics/identifiers remain English. Unsaved workflow drafts survive workspace navigation in memory, but reload/sign-out discards them. Workflow-origin monitor records cannot use legacy message replay. RabbitMQ remains on the tested 4.2 patch line, whose community support has ended; the patched PostgreSQL helper is amd64-specific. Production HA/rotation/load and hosted CI remain unverified.
 
 [Security review](docs/phase-iii/SECURITY_REVIEW.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Release preparation](docs/RELEASE_PREPARATION.md)
 
 ## Actual application captures
 
-![Mapping studio](screenshots/phase4-mapping-studio.png)
-![Workflow designer](screenshots/phase4-workflow-focus.png)
+![Mapping studio](screenshots/phase5-loaded-mapping.png)
+![Workflow designer](screenshots/phase5-workflow-mapping.png)
 ![EDI inspector](screenshots/phase4-edi-inspector.png)
 
-Images are genuine local synthetic application captures. The [Phase IV UI audit](docs/phase-iv/UI_AUDIT.md) records inspected screenshots and exact browser acceptance scope.
+Images are genuine local synthetic application captures. The [Phase V UI evidence](docs/phase-v/UI.md) records the 23-case regression and exact viewport/theme/language scope. Actual owner-journey captures stay ignored; historical screenshot business metadata requires owner review before publication.
 
 ## License and publication
 
