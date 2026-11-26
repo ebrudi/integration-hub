@@ -1,4 +1,4 @@
-﻿using IntegrationHub.Application;
+using IntegrationHub.Application;
 using IntegrationHub.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,4 +41,3 @@ sealed class RetryWorker(IServiceScopeFactory scopes, ILogger<RetryWorker> logge
         }
     }
 }
-

@@ -1,4 +1,4 @@
-﻿FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
 WORKDIR /source
 COPY Directory.Build.props ./
 COPY src/IntegrationHub.Domain/ src/IntegrationHub.Domain/
@@ -13,7 +13,3 @@ USER app
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD ["dotnet","IntegrationHub.API.dll","--health-check"]
 ENTRYPOINT ["dotnet", "IntegrationHub.API.dll"]
-
-
-
-

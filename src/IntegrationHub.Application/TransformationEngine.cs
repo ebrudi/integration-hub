@@ -16,6 +16,10 @@ public sealed class TransformationEngine
             throw new ArgumentException("Payload and format are required.");
         if (payload.Length > MaxCharacters)
             throw new ArgumentException("Payload exceeds 1 MB character limit.");
+        // A decoded UTF-8 file may retain its BOM. Count it toward the input limit
+        // and remove exactly one marker at the start, leaving all content intact.
+        if (payload.Length > 0 && payload[0] == '\uFEFF')
+            payload = payload[1..];
         return format.ToUpperInvariant() switch
         {
             "JSON" => JsonNode.Parse(payload, new JsonNodeOptions(), new JsonDocumentOptions { MaxDepth = 64 }) ?? JsonValue.Create((string? )null)!,
@@ -245,7 +249,7 @@ public sealed class TransformationEngine
                 "lowercase" => JsonValue.Create(text.ToLowerInvariant()),
                 "default" => string.IsNullOrEmpty(text) ? JsonValue.Create(r.Value) : value?.DeepClone(),
                 "concat" => JsonValue.Create(Concat(source, r.Source, r.Value)),
-                "number" => JsonValue.Create(decimal.Parse(text, CultureInfo.InvariantCulture)),
+                "number" => JsonValue.Create(ParseNumber(text)),
                 _ => throw new ArgumentException("Unsupported mapping operation.")};
             budget += mapped?.ToJsonString().Length ?? 0;
             if (budget > MaxCharacters * 2)
@@ -267,6 +271,13 @@ public sealed class TransformationEngine
         }
 
         return output;
+    }
+
+    static decimal ParseNumber(string text)
+    {
+        if (!decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var value))
+            throw new ArgumentException("Numeric mapping value must be a valid decimal within the supported range.");
+        return value;
     }
 
     static string Concat(JsonNode? node, string? paths, string? separator)

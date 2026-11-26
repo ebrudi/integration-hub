@@ -94,4 +94,36 @@ public class TransformationTests
         };
         Assert.Throws<ArgumentException>(() => engine.Map(source, [new("a,a", "result", "concat")]));
     }
-}
+    [Theory]
+    [InlineData("XML", "<Order><Id>100</Id></Order>")]
+    [InlineData("JSON", "{\"Order\":{\"Id\":\"100\"}}")]
+    [InlineData("CSV", "id,name\r\n100,Demo")]
+    public void LeadingDecodedBomProducesSameDataAsUnmarkedInput(string format, string payload)
+    {
+        Assert.Equal(engine.Transform(payload, format, "JSON"), engine.Transform("\uFEFF" + payload, format, "JSON"));
+    }
+
+    [Fact]
+    public void CsvBomDoesNotPolluteHeaderAndEmbeddedMarkerRemainsData()
+    {
+        var rows = engine.Parse("\uFEFFid,name\r\n100,A\uFEFFB", "CSV");
+        Assert.Equal("100", rows[0]!["id"]!.GetValue<string>());
+        Assert.Equal("A\uFEFFB", rows[0]!["name"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void BomCountsTowardOriginalInputLimitAndOnlyOneIsRemoved()
+    {
+        Assert.Throws<ArgumentException>(() => engine.Parse("\uFEFF" + new string('a', TransformationEngine.MaxCharacters), "CSV"));
+        var rows = engine.Parse("\uFEFF\uFEFFid\r\n100", "CSV");
+        Assert.Equal("100", rows[0]!["\uFEFFid"]!.GetValue<string>());
+    }    [Theory]
+    [InlineData("999999999999999999999999999999999999999999999999999999")]
+    [InlineData("not-a-number")]
+    [InlineData("")]
+    public void InvalidOrOverflowingNumericMappingProducesValidationError(string input)
+    {
+        var source = new JsonObject { ["amount"] = input };
+        var error = Assert.Throws<ArgumentException>(() => engine.Map(source, [new("amount", "total", "number")]));
+        Assert.Contains("valid decimal", error.Message);
+    }}

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -110,4 +110,3 @@ public sealed class Initial : Migration
  """);
     protected override void Down(MigrationBuilder m) => m.Sql("DROP TABLE \"MessageEvents\",\"Messages\",\"Mappings\",\"Partners\",\"Users\",\"Audit\";");
 }
-

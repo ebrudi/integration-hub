@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
@@ -244,4 +244,3 @@ record RetryRequest(string? Payload = null);
 record MappingRequest(string Name, List<MappingRule> Rules);
 record PreviewRequest(string Payload, string SourceFormat, List<MappingRule> Rules);
 public partial class Program;
-
