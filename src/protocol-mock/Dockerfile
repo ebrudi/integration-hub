@@ -1,8 +1,11 @@
-FROM python:3.13.12-slim AS dependencies
+FROM python:3.13.18-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e AS dependencies
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
-FROM python:3.13.12-slim
+# Native dependencies must have wheels; pyftpdlib publishes a pure-Python sdist.
+RUN pip install --only-binary=cryptography,bcrypt,cffi,pynacl --no-cache-dir --prefix=/install -r requirements.txt
+FROM python:3.13.18-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+# Dependency installation stays in the build stage; runtime never installs packages.
+RUN python -m pip uninstall --yes pip && python -c "import shutil,sysconfig; shutil.rmtree(sysconfig.get_path('stdlib')+'/ensurepip')"
 WORKDIR /app
 COPY --from=dependencies /install /usr/local
 COPY server.py .

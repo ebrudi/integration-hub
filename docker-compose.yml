@@ -13,7 +13,10 @@ services:
   postgres:
     mem_limit: 512m
     cpus: 1.0
-    image: postgres:17.9-alpine
+    image: integrationhub-postgres:17.12-secure
+    build:
+      context: .
+      dockerfile: deploy/security/postgres.Dockerfile
     environment:
       POSTGRES_DB: integrationhub
       POSTGRES_USER: integrationhub
@@ -29,7 +32,8 @@ services:
   rabbitmq:
     mem_limit: 512m
     cpus: 1.0
-    image: rabbitmq:4.2.5-alpine
+    image: rabbitmq:4.2.9-alpine@sha256:1427f0740d94176f4dbaddb4afdcb44a486203005f4877875d3d0f38738babbb
+    hostname: ${INTEGRATIONHUB_BROKER_HOSTNAME:-integrationhub-broker}
     environment:
       RABBITMQ_DEFAULT_USER: integrationhub
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-ihub_local_broker_2026}
