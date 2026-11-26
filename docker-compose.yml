@@ -1,0 +1,84 @@
+name: integrationhub
+x-app-environment: &app-environment
+  DOTNET_ENVIRONMENT: Development
+  ASPNETCORE_ENVIRONMENT: Development
+  ConnectionStrings__Database: Host=postgres;Port=5432;Database=integrationhub;Username=integrationhub;Password=${POSTGRES_PASSWORD:-ihub_local_database_2026}
+  Jwt__Key: ${JWT_KEY:-development-only-integrationhub-signing-key-2026-change-before-production}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-IntegrationHub!2026_Local}
+  ERP__Url: http://erp-mock:8080/orders
+  RabbitMQ__Host: rabbitmq
+  RabbitMQ__Username: integrationhub
+  RabbitMQ__Password: ${RABBITMQ_PASSWORD:-ihub_local_broker_2026}
+services:
+  postgres:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_DB: integrationhub
+      POSTGRES_USER: integrationhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ihub_local_database_2026}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U integrationhub -d integrationhub']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4.2.5-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: integrationhub
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-ihub_local_broker_2026}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  erp-mock:
+    build: ./src/erp-mock
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: src/IntegrationHub.API/Dockerfile
+    environment:
+      <<: *app-environment
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - '127.0.0.1:5180:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      erp-mock:
+        condition: service_healthy
+    restart: unless-stopped
+  worker:
+    build:
+      context: .
+      dockerfile: src/IntegrationHub.Worker/Dockerfile
+    environment: *app-environment
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  web:
+    build: ./src/integration-hub-web
+    ports:
+      - '127.0.0.1:4280:80'
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres-data:
+  rabbitmq-data:
+
+

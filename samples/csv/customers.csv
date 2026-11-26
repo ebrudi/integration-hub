@@ -1,0 +1,5 @@
+﻿id,name,email,balance,notes
+SYN-001,"Örnek, Deniz",deniz@example.invalid,1250.50,"Synthetic customer"
+SYN-002,Ece Demo,ece@example.invalid,0.00,"Quoted ""text"""
+SYN-003,Can Sample,can@example.invalid,-12.75,"First line
+Second line"

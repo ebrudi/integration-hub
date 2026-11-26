@@ -1,2 +1,13 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IntegrationHub.API/IntegrationHub.API.csproj" />
+    <Project Path="src/IntegrationHub.Application/IntegrationHub.Application.csproj" />
+    <Project Path="src/IntegrationHub.Domain/IntegrationHub.Domain.csproj" />
+    <Project Path="src/IntegrationHub.Infrastructure/IntegrationHub.Infrastructure.csproj" />
+    <Project Path="src/IntegrationHub.Worker/IntegrationHub.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IntegrationHub.IntegrationTests/IntegrationHub.IntegrationTests.csproj" />
+    <Project Path="tests/IntegrationHub.UnitTests/IntegrationHub.UnitTests.csproj" />
+  </Folder>
 </Solution>

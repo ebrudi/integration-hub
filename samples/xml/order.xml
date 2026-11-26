@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Order xmlns="urn:integrationhub:orders:v1">
+  <OrderId>DEMO-1001</OrderId>
+  <Customer><Code>SYN-ACME</Code><Name>Örnek &amp; Sons</Name></Customer>
+  <Currency>TRY</Currency>
+  <Lines>
+    <Line><Sku>DEMO-TEAL-01</Sku><Quantity>2</Quantity><UnitPrice>125.50</UnitPrice></Line>
+    <Line><Sku>DEMO-NAVY-02</Sku><Quantity>1</Quantity><UnitPrice>89.95</UnitPrice></Line>
+  </Lines>
+  <RequestedAt>2026-11-26T09:00:00Z</RequestedAt>
+</Order>

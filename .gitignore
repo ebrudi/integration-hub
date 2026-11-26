@@ -12,3 +12,5 @@ artifacts/
 **/test-results/
 .vs/
 *.user
+# Build logs outside artifacts can be large; do not commit generated logs.
+*-build-*.log
