@@ -84,6 +84,7 @@ services:
     environment:
       <<: *app-environment
       ASPNETCORE_URLS: http://+:8080
+      Retention__ExecutionEnabled: ${RETENTION_EXECUTION_ENABLED:-false}
     ports:
       - '127.0.0.1:5180:8080'
     depends_on:
