@@ -71,8 +71,11 @@ builder.Services.AddRateLimiter(o =>
 });
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:4280", "http://127.0.0.1:4280").AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddOpenApi();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.MaxDepth = 160); // Bounded XML infosets carry explicit child arrays; codecs enforce their own tighter limits.
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_100_000);
 builder.Services.AddWorkflowModule(builder.Configuration);
+builder.Services.AddOperationsModule(builder.Configuration);
+builder.Services.AddProtocolModule(builder.Configuration);
 var app = builder.Build();
 app.Use(async (ctx, next) =>
 {
@@ -129,6 +132,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 await app.InitializeWorkflowModule();
+await app.InitializeOperationsModule();
 app.MapGet("/health", async (HubDbContext db) => await db.Database.CanConnectAsync() ? Results.Ok(new { status = "Healthy", database = "Healthy" }) : Results.StatusCode(503));
 app.MapPost("/api/auth/login", async (LoginRequest req, HubDbContext db) =>
 {
@@ -171,7 +175,7 @@ api.MapGet("/messages/dead-letters", async (HubDbContext db, ClaimsPrincipal use
 });
 api.MapPost("/messages/{id:guid}/reprocess", async (Guid id, RetryRequest req, HubDbContext db, ClaimsPrincipal user, CancellationToken ct) =>
 {
-    if (req.Payload?.Length > TransformationEngine.MaxCharacters) return Results.BadRequest();
+    if (req.Payload?.Length > TransformationEngine.MaxCharacters || req.Payload?.Contains('\0') == true) return Results.BadRequest();
     if (!await db.Messages.AnyAsync(x => x.Id == id, ct)) return Results.NotFound();
     if (!await MessagingDispatch.Reprocess(db, id, req.Payload, user.Identity?.Name ?? "", ct)) return Results.Conflict(new { error = "Only asynchronous failed or dead-lettered messages can be reprocessed." });
     return Results.Accepted($"/api/messages/{id}", MessageViews.For(await db.Messages.AsNoTracking().Include(x => x.History).SingleAsync(x => x.Id == id, ct), user));
@@ -270,7 +274,7 @@ api.MapPost("/messages/{id:guid}/retry", async (Guid id, RetryRequest req, HubDb
         return Results.NotFound();
     if (m.AsyncProcessing)
     {
-        if (req.Payload?.Length > TransformationEngine.MaxCharacters) return Results.BadRequest();
+        if (req.Payload?.Length > TransformationEngine.MaxCharacters || req.Payload?.Contains('\0') == true) return Results.BadRequest();
         db.ChangeTracker.Clear();
         if (!await MessagingDispatch.Reprocess(db, id, req.Payload, user.Identity?.Name ?? "", CancellationToken.None)) return Results.Conflict(new { error = "Only failed or dead-lettered asynchronous messages can be reprocessed." });
         return Results.Accepted($"/api/messages/{id}", MessageViews.For(await db.Messages.AsNoTracking().Include(x => x.History).SingleAsync(x => x.Id == id), user));
@@ -319,9 +323,20 @@ api.MapPost("/partners", async (Partner req, HubDbContext db, IntegrationHub.Inf
     catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation }) { return Results.Conflict(new { error = "Partner code already exists." }); }
     return Results.Ok(req);
 }).RequireAuthorization("Write");
-api.MapGet("/audit", async (HubDbContext db) => await db.Audit.AsNoTracking().OrderByDescending(x => x.At).Take(100).ToListAsync()).RequireAuthorization("Admin");
+api.MapGet("/audit", async (HubDbContext db, string? search, DateTimeOffset? from, DateTimeOffset? to, int limit = 100) =>
+{
+    if (search?.Length > 100 || from > to) return Results.BadRequest();
+    var query = db.Audit.AsNoTracking();
+    if (!string.IsNullOrWhiteSpace(search)) query = query.Where(x => x.Actor.Contains(search) || x.Action.Contains(search) || x.Resource.Contains(search));
+    if (from.HasValue) query = query.Where(x => x.At >= from.Value);
+    if (to.HasValue) query = query.Where(x => x.At <= to.Value);
+    return Results.Ok(await query.OrderByDescending(x => x.At).Take(Math.Clamp(limit, 1, 200)).ToListAsync());
+}).RequireAuthorization("Admin");
 app.MapWorkflowEndpoints();
 app.MapEdiEndpoints();
+app.MapProtocolEndpoints();
+app.MapOperationsEndpoints();
+app.MapXmlRoundtripEndpoints();
 app.MapPartnerExtensions();
 app.MapUserEndpoints();
 app.Run();

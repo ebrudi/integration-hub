@@ -1,5 +1,7 @@
 # Third-party notices
 
+Phase III: SSH.NET 2026.0.1, already included in this inventory under MIT, is now also a direct Infrastructure runtime dependency. The separate protocol mock image redistributes ten pinned Python dependencies; its complete supplied license texts are retained in `src/protocol-mock/THIRD_PARTY_NOTICES.md` and copied into that image. See `docs/phase-iii/PROTOCOL_LICENSES.md` and `PYTHON_LICENSE_INVENTORY.json`. This does not select a project license for IntegrationHub.
+
 This document preserves license and copyright notices supplied with the frontend runtime dependencies and added backend messaging dependencies listed below. It does not select or grant a license for IntegrationHub itself. The final project license remains pending owner approval.
 
 Package versions and full texts below were read from installed packages after dependency installation. Acknowledging a runtime dependency does not claim every module is present in the final tree-shaken bundle. Retain bundler-emitted legal comments as well.

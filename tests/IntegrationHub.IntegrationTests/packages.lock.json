@@ -306,7 +306,8 @@
         "dependencies": {
           "IntegrationHub.Application": "[1.0.0, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
-          "RabbitMQ.Client": "[7.3.0, )"
+          "RabbitMQ.Client": "[7.3.0, )",
+          "SSH.NET": "[2026.0.1, )"
         }
       }
     }

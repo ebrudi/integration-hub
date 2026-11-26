@@ -124,6 +124,7 @@ public sealed partial class TransformationEngine
         bool quoted = false, closed = false;
         for (int i = 0; i < input.Length; i++)
         {
+            if (cell.Length > 100_000 || row.Count >= 256 || rows.Count > 10_000) throw new ArgumentException("CSV limits: 10000 data rows, 256 columns and 100000 characters per cell.");
             var c = input[i];
             if (quoted)
             {
@@ -185,6 +186,7 @@ public sealed partial class TransformationEngine
 
         if (rows.Count == 0)
             throw new ArgumentException("CSV header required.");
+        if (rows.Count > 10_001 || rows.Any(x => x.Count > 256 || x.Any(cell => cell.Length > 100_000))) throw new ArgumentException("CSV structure exceeds row/column/cell limits.");
         var headers = rows[0];
         if (headers.Any(string.IsNullOrWhiteSpace) || headers.Distinct().Count() != headers.Count)
             throw new ArgumentException("CSV headers must be unique and nonempty.");
@@ -205,9 +207,11 @@ public sealed partial class TransformationEngine
     static string ToCsv(JsonNode? node)
     {
         var rows = node as JsonArray ?? throw new ArgumentException("CSV output requires an array of flat objects.");
+        if (rows.Count > 10_000) throw new ArgumentException("CSV output maximum 10000 rows.");
         if (rows.Count == 0)
             return "";
         var headers = rows.OfType<JsonObject>().SelectMany(x => x.Select(p => p.Key)).Distinct().ToArray();
+        if (headers.Length > 256) throw new ArgumentException("CSV output maximum 256 columns.");
         string Escape(string s) => "\"" + s.Replace("\"", "\"\"") + "\"";
         var lines = new List<string>
         {

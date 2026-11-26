@@ -9,10 +9,10 @@ public sealed record EdiSeparators(char Element, char Component, char Segment, c
 public sealed record EdiSegment(string Tag, IReadOnlyList<IReadOnlyList<string>> Elements);
 public sealed record EdiDocument(string Standard, string Profile, EdiSeparators Separators, IReadOnlyList<EdiSegment> Segments);
 
-/// <summary>Bounded structural EDI codec with deliberately narrow synthetic order profiles.</summary>
-public static class EdiCodec
+/// <summary>Bounded structural EDI codec with deliberately narrow synthetic transaction profiles.</summary>
+public static partial class EdiCodec
 {
-    public static IReadOnlyList<string> SupportedProfiles { get; } = Array.AsReadOnly(new[] { "ORDERS-D96A-synthetic-v1", "850-004010-synthetic-v1" });
+    public static IReadOnlyList<string> SupportedProfiles { get; } = Array.AsReadOnly(EdiSamples.All.Select(x => x.Profile).ToArray());
     public const int MaxBytes = 1_048_576;
     public const int MaxSegments = 10_000;
     public const int MaxElements = 100;
@@ -49,6 +49,7 @@ public static class EdiCodec
         else throw new FormatException("Expected EDIFACT UNB/UNA or X12 ISA.");
         ValidateSeparators(separators);
         var segments = Tokenize(text, separators);
+        profile = DetectProfile(standard, segments);
         var document = new EdiDocument(standard, profile, separators, segments);
         Validate(document);
         return document;
@@ -136,32 +137,23 @@ public static class EdiCodec
         Require(a.Count is >= 7 and <= MaxSegments, "Invalid segment count.");
         if (d.Standard == "EDIFACT")
         {
-            Require(d.Profile == "ORDERS-D96A-synthetic-v1" && d.Separators.Release is not null, "Unsupported EDIFACT profile.");
+            Require(SupportedProfiles.Contains(d.Profile) && d.Profile.EndsWith("-D96A-synthetic-v1", StringComparison.Ordinal) && d.Separators.Release is not null, "Unsupported EDIFACT profile.");
             Require(a[0].Tag == "UNB" && a[1].Tag == "UNH" && a[^2].Tag == "UNT" && a[^1].Tag == "UNZ", "One UNB/UNH/UNT/UNZ envelope required.");
             Require(E(a[0], 1) == "UNOC" && E(a[0], 1, 1) == "3", "Only UNOC syntax version 3 supported.");
             Require(a[0].Elements.Count == 5 && a[1].Elements.Count == 2 && a[^2].Elements.Count == 2 && a[^1].Elements.Count == 2, "Unsupported EDIFACT envelope elements.");
             Require(a[0].Elements.Select(e => e.Count).SequenceEqual(new[] { 2, 1, 1, 2, 1 }) && a[1].Elements.Select(e => e.Count).SequenceEqual(new[] { 1, 4 }) && a[^2].Elements.All(e => e.Count == 1) && a[^1].Elements.All(e => e.Count == 1), "Unsupported EDIFACT envelope component structure.");
             Require(E(a[0], 2).Length > 0 && E(a[0], 3).Length > 0 && E(a[0], 5).Length > 0 && E(a[1], 1).Length > 0, "EDIFACT sender, receiver and references required.");
             Require(DateTime.TryParseExact(E(a[0], 4) + E(a[0], 4, 1), "yyMMddHHmm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _), "Invalid UNB date/time.");
-            Require(E(a[1], 2) == "ORDERS" && E(a[1], 2, 1) == "D" && E(a[1], 2, 2) == "96A" && E(a[1], 2, 3) == "UN", "Only ORDERS D96A UN supported.");
+            Require(d.Profile == E(a[1], 2) + "-D96A-synthetic-v1" && E(a[1], 2, 1) == "D" && E(a[1], 2, 2) == "96A" && E(a[1], 2, 3) == "UN", "Only declared D96A UN synthetic profiles supported.");
             Require(Count(a[^2], 1) == a.Count - 2 && E(a[^2], 2) == E(a[1], 1), "UNT count/reference mismatch.");
             Require(Count(a[^1], 1) == 1 && E(a[^1], 2) == E(a[0], 5), "UNZ count/reference mismatch.");
-            var tags = a.Skip(2).Take(a.Count - 4).Select(s => s.Tag).ToArray();
-            Require(tags.Length >= 5 && tags[0] == "BGM" && tags[1] == "DTM" && tags[^1] == "UNS", "ORDERS requires BGM, DTM, line group and UNS.");
-            int i = 2;
-            while (i < tags.Length && tags[i] == "NAD") i++;
-            int lines = 0;
-            while (i < tags.Length - 1 && tags[i] == "LIN") { i++; Require(i < tags.Length - 1 && tags[i++] == "QTY", "LIN requires QTY."); lines++; }
-            Require(lines > 0 && i == tags.Length - 1, "Unsupported ORDERS segment order.");
-            Require(E(a[2], 1) == "220" && E(a[^3], 1) == "S", "Only purchase orders with summary section supported.");
-            foreach (var dtm in a.Where(s => s.Tag == "DTM")) Require(E(dtm, 1) == "137" && E(dtm, 1, 2) == "102" && DateTime.TryParseExact(E(dtm, 1, 1), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _), "DTM requires valid 137 date in format 102.");
-            foreach (var qty in a.Where(s => s.Tag == "QTY")) Require(E(qty, 1) == "21" && decimal.TryParse(E(qty, 1, 1), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) && n > 0, "QTY requires positive ordered quantity.");
+            ValidateEdifactBody(a, E(a[1], 2));
         }
         else if (d.Standard == "X12")
         {
-            Require(d.Profile == "850-004010-synthetic-v1" && d.Separators.Release is null, "Unsupported X12 profile.");
+            Require(SupportedProfiles.Contains(d.Profile) && d.Profile.EndsWith("-004010-synthetic-v1", StringComparison.Ordinal) && d.Separators.Release is null, "Unsupported X12 profile.");
             Require(a.Count >= 9 && a[0].Tag == "ISA" && a[1].Tag == "GS" && a[2].Tag == "ST" && a[^3].Tag == "SE" && a[^2].Tag == "GE" && a[^1].Tag == "IEA", "One ISA/GS/ST/SE/GE/IEA envelope required.");
-            Require(E(a[0], 12) == "00401" && E(a[1], 8) == "004010" && E(a[1], 1) == "PO" && E(a[2], 1) == "850", "Only 850 004010 PO supported.");
+            Require(E(a[0], 12) == "00401" && E(a[1], 8) == "004010" && X12Functional(E(a[2], 1)) == E(a[1], 1) && d.Profile == E(a[2], 1) + "-004010-synthetic-v1", "Only declared 004010 synthetic profiles with matching functional groups supported.");
             Require(a[0].Elements.Count == 16 && a[1].Elements.Count == 8 && a[2].Elements.Count == 2 && a[^3].Elements.Count == 2 && a[^2].Elements.Count == 2 && a[^1].Elements.Count == 2, "Unsupported X12 envelope elements.");
             Require(new[] { a[0], a[1], a[2], a[^3], a[^2], a[^1] }.All(s => s.Elements.All(e => e.Count == 1)), "X12 envelope elements must be scalar.");
             Require(E(a[0], 11) == "U" && E(a[0], 13).Length == 9 && E(a[0], 13).All(char.IsAsciiDigit) && E(a[0], 14) is "0" or "1" && E(a[0], 15) == "T" && E(a[0], 16) == d.Separators.Component.ToString(), "ISA requires numeric control, acknowledgement flag and test indicator T.");
@@ -170,10 +162,7 @@ public static class EdiCodec
             Require(Count(a[^3], 1) == a.Count - 4 && E(a[^3], 2) == E(a[2], 2), "SE count/reference mismatch.");
             Require(Count(a[^2], 1) == 1 && E(a[^2], 2) == E(a[1], 6), "GE count/reference mismatch.");
             Require(Count(a[^1], 1) == 1 && E(a[^1], 2) == E(a[0], 13), "IEA count/reference mismatch.");
-            Require(a[3].Tag == "BEG" && a[^4].Tag == "CTT" && a.Skip(4).Take(a.Count - 8).All(s => s.Tag == "PO1"), "Only BEG, PO1 lines and CTT supported.");
-            Require(Count(a[^4], 1) == a.Count - 8, "CTT line count mismatch.");
-            Require(E(a[3], 1) == "00" && E(a[3], 2) == "SA" && DateTime.TryParseExact(E(a[3], 5), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _), "BEG requires original standalone order and valid date.");
-            foreach (var line in a.Where(s => s.Tag == "PO1")) Require(decimal.TryParse(E(line, 2), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) && n > 0 && decimal.TryParse(E(line, 4), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var price) && price >= 0, "PO1 requires positive quantity and nonnegative price.");
+            ValidateX12Body(a, E(a[2], 1));
         }
         else throw new FormatException("Unsupported EDI standard.");
         foreach (var segment in a)

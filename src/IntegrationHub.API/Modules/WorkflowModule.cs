@@ -14,6 +14,32 @@ namespace IntegrationHub.API.Modules;
 public static class WorkflowModule
 {
     private static readonly SemaphoreSlim ExecutionSlots = new(4, 4);
+    // Scheduler shares the same execution cap and durable execution/audit records as manual runs.
+    internal static async Task<WorkflowExecutionRecord?> ExecuteScheduled(Guid workflowId, WorkflowInput input, WorkflowDbContext db, WorkflowEngine engine, IWorkflowRuntime runtime, string actor, CancellationToken ct)
+    {
+        var definition = await db.Definitions.FindAsync([workflowId], ct) ?? throw new ArgumentException("Workflow version does not exist.");
+        if (!await ExecutionSlots.WaitAsync(0, ct)) return null;
+        try
+        {
+            var record = new WorkflowExecutionRecord { WorkflowId = workflowId, Actor = actor };
+            db.Executions.Add(record); await db.SaveChangesAsync(ct); var timer = Stopwatch.StartNew();
+            try
+            {
+                var result = await engine.Run(JsonSerializer.Deserialize<WorkflowGraph>(definition.GraphJson, WorkflowTypes.Json)!, new(input.Payload, input.SourceFormat), runtime, record.Id.ToString(), ct);
+                record.Status = result.Status; record.Output = WorkflowPayloadMask.Mask(result.Output); record.ResultsJson = JsonSerializer.Serialize(result.Results, WorkflowTypes.Json);
+            }
+            catch (OperationCanceledException) { record.Status = "Cancelled"; }
+            catch (ArgumentException) { record.Status = "Failed"; }
+            finally
+            {
+                record.DurationMs = timer.ElapsedMilliseconds; using var persist = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await using var tx = await db.Database.BeginTransactionAsync(persist.Token);
+                await db.SaveChangesAsync(persist.Token); await Audit(db, actor, "WorkflowRun", record.Id, persist.Token); await tx.CommitAsync(persist.Token);
+            }
+            return record;
+        }
+        finally { ExecutionSlots.Release(); }
+    }
     public static IServiceCollection AddWorkflowModule(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<WorkflowDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("Database"), p => p.MigrationsHistoryTable("__WorkflowMigrationsHistory")));
@@ -57,7 +83,7 @@ public static class WorkflowModule
         });
         group.MapPost("/{id:guid}/run", async (Guid id, WorkflowInput input, WorkflowDbContext db, WorkflowEngine engine, IWorkflowRuntime runtime, System.Security.Claims.ClaimsPrincipal actor, CancellationToken ct) =>
         {
-            if (input.Payload is null || input.Payload.Contains('\0') || input.Payload.Length > TransformationEngine.MaxCharacters || !new[] { "XML", "JSON", "CSV" }.Contains(input.SourceFormat)) return Results.BadRequest(new { error = "Source format and bounded text payload required (no NUL characters)." });
+            if (input.Payload is null || input.Payload.Contains('\0') || input.Payload.Length > TransformationEngine.MaxCharacters || !new[] { "XML", "JSON", "CSV", "EDIFACT", "X12" }.Contains(input.SourceFormat)) return Results.BadRequest(new { error = "Source format and bounded text payload required (no NUL characters)." });
             var definition = await db.Definitions.FindAsync([id], ct);
             if (definition is null) return Results.NotFound();
             if (!await ExecutionSlots.WaitAsync(0, ct)) return Results.StatusCode(429);
@@ -98,6 +124,9 @@ public static class WorkflowModule
         foreach (var node in graph.Nodes.Where(x => x.Type == "Mapping"))
             try { await runtime.GetMapping(Guid.Parse(node.Option("mappingId")), ct); }
             catch (ArgumentException ex) { result.Errors.Add(new(node.Id, "mapping", ex.Message)); }
+        foreach (var node in graph.Nodes.Where(x => x.Type == "Validate" && x.Option("schemaId").Length > 0))
+            try { await runtime.GetSchema(Guid.Parse(node.Option("schemaId")), ct); }
+            catch (ArgumentException ex) { result.Errors.Add(new(node.Id, "schema", ex.Message)); }
         return new(result.Errors.Count == 0, result.Errors);
     }
     private static object View(WorkflowDefinitionRecord x) => new { x.Id, x.Name, x.Version, x.CreatedAt, Graph = JsonSerializer.Deserialize<WorkflowGraph>(x.GraphJson, WorkflowTypes.Json) };
@@ -113,8 +142,19 @@ public static class WorkflowModule
     public sealed record WorkflowInput(string Payload, string SourceFormat);
 }
 
-internal sealed class ConfiguredWorkflowRuntime(HubDbContext hub, IHttpClientFactory clients, IConfiguration configuration) : IWorkflowRuntime
+internal sealed class ConfiguredWorkflowRuntime(HubDbContext hub, IHttpClientFactory clients, IConfiguration configuration, IntegrationHub.Application.Protocols.IProtocolService protocols, IntegrationHub.Infrastructure.Operations.OperationsDbContext operations) : IWorkflowRuntime
 {
+    public async Task<(string Kind, string Definition)> GetSchema(Guid id, CancellationToken ct)
+    {
+        var schema = await operations.Schemas.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new ArgumentException("Selected schema version does not exist.");
+        return (schema.Kind, schema.Definition);
+    }
+    public async Task<WorkflowValue> ExecuteConnector(string connection, IntegrationHub.Application.Protocols.ConnectorRequest request, CancellationToken ct)
+    {
+        var result = await protocols.Execute(connection, request, ct);
+        if (result.StatusCode >= 400 || result.Fault is not null) throw new HttpRequestException("Configured protocol operation failed.");
+        return new(result.Body, result.Format);
+    }
     public async Task<IReadOnlyList<MappingRule>> GetMapping(Guid id, CancellationToken ct)
     {
         var record = await hub.Mappings.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct) ?? throw new ArgumentException("Selected mapping does not exist.");

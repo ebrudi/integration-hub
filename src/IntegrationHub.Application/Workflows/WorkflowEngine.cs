@@ -11,7 +11,7 @@ public sealed class WorkflowEngine(TransformationEngine transformations)
     {
         var validation = WorkflowValidator.Validate(graph);
         if (!validation.Valid) throw new ArgumentException(string.Join(" ", validation.Errors.Select(x => x.Message)));
-        if (input.Body is null || input.Body.Length > TransformationEngine.MaxCharacters || !new[] { "JSON", "XML", "CSV" }.Contains(input.Format)) throw new ArgumentException("Supported source formats are JSON/XML/CSV; input maximum 1 MB.");
+        if (input.Body is null || input.Body.Length > TransformationEngine.MaxCharacters || !new[] { "JSON", "XML", "CSV", "EDIFACT", "X12" }.Contains(input.Format)) throw new ArgumentException("Supported source formats are JSON/XML/CSV/EDIFACT/X12; input maximum 1 MB.");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         var ct = timeout.Token;
@@ -47,11 +47,21 @@ public sealed class WorkflowEngine(TransformationEngine transformations)
                             if (node.Type == "ReceiveMessage" && node.Option("sourceFormat") is { Length: > 0 } expected && expected != value.Format) throw new ArgumentException("Received message format does not match workflow.");
                             output.Add(token); break;
                         case "Validate":
-                            var document = Document();
-                            foreach (var path in node.Option("requiredPaths").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                                if (Read(document, path) is null) throw new ArgumentException($"Required workflow path missing: {path}");
+                            if (node.Option("schemaId") is { Length: > 0 } schemaId)
+                            {
+                                var schema = await runtime.GetSchema(Guid.Parse(schemaId), ct);
+                                if (!IntegrationHub.Application.Operations.SchemaValidation.Validate(schema.Kind, schema.Definition, value.Body).Valid) throw new ArgumentException("Payload failed the selected immutable schema version.");
+                            }
+                            if (node.Option("requiredPaths").Length > 0 || node.Option("schemaId").Length == 0)
+                            {
+                                var document = Document();
+                                foreach (var path in node.Option("requiredPaths").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                    if (Read(document, path) is null) throw new ArgumentException($"Required workflow path missing: {path}");
+                            }
                             output.Add(token); break;
-                        case "Transform": output.Add(token with { Value = new(transformations.Transform(value.Body, value.Format, node.Option("targetFormat", "JSON")), node.Option("targetFormat", "JSON")) }); break;
+                        case "Transform":
+                            var source = value.Format is "EDIFACT" or "X12" ? IntegrationHub.Application.Edi.EdiCodec.ToJson(IntegrationHub.Application.Edi.EdiCodec.Parse(value.Body)) : value.Body;
+                            output.Add(token with { Value = new(transformations.Transform(source, value.Format is "EDIFACT" or "X12" ? "JSON" : value.Format, node.Option("targetFormat", "JSON")), node.Option("targetFormat", "JSON")) }); break;
                         case "Mapping":
                             var rules = await runtime.GetMapping(Guid.Parse(node.Option("mappingId")), ct);
                             output.Add(token with { Value = new(transformations.Transform(value.Body, value.Format, "JSON", rules), "JSON") }); break;
@@ -70,6 +80,11 @@ public sealed class WorkflowEngine(TransformationEngine transformations)
                             break;
                         case "Retry": output.Add(token with { RetryAttempts = int.Parse(node.Option("maxAttempts", "3"), CultureInfo.InvariantCulture) }); break;
                         case "HttpRequest": case "Webhook": case "Send":
+                            if (node.Type == "HttpRequest" && node.Option("connection") is "local-http" or "local-soap11" or "local-soap12" or "local-ftp" or "local-sftp" or "local-sftp-key")
+                            {
+                                var connector = await runtime.ExecuteConnector(node.Option("connection"), WorkflowValidator.ConnectorOptions(node, value.Body), ct);
+                                output.Add(token with { Value = connector }); break;
+                            }
                             if (node.Type != "HttpRequest" && value.Format != "JSON") throw new ArgumentException("Local ERP delivery requires JSON.");
                             string? response = null;
                             for (var attempt = 1; attempt <= token.RetryAttempts; attempt++)

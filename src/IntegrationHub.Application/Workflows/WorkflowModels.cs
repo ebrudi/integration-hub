@@ -18,6 +18,8 @@ public interface IWorkflowRuntime
 {
     Task<IReadOnlyList<MappingRule>> GetMapping(Guid id, CancellationToken cancellationToken);
     Task<string> Send(string connection, string method, string body, string idempotencyKey, CancellationToken cancellationToken);
+    Task<WorkflowValue> ExecuteConnector(string connection, IntegrationHub.Application.Protocols.ConnectorRequest request, CancellationToken cancellationToken) => throw new ArgumentException("Protocol adapters are unavailable in this runtime.");
+    Task<(string Kind, string Definition)> GetSchema(Guid id, CancellationToken cancellationToken) => throw new ArgumentException("Schema registry is unavailable in this runtime.");
 }
 
 public static class WorkflowTypes
