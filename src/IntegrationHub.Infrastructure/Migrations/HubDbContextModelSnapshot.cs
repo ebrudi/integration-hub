@@ -37,6 +37,8 @@ public sealed class HubDbContextModelSnapshot : ModelSnapshot
         b.Entity("IntegrationHub.Domain.Message", e =>
         {
             e.Property<System.Guid>("Id").IsRequired().ValueGeneratedOnAdd().HasColumnType("uuid");
+            e.Property<System.Boolean>("AsyncProcessing").IsRequired().HasColumnType("boolean");
+            e.Property<System.Int32>("DispatchGeneration").IsRequired().HasColumnType("integer");
             e.Property<System.Int32>("Attempts").IsRequired().HasColumnType("integer");
             e.Property<System.String>("CorrelationId").IsRequired().HasColumnType("text");
             e.Property<System.DateTimeOffset>("CreatedAt").IsRequired().HasColumnType("timestamp with time zone");
@@ -71,6 +73,9 @@ public sealed class HubDbContextModelSnapshot : ModelSnapshot
         });
         b.Entity("IntegrationHub.Domain.Partner", e =>
         {
+            e.Property<Guid?>("MappingId").HasColumnType("uuid");
+            e.Property<Guid?>("WorkflowId").HasColumnType("uuid");
+            e.Property<string>("ConnectionProfile").IsRequired().ValueGeneratedOnAdd().HasMaxLength(100).HasColumnType("character varying(100)").HasDefaultValue("local-erp-orders");
             e.Property<System.Guid>("Id").IsRequired().ValueGeneratedOnAdd().HasColumnType("uuid");
             e.Property<System.String>("Code").IsRequired().HasColumnType("text");
             e.Property<System.String>("Email").IsRequired().HasColumnType("text");
@@ -83,6 +88,9 @@ public sealed class HubDbContextModelSnapshot : ModelSnapshot
         });
         b.Entity("IntegrationHub.Domain.User", e =>
         {
+            e.Property<bool>("IsActive").ValueGeneratedOnAdd().HasColumnType("boolean").HasDefaultValue(true);
+            e.Property<bool>("IsDevelopmentDemo").HasColumnType("boolean");
+            e.Property<int>("SecurityVersion").HasColumnType("integer");
             e.Property<System.Guid>("Id").IsRequired().ValueGeneratedOnAdd().HasColumnType("uuid");
             e.Property<System.String>("PasswordHash").IsRequired().HasColumnType("text");
             e.Property<System.String>("Role").IsRequired().HasColumnType("text");
@@ -91,6 +99,24 @@ public sealed class HubDbContextModelSnapshot : ModelSnapshot
             e.HasIndex("Username").IsUnique();
             e.ToTable("Users");
         });
+        b.Entity("IntegrationHub.Domain.OutboxMessage", e =>
+        {
+            e.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+            e.Property<Guid>("MessageId").HasColumnType("uuid");
+            e.Property<int>("Generation").HasColumnType("integer");
+            e.Property<int>("Attempt").HasColumnType("integer");
+            e.Property<string>("Destination").IsRequired().HasColumnType("text");
+            e.Property<string>("CorrelationId").IsRequired().HasColumnType("text");
+            e.Property<DateTimeOffset>("CreatedAt").HasColumnType("timestamp with time zone");
+            e.Property<DateTimeOffset?>("PublishedAt").HasColumnType("timestamp with time zone");
+            e.Property<int>("PublishAttempts").HasColumnType("integer");
+            e.Property<string>("LastError").HasColumnType("text");
+            e.HasKey("Id");
+            e.HasIndex("PublishedAt");
+            e.HasIndex("MessageId", "Generation", "Attempt", "Destination").IsUnique();
+            e.ToTable("Outbox");
+        });
+        b.Entity("IntegrationHub.Domain.OutboxMessage", e => e.HasOne("IntegrationHub.Domain.Message", null).WithMany().HasForeignKey("MessageId").OnDelete(DeleteBehavior.Restrict).IsRequired());
         b.Entity("IntegrationHub.Domain.MessageEvent", e => e.HasOne("IntegrationHub.Domain.Message", null).WithMany("History").HasForeignKey("MessageId").OnDelete(DeleteBehavior.Cascade).IsRequired());
         b.Entity("IntegrationHub.Domain.Message", e => e.Navigation("History"));
     }

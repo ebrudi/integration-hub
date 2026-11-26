@@ -15,6 +15,11 @@ builder.Services.AddSingleton<TransformationEngine>();
 builder.Services.AddHttpClient("erp", c => c.Timeout = TimeSpan.FromSeconds(10)).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddScoped(sp => new MessageProcessor(sp.GetRequiredService<HubDbContext>(), sp.GetRequiredService<TransformationEngine>(), sp.GetRequiredService<IHttpClientFactory>().CreateClient("erp"), builder.Configuration["ERP:Url"] ?? "http://erp-mock:8080/orders"));
 builder.Services.AddHostedService<RetryWorker>();
+if (!string.IsNullOrWhiteSpace(builder.Configuration["RabbitMQ:Host"]))
+{
+    builder.Services.AddSingleton(new RabbitMqSettings(builder.Configuration["RabbitMQ:Host"]!, builder.Configuration["RabbitMQ:Username"] ?? "integrationhub", builder.Configuration["RabbitMQ:Password"] ?? "", int.TryParse(builder.Configuration["RabbitMQ:Port"], out var port) ? port : 5672));
+    builder.Services.AddHostedService<BrokerWorker>();
+}
 await builder.Build().RunAsync();
 sealed class RetryWorker(IServiceScopeFactory scopes, ILogger<RetryWorker> logger) : BackgroundService
 {
@@ -27,7 +32,7 @@ sealed class RetryWorker(IServiceScopeFactory scopes, ILogger<RetryWorker> logge
                 using var scope = scopes.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<HubDbContext>();
                 var now = DateTimeOffset.UtcNow;
-                var messages = await db.Messages.Include(x => x.History).Where(x => x.Status == "Pending" || (x.Status == "Failed" && x.Attempts < 3 && x.NextAttemptAt <= now)).Take(10).ToListAsync(stoppingToken);
+                var messages = await db.Messages.Include(x => x.History).Where(x => !x.AsyncProcessing && (x.Status == "Pending" || (x.Status == "Failed" && x.Attempts < 3 && x.NextAttemptAt <= now))).Take(10).ToListAsync(stoppingToken);
                 foreach (var m in messages)
                     await scope.ServiceProvider.GetRequiredService<MessageProcessor>().Process(m, stoppingToken);
                 await File.WriteAllTextAsync(Path.Combine(Path.GetTempPath(), "integrationhub-worker-heartbeat"), DateTimeOffset.UtcNow.ToString("O"), stoppingToken);
@@ -38,6 +43,34 @@ sealed class RetryWorker(IServiceScopeFactory scopes, ILogger<RetryWorker> logge
             }
 
             await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+        }
+    }
+}
+
+sealed class BrokerWorker(IServiceScopeFactory scopes, RabbitMqSettings settings, ILogger<BrokerWorker> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            await using var transport = new RabbitMqTransport(settings);
+            try
+            {
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    using var scope = scopes.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<HubDbContext>();
+                    await OutboxPublisher.PublishBatch(db, transport, stoppingToken);
+                    db.ChangeTracker.Clear();
+                    var consumed = await transport.ConsumeOne(db, scope.ServiceProvider.GetRequiredService<MessageProcessor>(), stoppingToken);
+                    await Task.Delay(consumed ? TimeSpan.FromMilliseconds(50) : TimeSpan.FromSeconds(1), stoppingToken);
+                }
+            }
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+            {
+                logger.LogWarning("Broker connection unavailable ({Type}); durable outbox retained, reconnecting.", ex.GetType().Name);
+                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+            }
         }
     }
 }

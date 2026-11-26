@@ -9,6 +9,7 @@ RUN --mount=type=cache,id=integrationhub-nuget,target=/root/.nuget/packages,shar
 FROM mcr.microsoft.com/dotnet/runtime:10.0@sha256:0a0e20d12b84b081fb737fddb92d8d205edce9ac2dc62796d2aab30f03804498
 WORKDIR /app
 COPY --from=build /app .
+COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
 USER app
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD ["dotnet","IntegrationHub.Worker.dll","--health-check"]
 ENTRYPOINT ["dotnet", "IntegrationHub.Worker.dll"]

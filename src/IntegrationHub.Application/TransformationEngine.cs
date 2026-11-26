@@ -226,20 +226,26 @@ public sealed partial class TransformationEngine
     public JsonObject Map(JsonNode? source, IReadOnlyList<MappingRule> rules)
     {
         ValidateRules(rules);
+        return MapCore(source, rules, 0, new MappingBudget());
+    }
+
+    private JsonObject MapCore(JsonNode? source, IReadOnlyList<MappingRule> rules, int arrayDepth, MappingBudget collections)
+    {
         if (rules.Count > 200)
             throw new ArgumentException("Maximum 200 mapping rules.");
         var output = new JsonObject();
         var budget = 0;
         foreach (var r in rules)
         {
+            collections.Step();
             if (r == null)
                 throw new ArgumentException("Rule cannot be null.");
             if (string.IsNullOrWhiteSpace(r.Target) || r.Target.Length > 200)
                 throw new ArgumentException("Target path required, maximum 200 characters.");
             var value = Read(source, r.Source);
-            if (value is JsonObject or JsonArray && (r.Operation?.ToLowerInvariant()is "date" or "add" or "multiply" or "boolean" or "conditional"))
+            if (value is JsonObject or JsonArray && (r.Operation?.ToLowerInvariant()is "date" or "add" or "multiply" or "boolean" or "conditional" or "lookup"))
                 throw new ArgumentException("This mapping operation requires a scalar source.");
-            var text = Scalar(value);
+            var text = r.Operation?.ToLowerInvariant() == "array" ? "" : Scalar(value);
             if (text.Length > 100_000 || (r.Value?.Length ?? 0) > 100_000 || (r.Source?.Length ?? 0) > 200)
                 throw new ArgumentException("Mapping field exceeds limit.");
             JsonNode? mapped = (r.Operation ?? "copy").ToLowerInvariant() switch
@@ -256,8 +262,12 @@ public sealed partial class TransformationEngine
                 "multiply" => JsonValue.Create(Calculate(text, r.Value, true)),
                 "boolean" => JsonValue.Create(ParseBoolean(text)),
                 "conditional" => JsonValue.Create(SelectCondition(text, r.Value)),
+                "lookup" => JsonValue.Create(Lookup(text, r.Value)),
+                "array" => MapArray(value, r.Value, arrayDepth, collections),
                 _ => throw new ArgumentException("Unsupported mapping operation.")};
-            budget += mapped?.ToJsonString().Length ?? 0;
+            var mappedLength = mapped?.ToJsonString().Length ?? 0;
+            budget += mappedLength;
+            collections.AddOutput(mappedLength);
             if (budget > MaxCharacters * 2)
                 throw new ArgumentException("Mapping output exceeds 2 MB limit.");
             if (r.Required && (mapped == null || Scalar(mapped) == ""))

@@ -8,11 +8,13 @@ using Microsoft.EntityFrameworkCore;
 namespace IntegrationHub.Infrastructure;
 public sealed class MessageProcessor(HubDbContext db, TransformationEngine engine, HttpClient http, string erpUrl)
 {
-    public async Task Process(Message m, CancellationToken ct = default, string? correctedPayload = null)
+    public async Task Process(Message m, CancellationToken ct = default, string? correctedPayload = null, DispatchEnvelope? dispatch = null)
     {
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Messages\" WHERE \"Id\"={m.Id} FOR UPDATE", ct);
         await db.Entry(m).ReloadAsync(ct);
+        if (dispatch != null && (!m.AsyncProcessing || m.DispatchGeneration != dispatch.Generation || m.Attempts + 1 != dispatch.Attempt))
+            return;
         if (m.Status == "Successful" || m.Status == "Processing" || m.Attempts >= 3)
             return;
         if (correctedPayload != null)
@@ -55,6 +57,16 @@ public sealed class MessageProcessor(HubDbContext db, TransformationEngine engin
             m.Error = ex is HttpRequestException or TaskCanceledException ? "Local ERP delivery failed." : ex is ArgumentException or System.Xml.XmlException or JsonException or FormatException ? ex.Message : "Processing failed.";
             m.NextAttemptAt = (ex is HttpRequestException or TaskCanceledException) && m.Attempts < 3 ? DateTimeOffset.UtcNow.AddSeconds(Math.Pow(2, m.Attempts) * 5) : null;
             m.History.Add(new() { Status = "Failed", Detail = m.Error });
+            if (dispatch != null)
+            {
+                m.NextAttemptAt = m.Attempts < MessagingDispatch.MaximumAttempts ? DateTimeOffset.UtcNow.AddSeconds(Math.Pow(2, m.Attempts) * 5) : null;
+                if (m.Attempts >= MessagingDispatch.MaximumAttempts)
+                {
+                    m.Status = "DeadLettered";
+                    m.History.Add(new() { Status = "DeadLettered", Detail = "Maximum three processing attempts reached; operator reprocessing required." });
+                }
+                MessagingDispatch.Enqueue(db, m, m.Status == "DeadLettered" ? "dead" : $"retry.{m.Attempts}");
+            }
         }
         finally
         {

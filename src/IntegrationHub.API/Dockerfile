@@ -9,6 +9,7 @@ RUN --mount=type=cache,id=integrationhub-nuget,target=/root/.nuget/packages,shar
 FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:aac50ceef10391e78a899e3d2ccd00bbafa2dcb56ccf4586cbccf00edb84fc21
 WORKDIR /app
 COPY --from=build /app .
+COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
 USER app
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD ["dotnet","IntegrationHub.API.dll","--health-check"]

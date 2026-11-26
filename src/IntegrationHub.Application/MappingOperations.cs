@@ -5,15 +5,19 @@ using System.Text.Json.Nodes;
 namespace IntegrationHub.Application;
 public sealed partial class TransformationEngine
 {
-    private static readonly HashSet<string> Operations = ["copy", "constant", "uppercase", "lowercase", "default", "concat", "number", "date", "add", "multiply", "boolean", "conditional"];
+    private static readonly HashSet<string> Operations = ["copy", "constant", "uppercase", "lowercase", "default", "concat", "number", "date", "add", "multiply", "boolean", "conditional", "array", "lookup"];
     private static readonly HashSet<string> DateFormats = ["yyyy-MM-dd", "yyyyMMdd", "O", "dd.MM.yyyy"];
     public void ValidateRules(IReadOnlyList<MappingRule> rules)
+        => ValidateRules(rules, 0, new MappingBudget());
+
+    private void ValidateRules(IReadOnlyList<MappingRule> rules, int arrayDepth, MappingBudget budget)
     {
         if (rules == null || rules.Count > 200)
             throw new ArgumentException("Rules required, maximum 200 rules.");
         var paths = new HashSet<string>(StringComparer.Ordinal);
         foreach (var rule in rules)
         {
+            budget.Step();
             if (rule == null)
                 throw new ArgumentException("Rule cannot be null.");
             if (string.IsNullOrWhiteSpace(rule.Target) || rule.Target.Length > 200 || rule.Target.Split('.').Length > 16 || rule.Target.Split('.').Any(string.IsNullOrWhiteSpace))
@@ -33,6 +37,12 @@ public sealed partial class TransformationEngine
                 ParseNumber(rule.Value ?? "");
             if (operation == "conditional")
                 ParseCondition(rule.Value);
+            if (operation == "lookup") ParseLookup(rule.Value);
+            if (operation == "array")
+            {
+                if (arrayDepth >= 4) throw new ArgumentException("Array mapping nesting maximum 4.");
+                ValidateRules(ParseItemRules(rule.Value), arrayDepth + 1, budget);
+            }
         }
     }
 

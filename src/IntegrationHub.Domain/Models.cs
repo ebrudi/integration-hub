@@ -17,6 +17,8 @@ public class Message
     public string IdempotencyKey { get; set; } = "";
     public Guid? MappingId { get; set; }
     public bool SendToErp { get; set; }
+    public bool AsyncProcessing { get; set; }
+    public int DispatchGeneration { get; set; }
     public DateTimeOffset? NextAttemptAt { get; set; }
     public List<MessageEvent> History { get; set; } = [];
 }
@@ -47,6 +49,9 @@ public class Partner
     public string Email { get; set; } = "";
     public bool IsActive { get; set; } = true;
     public string MessageTypes { get; set; } = "XML,JSON,CSV";
+    public Guid? MappingId { get; set; }
+    public Guid? WorkflowId { get; set; }
+    public string ConnectionProfile { get; set; } = "local-erp-orders";
 }
 
 public class AuditEntry
@@ -64,4 +69,7 @@ public class User
     public string Username { get; set; } = "";
     public string PasswordHash { get; set; } = "";
     public string Role { get; set; } = "Viewer";
+    public bool IsActive { get; set; } = true;
+    public bool IsDevelopmentDemo { get; set; }
+    public int SecurityVersion { get; set; }
 }
