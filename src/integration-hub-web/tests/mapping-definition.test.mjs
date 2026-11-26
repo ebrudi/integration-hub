@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseMappingDefinition,exportMappingDefinition} from '../src/mapping-definition.ts';
+const valid={schemaVersion:1,name:'Synthetic array mapping',rules:[{source:'lines',target:'order.items',operation:'array',value:JSON.stringify([{source:'state',target:'label',operation:'lookup',value:JSON.stringify({values:{A:'Active'},default:'Unknown'})}]),required:true}]};
+test('mapping definitions round-trip nested array and lookup configuration without payload data',()=>{const parsed=parseMappingDefinition('\uFEFF'+JSON.stringify(valid));assert.deepEqual(parseMappingDefinition(exportMappingDefinition(parsed.name,parsed.rules)),parsed);assert.equal(parsed.rules[0].operation,'array');assert.equal(Object.hasOwn(parsed,'payload'),false)});
+test('mapping import rejects duplicate escaped keys, unknown properties, unsafe targets and malformed operation configuration',()=>{
+ assert.throws(()=>parseMappingDefinition('{"schemaVersion":1,"name":"a","na\\u006de":"b","rules":[]}'),/Duplicate/);
+ assert.throws(()=>parseMappingDefinition(JSON.stringify({...valid,payload:'synthetic'})),/Unknown/);
+ for(const rule of [{source:'x',target:'__proto__.x',operation:'copy'},{source:'x',target:'x',operation:'script',value:'synthetic'},{source:'x',target:'x',operation:'lookup',value:'{"values":{"A":1},"default":"x"}'},{source:'x',target:'x',operation:'conditional',value:'{"equals":"a","then":"b"}'},{source:'x',target:'x',operation:'array',value:'[{"source":"a","target":"a","operation":"copy","url":"synthetic"}]'}])assert.throws(()=>parseMappingDefinition(JSON.stringify({...valid,rules:[rule]})));
+});
+test('mapping imports enforce shape size and collection limits',()=>{assert.throws(()=>parseMappingDefinition('x'.repeat(512001)),/maximum/);assert.throws(()=>parseMappingDefinition(JSON.stringify({...valid,rules:Array.from({length:201},()=>({source:'x',target:'x',operation:'copy'}))})),/200/);assert.throws(()=>parseMappingDefinition(JSON.stringify({...valid,schemaVersion:2})),/version/);assert.throws(()=>parseMappingDefinition(JSON.stringify({...valid,rules:[{source:'x',target:'x',operation:'lookup',value:'{"values":{},"default":"x","default":"y"}'}]})),/Duplicate/)});

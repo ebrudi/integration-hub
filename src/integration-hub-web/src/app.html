@@ -3,82 +3,83 @@
  <main class="login-shell">
 <section class="login-story">
 <div class="brand">
-<span class="brand-mark">&#8984;</span> IntegrationHub</div>
-<div class="eyebrow">THE CONNECTED ENTERPRISE</div>
-<h1>Every system.<br>One clear flow.</h1>
-<p>Design transformations, orchestrate messages, and keep every integration in view.</p>
+<span class="brand-mark"><svg class="ih-logo" viewBox="0 0 40 40" aria-label="IntegrationHub" role="img"><path d="M8 11h9l6 18h9M8 29h9l6-18h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="11" r="4" fill="currentColor"/><circle cx="8" cy="29" r="4" fill="currentColor"/><circle cx="32" cy="11" r="4" fill="currentColor"/><circle cx="32" cy="29" r="4" fill="currentColor"/></svg></span> IntegrationHub</div>
+<div class="eyebrow">{{tr('THE CONNECTED ENTERPRISE')}}</div>
+<h1>{{tr('Every system.')}}<br>{{tr('One clear flow.')}}</h1>
+<p>{{tr('Design transformations, orchestrate messages, and keep every integration in view.')}}</p>
 <div class="login-flow">
 <span>XML</span>
 <i>›</i>
-<span class="hub">&#8984;</span>
+<span class="hub"><svg class="ih-logo" viewBox="0 0 40 40" aria-label="IntegrationHub" role="img"><path d="M8 11h9l6 18h9M8 29h9l6-18h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="11" r="4" fill="currentColor"/><circle cx="8" cy="29" r="4" fill="currentColor"/><circle cx="32" cy="11" r="4" fill="currentColor"/><circle cx="32" cy="29" r="4" fill="currentColor"/></svg></span>
 <i>›</i>
 <span>JSON</span>
 </div>
-<footer>Built for integration teams. Powered by clarity.</footer>
+<footer>{{tr('Built for integration teams. Powered by clarity.')}}</footer>
 </section>
 <section class="login-form">
-<div class="eyebrow">YOUR OPERATIONS WORKSPACE</div>
+<div class="login-preferences"><button type="button" class="secondary" aria-label="Toggle language" (click)="toggleLanguage()">{{language()==='en'?'TR':'EN'}}</button><button type="button" class="secondary" aria-label="Toggle theme" (click)="toggleTheme()">{{tr(dark()?'Light':'Dark')}}</button></div>
+<div class="eyebrow">{{tr('YOUR OPERATIONS WORKSPACE')}}</div>
 <h2>{{t('Welcome back','Tekrar hoş geldiniz')}}</h2>
 <p>{{t('Sign in to your integration control center.','Entegrasyon kontrol merkezinize giriş yapın.')}}</p>
 <form [formGroup]="loginForm" (ngSubmit)="login()">
-<label>Username<input autocomplete="username" formControlName="username">
+<label>{{tr('Username')}}<input autocomplete="username" formControlName="username">
 </label>
-<label>Password<input type="password" autocomplete="current-password" formControlName="password">
-</label>@if(error()){<div class="alert error" role="alert">{{error()}}</div>}<button class="primary wide" [disabled]="busy()||loginForm.invalid">{{busy()?'Signing in…':'Sign in ›'}}</button>
+<label>{{tr('Password')}}<input type="password" autocomplete="current-password" formControlName="password">
+</label>@if(error()){<div class="alert error" role="alert">{{error()}}</div>}<button class="primary wide" [disabled]="busy()||loginForm.invalid">{{busy()?t('Signing in…','Giriş yapılıyor…'):t('Sign in ›','Giriş yap ›')}}</button>
 </form>
-<p class="fine">Development credentials are configured in your local environment. Tokens remain in memory.</p>
+<p class="fine">{{tr('Development credentials are configured in your local environment. Tokens remain in memory.')}}</p>
 </section>
 </main>
 } @else {
  <aside class="sidebar">
 <div class="brand">
-<span class="brand-mark">&#8984;</span>
+<span class="brand-mark"><svg class="ih-logo" viewBox="0 0 40 40" aria-label="IntegrationHub" role="img"><path d="M8 11h9l6 18h9M8 29h9l6-18h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="11" r="4" fill="currentColor"/><circle cx="8" cy="29" r="4" fill="currentColor"/><circle cx="32" cy="11" r="4" fill="currentColor"/><circle cx="32" cy="29" r="4" fill="currentColor"/></svg></span>
 <span>Integration<span class="brand-light">Hub</span>
 </span>
 </div>
 <div class="workspace">
 <span class="workspace-icon">IH</span>
-<div>Demo workspace<small>LOCAL DEVELOPMENT</small>
+<div>{{tr('Demo workspace')}}<small>{{tr('LOCAL DEVELOPMENT')}}</small>
 </div>
 <span class="online">
 </span>
 </div>
-<div class="nav-label">WORKSPACE</div>
-<nav>@for(item of nav;track item.label){<button [class.active]="page()===item.label" (click)="navigate(item.label)">
-<span class="nav-icon">{{item.icon}}</span>{{item.label}}@if(item.label==='Message monitor' && dashboard()){<small>{{dashboard()?.total}}</small>}</button>}</nav>
+<div class="nav-label">{{tr('WORKSPACE')}}</div>
+<nav>@for(item of nav;track item.label){@if(!item.admin||role()==='Admin'){<button [title]="tr(item.label)" [class.active]="page()===item.label" (click)="navigate(item.label)">
+<span class="nav-icon">{{item.icon}}</span>{{tr(item.label)}}@if(item.label==='Message monitor' && dashboard()){<small>{{dashboard()?.total}}</small>}</button>}}</nav>
 <div class="sidebar-bottom">
 <div class="sandbox">
 <span class="online">
-</span> Isolated sandbox<small>Synthetic data · local services</small>
+</span> {{tr('Isolated sandbox')}}<small>{{tr('Synthetic data · local services')}}</small>
 </div>
 <button class="profile" (click)="logout()">
 <span class="avatar">A</span>
-<span>{{role()}}<small>Sign out &#8599;</small>
+<span>{{role()}}<small>{{tr('Sign out ↗')}}</small>
 </span>
 </button>
 </div>
 </aside>
  <div class="main">
 <header class="topbar">
-<div class="breadcrumb">Workspace <span>/</span> <strong>{{page()}}</strong>
+<div class="breadcrumb">{{tr('Workspace')}} <span>/</span> <strong>{{tr(page())}}</strong>
 </div>
 <div class="top-actions">
-<span class="environment">LOCAL</span>
-<button class="icon-button" aria-label="Toggle language" (click)="language.set(language()==='en'?'tr':'en')">{{language()==='en'?'TR':'EN'}}</button>
-<button class="icon-button" aria-label="Toggle theme" (click)="dark.set(!dark())">{{dark()?"Light":"Dark"}}</button>
+<label class="checkbox live-toggle"><input type="checkbox" [(ngModel)]="live">{{t('Live · 5s','Canlı · 5 sn')}}</label><span class="environment">{{tr('LOCAL')}}</span>
+<button class="icon-button" aria-label="Toggle language" (click)="toggleLanguage()">{{language()==='en'?'TR':'EN'}}</button>
+<button class="icon-button" aria-label="Toggle theme" (click)="toggleTheme()">{{tr(dark()?'Light':'Dark')}}</button>
 <span class="avatar small">A</span>
 </div>
 </header>
  <main class="content">
 <div class="page-heading">
 <div>
-<div class="eyebrow">INTEGRATION OPERATIONS</div>
-<h1>{{page()==='Overview'?t('Your integrations, in focus.','Entegrasyonlarınız, odak noktasında.'):page()}}</h1>
-<p>{{page()==='Overview'?t('A live pulse on every message moving through your business.','İşletmenizdeki her mesajın canlı görünümü.'):'Design, inspect, and operate your connected business.'}}</p>
+<div class="eyebrow">{{tr('INTEGRATION OPERATIONS')}}</div>
+<h1>{{page()==='Overview'?t('Your integrations, in focus.','Entegrasyonlarınız, odak noktasında.'):tr(page())}}</h1>
+<p>{{page()==='Overview'?t('A live pulse on every message moving through your business.','İşletmenizdeki her mesajın canlı görünümü.'):tr('Design, inspect, and operate your connected business.')}}</p>
 </div>
-<button class="secondary" [disabled]="busy()" (click)="refresh()">&#8635; {{t('Refresh','Yenile')}}</button>
+@if(page()!=='Platform'&&page()!=='Settings'){<button class="secondary" [disabled]="busy()" (click)="refresh()">&#8635; {{t('Refresh','Yenile')}}</button>}
 </div>
- @if(error()){<div class="alert error" role="alert">{{error()}}</div>}@if(notice()){<div class="alert" role="status">{{notice()}}<button aria-label="Dismiss notification" (click)="notice.set('')">×</button>
+ @if(error()){<div class="alert error" role="alert">{{error()}}</div>}@if(notice()){<div class="alert" role="status">{{tr(notice())}}<button aria-label="Dismiss notification" (click)="notice.set('')">×</button>
 </div>}
  @if(busy()){<div class="loading" aria-label="Loading">
 </div>}
@@ -87,30 +88,30 @@
 </div>}</div>}
  @if(dashboard();as d){<div class="metric-grid">
 <article class="metric">
-<span>Total messages <i>&#8644;</i>
+<span>{{tr('Total messages')}} <i>&#8644;</i>
 </span>
 <strong>{{d.total|number}}</strong>
-<small>Across all integration flows</small>
+<small>{{tr('Across all integration flows')}}</small>
 </article>
 <article class="metric">
-<span>Successful <i class="teal">&#10003;</i>
+<span>{{tr('Successful')}} <i class="teal">&#10003;</i>
 </span>
 <strong>{{d.successful|number}}</strong>
 <small>
-<b class="teal">{{d.successRate|number:'1.1-1'}}%</b> success rate</small>
+<b class="teal">{{d.successRate|number:'1.1-1'}}%</b> {{tr('success rate')}}</small>
 </article>
 <article class="metric">
-<span>Needs attention <i class="orange">!</i>
+<span>{{tr('Needs attention')}} <i class="orange">!</i>
 </span>
 <strong>{{d.failed|number}}</strong>
-<small>Failed messages to investigate</small>
+<small>{{tr('Failed messages to investigate')}}</small>
 </article>
 <article class="metric">
-<span>Avg. processing <i>&#8644;</i>
+<span>{{tr('Avg. processing')}} <i>&#8644;</i>
 </span>
 <strong>{{d.averageDurationMs|number:'1.0-0'}}<em>ms</em>
 </strong>
-<small>{{d.pending}} messages pending</small>
+<small>{{d.pending}} {{t('messages pending','mesaj bekliyor')}}</small>
 </article>
 </div>
  @if(health();as h){<div class="health-strip"><span><i [class]="'dot '+(h.status==='Healthy'?'success':'failed')"></i>{{h.database}} · {{h.status}}</span><span>{{h.worker}}</span><span>RabbitMQ · {{h.rabbitMq}}</span></div>}
@@ -118,10 +119,10 @@
 <section class="panel volume">
 <div class="panel-heading">
 <div>
-<h2>Message activity</h2>
-<p>Daily throughput from your message history</p>
+<h2>{{tr('Message activity')}}</h2>
+<p>{{tr('Daily throughput from your message history')}}</p>
 </div>
-<span class="pill">Live data</span>
+<span class="pill">{{tr('Live data')}}</span>
 </div>
 <div class="chart">
 <div class="chart-grid">
@@ -133,21 +134,21 @@
 </div>
 </div>
 <span>{{day.date|date:'MMM d'}}</span>
-</div>}@empty{<div class="empty">Submit your first message to see activity.</div>}</div>
+</div>}@empty{<div class="empty">{{tr('Submit your first message to see activity.')}}</div>}</div>
 <div class="legend">
 <span>
 <i>
-</i>Total messages</span>
+</i>{{tr('Total messages')}}</span>
 <span>
 <i class="accent">
-</i>Successful</span>
+</i>{{tr('Successful')}}</span>
 </div>
 </section>
 <section class="panel pulse">
 <div class="panel-heading">
 <div>
-<h2>Operations pulse</h2>
-<p>Current processing outcomes</p>
+<h2>{{tr('Operations pulse')}}</h2>
+<p>{{tr('Current processing outcomes')}}</p>
 </div>
 <span class="pulse-dot">
 </span>
@@ -155,21 +156,21 @@
 <div class="ring" [style.--progress]="d.successRate+'%'">
 <div>
 <strong>{{d.successRate|number:'1.0-1'}}%</strong>
-<span>success rate</span>
+<span>{{tr('success rate')}}</span>
 </div>
 </div>
 <div class="pulse-stats">
 <span>
 <i class="dot success">
-</i>Successful <b>{{d.successful}}</b>
+</i>{{tr('Successful')}} <b>{{d.successful}}</b>
 </span>
 <span>
 <i class="dot failed">
-</i>Failed <b>{{d.failed}}</b>
+</i>{{tr('Failed')}} <b>{{d.failed}}</b>
 </span>
 <span>
 <i class="dot pending">
-</i>Pending <b>{{d.pending}}</b>
+</i>{{tr('Pending')}} <b>{{d.pending}}</b>
 </span>
 </div>
 </section>
@@ -177,20 +178,20 @@
  <section class="panel">
 <div class="panel-heading">
 <div>
-<h2>Recent message activity</h2>
-<p>Trace every exchange, from source to destination</p>
+<h2>{{tr('Recent message activity')}}</h2>
+<p>{{tr('Trace every exchange, from source to destination')}}</p>
 </div>
-<button class="text-button" (click)="navigate('Message monitor')">View all messages ›</button>
+<button class="text-button" (click)="navigate('Message monitor')">{{tr('View all messages ›')}}</button>
 </div>
 <div class="table-scroll">
 <table>
 <thead>
 <tr>
-<th>MESSAGE / CORRELATION</th>
-<th>INTEGRATION ROUTE</th>
-<th>FORMAT</th>
-<th>STATUS</th>
-<th>PROCESSED</th>
+<th>{{tr('MESSAGE / CORRELATION')}}</th>
+<th>{{tr('INTEGRATION ROUTE')}}</th>
+<th>{{tr('FORMAT')}}</th>
+<th>{{tr('STATUS')}}</th>
+<th>{{tr('PROCESSED')}}</th>
 </tr>
 </thead>
 <tbody>@for(m of d.recentMessages;track m.id){<tr>
@@ -203,12 +204,12 @@
 <span class="format">{{m.sourceFormat}}</span> › <span class="format">{{m.targetFormat}}</span>
 </td>
 <td>
-<span class="badge" [class]="'badge '+statusClass(m.status)">{{m.status}}</span>
+<span class="badge" [class]="'badge '+statusClass(m.status)">{{tr(m.status)}}</span>
 </td>
 <td>{{m.createdAt|date:'MMM d, HH:mm'}}<small>{{m.durationMs}} ms</small>
 </td>
 </tr>}@empty{<tr>
-<td colspan="5" class="empty">No messages yet. Open Message monitor to run your first integration.</td>
+<td colspan="5" class="empty">{{tr('No messages yet. Open Message monitor to run your first integration.')}}</td>
 </tr>}</tbody>
 </table>
 </div>
@@ -218,67 +219,66 @@
  <section class="panel">
 <div class="panel-heading">
 <div>
-<h2>Send a message</h2>
-<p>Transform a payload and optionally deliver it to the local ERP.</p>
+<h2>{{tr('Send a message')}}</h2>
+<p>{{tr('Transform a payload and optionally deliver it to the local ERP.')}}</p>
 </div>
-<span class="pill">XML · JSON · CSV</span>
+<span class="pill">{{tr('XML · JSON · CSV')}}</span>
 </div>
 <div class="form-grid">
-<label>Source<input [(ngModel)]="source">
+<label>{{tr('Source')}}<input [(ngModel)]="source">
 </label>
-<label>Target<input [(ngModel)]="target">
+<label>{{tr('Target')}}<input [(ngModel)]="target">
 </label>
-<label>Source format<select [(ngModel)]="sourceFormat">
+<label>{{tr('Source format')}}<select [(ngModel)]="sourceFormat">
 <option>XML</option>
 <option>JSON</option>
 <option>CSV</option>
 </select>
 </label>
-<label>Target format<select [(ngModel)]="targetFormat">
+<label>{{tr('Target format')}}<select [(ngModel)]="targetFormat">
 <option>JSON</option>
 <option>XML</option>
 <option>CSV</option>
 </select>
 </label>
 </div>
-<label class="payload-label">Saved mapping (optional)<select [(ngModel)]="selectedMapping">
-<option value="">No mapping - format conversion only</option>@for(mapping of mappings();track mapping.id){<option [value]="mapping.id">{{mapping.name}} / v{{mapping.version}}</option>}</select>
+<label class="payload-label">{{tr('Saved mapping (optional)')}}<select [(ngModel)]="selectedMapping">
+<option value="">{{tr('No mapping - format conversion only')}}</option>@for(mapping of mappings();track mapping.id){<option [value]="mapping.id">{{mapping.name}} / v{{mapping.version}}</option>}</select>
 </label>
-<label class="payload-label">Message payload<textarea class="code" rows="5" [(ngModel)]="payload">
+<label class="payload-label">{{tr('Message payload')}}<textarea class="code" rows="5" [(ngModel)]="payload">
 </textarea>
 </label>
 <div class="form-footer">
-<label class="checkbox">
-<input type="checkbox" [(ngModel)]="sendToErp"> Deliver to local ERP mock</label>
-<button class="primary" [disabled]="busy()||!canWrite()||!payload.trim()" (click)="submit()">Transform & send ›</button>
+<div><label class="checkbox"><input type="checkbox" [(ngModel)]="sendToErp"> {{t('Deliver to local ERP mock','Yerel ERP örneğine gönder')}}</label><label class="checkbox"><input type="checkbox" [(ngModel)]="asyncProcessing"> {{t('Process asynchronously through RabbitMQ','RabbitMQ üzerinden asenkron işle')}}</label></div>
+<button class="primary" [disabled]="busy()||!canWrite()||!payload.trim()" (click)="submit()">{{tr('Transform & send ›')}}</button>
 </div>
 </section>
  <section class="panel">
 <div class="panel-heading">
-<h2>Message history <span class="count">{{total()}}</span>
+<h2>{{tr('Message history')}} <span class="count">{{total()}}</span>
 </h2>
-<div class="filters">
-<input placeholder="Search messages…" aria-label="Search messages" [(ngModel)]="search" (keyup.enter)="filter()">
-<select aria-label="Filter status" [(ngModel)]="status" (change)="filter()">
-<option value="">All statuses</option>
-<option>Successful</option>
-<option>Failed</option>
-<option>Pending</option>
-<option>Processing</option>
+<div class="filters"><label>{{t('Created from','Başlangıç tarihi')}}<input type="datetime-local" [(ngModel)]="createdFrom"></label><label>{{t('Created to','Bitiş tarihi')}}<input type="datetime-local" [(ngModel)]="createdTo"></label>
+<input [placeholder]="tr('Search messages…')" [attr.aria-label]="tr('Search messages')" [(ngModel)]="search" (keyup.enter)="filter()">
+<select [attr.aria-label]="tr('Filter status')" [(ngModel)]="status" (change)="filter()">
+<option value="">{{tr('All statuses')}}</option>
+<option value="Successful">{{tr('Successful')}}</option>
+<option value="Failed">{{tr('Failed')}}</option>
+<option value="Pending">{{tr('Pending')}}</option>
+<option value="Processing">{{tr('Processing')}}</option><option value="DeadLettered">{{tr('DeadLettered')}}</option>
 </select>
-<button class="secondary" (click)="filter()">Search</button>
+<button class="secondary" (click)="filter()">{{t('Search','Ara')}}</button><button class="secondary" (click)="exportMessages()">{{t('Export page CSV','Sayfayı CSV aktar')}}</button>
 </div>
 </div>
 <div class="table-scroll">
 <table>
 <thead>
 <tr>
-<th>MESSAGE</th>
-<th>ROUTE</th>
-<th>FORMAT</th>
-<th>STATUS</th>
-<th>CREATED</th>
-<th>ACTION</th>
+<th>{{tr('MESSAGE')}}</th>
+<th>{{tr('ROUTE')}}</th>
+<th>{{tr('FORMAT')}}</th>
+<th>{{tr('STATUS')}}</th>
+<th>{{tr('CREATED')}}</th>
+<th>{{tr('ACTION')}}</th>
 </tr>
 </thead>
 <tbody>@for(m of messages();track m.id){<tr>
@@ -289,42 +289,43 @@
 <td>{{m.source}} › {{m.target}}</td>
 <td>{{m.sourceFormat}} › {{m.targetFormat}}</td>
 <td>
-<span [class]="'badge '+statusClass(m.status)">{{m.status}}</span>
+<span [class]="'badge '+statusClass(m.status)">{{tr(m.status)}}</span>
 </td>
 <td>{{m.createdAt|date:'MMM d, HH:mm'}}</td>
 <td>
-<button class="text-button" (click)="detail(m.id)">Inspect ›</button>
+<button class="text-button" (click)="detail(m.id)">{{tr('Inspect ›')}}</button>
 </td>
 </tr>}@empty{<tr>
-<td colspan="6" class="empty">No messages match these filters.</td>
+<td colspan="6" class="empty">{{tr('No messages match these filters.')}}</td>
 </tr>}</tbody>
 </table>
 </div>
 <div class="pagination">
-<span>Page {{currentPage}} · {{total()}} messages</span>
-<button class="secondary" [disabled]="currentPage===1||busy()" (click)="paginate(-1)">‹ Previous</button>
-<button class="secondary" [disabled]="currentPage*10>=total()||busy()" (click)="paginate(1)">Next ›</button>
+<span>{{t('Page','Sayfa')}} {{currentPage}} · {{total()}} {{t('messages','mesaj')}}</span>
+<button class="secondary" [disabled]="currentPage===1||busy()" (click)="paginate(-1)">{{tr('‹ Previous')}}</button>
+<button class="secondary" [disabled]="currentPage*10>=total()||busy()" (click)="paginate(1)">{{tr('Next ›')}}</button>
 </div>
 </section>
  @if(selected();as m){<section class="panel">
 <div class="panel-heading">
 <div>
-<h2>Message inspection</h2>
-<p>{{m.id}} · {{m.attempts}} attempts</p>
-</div>@if(statusClass(m.status)==='failed'){<button class="primary" [disabled]="busy()||!canWrite()||m.attempts>=3" title="Retry is limited to three attempts" (click)="retry(m)">Retry message &#8635;</button>}</div>@if(m.error){<div class="alert error">{{m.error}}</div>}<div class="payload-grid">
+<h2>{{tr('Message inspection')}}</h2>
+<p>{{m.id}} · {{m.attempts}} {{t('attempts','deneme')}}</p>
+@if(canDesign()&&m.payloadMasked){<button class="secondary" [disabled]="busy()" (click)="revealPayload(m)">{{t('Reveal raw payload (audited)','Ham içeriği göster (denetlenir)')}}</button>}
+</div>@if(statusClass(m.status)==='failed'){<button class="primary" [disabled]="busy()||!canWrite()||m.attempts>=3" title="Retry is limited to three attempts" (click)="retry(m)">{{tr('Retry message ↻')}}</button>}</div>@if(m.error){<div class="alert error">{{m.error}}</div>}<div class="payload-grid">
 <div>
-<h3>Source payload</h3>@if(statusClass(m.status)==='failed'){<label>Correct payload before retry<textarea class="code" rows="6" [(ngModel)]="retryPayload">
+<h3>{{tr('Source payload')}}</h3>@if(m.payloadMasked&&m.payload!==null){<p>{{t('Sensitive or invalid structured payloads are masked. Retry preserves the stored original payload.','Hassas veya geçersiz yapısal içerikler maskelenir. Yeniden deneme kayıtlı özgün içeriği korur.')}}</p>}@if(m.payload===null){<p>{{t('Payload access is restricted for this role.','Bu rol için içerik erişimi kısıtlıdır.')}}</p>}@else if(statusClass(m.status)==='failed'&&canWrite()&&!m.payloadMasked){<label>{{tr('Correct payload before retry')}}<textarea class="code" rows="6" [(ngModel)]="retryPayload">
 </textarea>
 </label>}@else{<pre>{{m.payload}}</pre>}</div>
 <div>
-<h3>Transformed output</h3>
-<pre>{{m.output||'No output available'}}</pre>
+<h3>{{tr('Transformed output')}}</h3>
+<pre>{{m.payload===null?t('Payload access is restricted for this role.','Bu rol için içerik erişimi kısıtlıdır.'):m.output||tr('No output available')}}</pre>
 </div>
 </div>
-<h3>Processing timeline</h3>@for(event of m.history;track $index){<div class="timeline">
+<h3>{{tr('Processing timeline')}}</h3>@for(event of m.history;track $index){<div class="timeline">
 <span class="dot" [class]="'dot '+statusClass(event.status)">
 </span>
-<strong>{{event.status}}</strong>
+<strong>{{tr(event.status)}}</strong>
 <span>{{event.detail}}</span>
 <time>{{event.at|date:'medium'}}</time>
 </div>}</section>}
@@ -332,136 +333,144 @@
  @if(page()==='Mapping studio'){
  <div class="studio-title">
 <div>
-<span class="pill">SAFE RULE ENGINE</span>
-<h2>Connect fields. Shape your data.</h2>
-<p>Drag a source field into the mapping canvas, or select a field and add a rule.</p>
+<span class="pill">{{tr('SAFE RULE ENGINE')}}</span>
+<h2>{{tr('Connect fields. Shape your data.')}}</h2>
+<p>{{tr('Drag a source field into the mapping canvas, or select a field and add a rule.')}}</p>
 </div>
 <div>
-<button class="secondary" [disabled]="busy()||!canDesign()" (click)="preview()">&#9655; Preview</button> <button class="primary" [disabled]="busy()||!canDesign()||!mappingName.trim()" (click)="saveMapping()">Save version</button>
+<button class="secondary" [disabled]="busy()||!canDesign()" (click)="preview()">{{tr('▷ Preview')}}</button> <button class="primary" [disabled]="busy()||!canDesign()||!mappingName.trim()" (click)="saveMapping()">{{tr('Save version')}}</button><button class="secondary" (click)="exportMapping()">{{t('Export mapping JSON','Eşleme JSON dışa aktar')}}</button><label class="mapping-import">{{t('Import mapping JSON','Eşleme JSON içe aktar')}}<input type="file" accept="application/json,.json" [disabled]="busy()||!canDesign()" (change)="importMapping($event)"></label>
 </div>
 </div>
- <label class="mapping-name">Mapping name<input [(ngModel)]="mappingName">
+ <label class="mapping-name">{{tr('Mapping name')}}<input [(ngModel)]="mappingName">
 </label>
 <div class="studio">
 <section class="panel schema">
 <div class="panel-heading">
-<h2>Source schema</h2>
+<h2>{{tr('Source schema')}}</h2>
 <span class="format">JSON</span>
 </div>
-<div class="tree-root">&#9662; order</div>
-<div cdkDropList [cdkDropListData]="sourceFields" cdkDropListConnectedTo="mapping-canvas" [cdkDropListSortingDisabled]="true">@for(field of sourceFields;track field){<button class="tree-field" cdkDrag [cdkDragData]="field" (click)="selectedField=field" [class.chosen]="selectedField===field">
-<span>&#8942;&#8942;</span> {{field}} <small>{{sourceType(field)}}</small>
-</button>}</div>
-<button class="secondary wide" (click)="addRule()">+ Map selected field</button>
-<div class="schema-note">Nested paths use dot notation. Rules run in a bounded engine without user code.</div>
+<div cdkDropList [cdkDropListData]="sourceFields" cdkDropListConnectedTo="mapping-canvas" [cdkDropListSortingDisabled]="true">@for(field of sourceTree();track field.path){@if(field.branch){<button class="tree-branch" [style.padding-left.px]="field.depth*10" [attr.aria-expanded]="!collapsedSource.has(field.path)" (click)="toggleTree(field.path)">{{collapsedSource.has(field.path)?'▸':'▾'}} {{field.label}} <small>{{tr('object')}}</small></button>}@else{<button class="tree-field" cdkDrag [cdkDragData]="field.path" (click)="selectedField=field.path" [class.chosen]="selectedField===field.path" [style.margin-left.px]="field.depth*5">
+<span>&#8942;&#8942;</span> {{field.path}} <small>{{tr(sourceType(field.path))}}</small>
+</button>}}</div>
+<button class="secondary wide" (click)="addRule()">{{tr('+ Map selected field')}}</button>
+<div class="schema-note">{{tr('Nested paths use dot notation. Rules run in a bounded engine without user code.')}} {{t('Up to 200 discovered fields. Arrays remain selectable leaves.','En fazla 200 keşfedilmiş alan. Diziler seçilebilir yapraklar olarak kalır.')}}</div>
 </section>
 <section class="panel rule-canvas" id="mapping-canvas" cdkDropList (cdkDropListDropped)="drop($event)">
 <div class="panel-heading">
-<h2>Field connections</h2>
-<span class="count">{{rules.length}} rules</span>
+<h2>{{tr('Field connections')}}</h2>
+<span class="count">{{rules.length}} {{t('rules','kural')}}</span>
 </div>@for(rule of rules;track $index;let index=$index){<div class="mapping-rule">
 <div class="connection">
-<input class="source-path" aria-label="Source field" maxlength="200" [placeholder]="rule.operation==='concat'?'path, other.path':'Source path'" [(ngModel)]="rule.source">
+<input class="source-path" [attr.aria-label]="tr('Source field')" maxlength="200" [placeholder]="rule.operation==='concat'?'path, other.path':'Source path'" [(ngModel)]="rule.source">
 <i>&#8644;</i>
-<input aria-label="Target field" placeholder="Target field" maxlength="200" [(ngModel)]="rule.target">
-<button class="remove" aria-label="Remove mapping rule" (click)="rules.splice(index,1)">×</button>
+<input [attr.aria-label]="tr('Target field')" [placeholder]="tr('Target field')" maxlength="200" [(ngModel)]="rule.target">
+<button class="remove" [attr.aria-label]="tr('Remove mapping rule')" (click)="rules.splice(index,1)">×</button>
 </div>
 <div class="rule-options">
-<select aria-label="Rule operation" [(ngModel)]="rule.operation">
-@for(operation of operations;track operation.value){<option [value]="operation.value">{{operation.label}}</option>}
+<select [attr.aria-label]="tr('Rule operation')" [(ngModel)]="rule.operation">
+@for(operation of operations;track operation.value){<option [value]="operation.value">{{tr(operation.label)}}</option>}
 </select>
-<input aria-label="Rule value" maxlength="100000" [placeholder]="ruleHint(rule.operation).placeholder" [disabled]="!ruleHint(rule.operation).usesValue" [attr.inputmode]="ruleHint(rule.operation).inputMode" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value">
+@if(['array','lookup','conditional'].includes(rule.operation)){<textarea class="code rule-json-value" [attr.aria-label]="tr('Rule value')" rows="3" maxlength="100000" [placeholder]="tr(ruleHint(rule.operation).placeholder)" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value"></textarea>}@else{<input [attr.aria-label]="tr('Rule value')" maxlength="100000" [placeholder]="tr(ruleHint(rule.operation).placeholder)" [disabled]="!ruleHint(rule.operation).usesValue" [attr.inputmode]="ruleHint(rule.operation).inputMode" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value">}
 <label class="checkbox">
-<input type="checkbox" [(ngModel)]="rule.required">Required</label>
+<input type="checkbox" [(ngModel)]="rule.required">{{tr('Required')}}</label>
 </div>
-<p class="rule-help" [id]="'rule-help-'+index">{{ruleHint(rule.operation).help}} <span>Output: {{ruleHint(rule.operation).outputType}}</span></p>
-</div>}<button class="text-button" (click)="addRule()">+ Add field connection</button>
+<p class="rule-help" [id]="'rule-help-'+index">{{tr(ruleHint(rule.operation).help)}} <span>{{tr('Output')}}: {{tr(ruleHint(rule.operation).outputType)}}</span></p>
+</div>}<button class="text-button" (click)="addRule()">{{tr('+ Add field connection')}}</button>
 </section>
 <section class="panel schema">
 <div class="panel-heading">
-<h2>Target schema</h2>
+<h2>{{tr('Target schema')}}</h2>
 <span class="format">JSON</span>
 </div>
-<div class="tree-root">&#9662; root</div>@for(rule of rules;track $index){<div class="target-field">
-<span>&#9671;</span> {{rule.target||'Unnamed field'}}<small>{{ruleHint(rule.operation).outputType}}</small>
-</div>}</section>
+@for(field of targetTree();track field.path){@if(field.branch){<button class="tree-branch" [style.padding-left.px]="field.depth*10" [attr.aria-expanded]="!collapsedTarget.has(field.path)" (click)="toggleTree(field.path,true)">{{collapsedTarget.has(field.path)?'▸':'▾'}} {{field.label}} <small>{{tr('object')}}</small></button>}@else{<div class="target-field" [style.margin-left.px]="field.depth*5"><span>&#9671;</span> {{field.path}}<small>{{tr(targetType(field.path))}}</small></div>}}</section>
 </div>
  <div class="payload-grid">
 <section class="panel">
 <div class="panel-heading">
-<h2>Test input</h2>
-<button class="secondary" (click)="discoverSchema()">Discover source fields</button>
+<h2>{{tr('Test input')}}</h2>
+<button class="secondary" (click)="discoverSchema()">{{tr('Discover source fields')}}</button>
 </div>
-<label>JSON payload<textarea class="code" rows="8" [(ngModel)]="mappingPayload">
+<label>{{tr('JSON payload')}}<textarea class="code" rows="8" [(ngModel)]="mappingPayload">
 </textarea>
 </label>
 </section>
 <section class="panel">
-<h2>Transformation preview</h2>
-<pre>{{mappingOutput||'Run Preview to test your mapping against the input payload.'}}</pre>
+<h2>{{tr('Transformation preview')}}</h2>
+<pre>{{mappingOutput||tr('Run Preview to test your mapping against the input payload.')}}</pre>
 </section>
 </div>
 <section class="panel">
-<h2>Saved mapping versions</h2>@for(mapping of mappings();track mapping.id){<div class="saved-row">
+<h2>{{tr('Saved mapping versions')}}</h2>@for(mapping of mappings();track mapping.id){<div class="saved-row">
 <strong>{{mapping.name}}</strong>
 <span class="pill">v{{mapping.version}}</span>
-<span>{{mapping.rules.length}} rules</span>
-<button class="text-button" (click)="useMapping(mapping)">Load version ›</button>
-</div>}@empty{<div class="empty">Save your first mapping to start a version history.</div>}</section>
+<span>{{mapping.rules.length}} {{t('rules','kural')}}</span>
+<button class="text-button" (click)="useMapping(mapping)">{{tr('Load version ›')}}</button>
+</div>}@empty{<div class="empty">{{tr('Save your first mapping to start a version history.')}}</div>}</section>
  }
  @if(page()==='Partners'){
  @if(canDesign()){
  <section class="panel">
- <div class="panel-heading"><div><h2>Create a partner</h2><p>Register a synthetic organization in your local directory.</p></div></div>
+ <div class="panel-heading"><div><h2>{{editingPartnerId?t('Edit partner','İş ortağını düzenle'):tr('Create a partner')}}</h2><p>{{tr('Register a synthetic organization in your local directory.')}}</p></div>@if(editingPartnerId){<button class="secondary" (click)="clearPartnerForm()">{{t('Cancel edit','Düzenlemeyi iptal et')}}</button>}</div>
  <form [formGroup]="partnerForm" (ngSubmit)="createPartner()">
  <div class="form-grid">
- <label>Partner code<input formControlName="code" maxlength="50" required></label>
- <label>Partner name<input formControlName="name" maxlength="100" required></label>
- <label>Contact email<input formControlName="email" type="email" maxlength="200"></label>
- <label>Message types<input formControlName="messageTypes"></label>
+ <label>{{tr('Partner code')}}<input formControlName="code" maxlength="50" required></label>
+ <label>{{tr('Partner name')}}<input formControlName="name" maxlength="100" required></label>
+ <label>{{tr('Contact email')}}<input formControlName="email" type="email" maxlength="200"></label>
+ <label>{{tr('Message types')}}<input formControlName="messageTypes"></label>
  </div>
- <div class="form-footer"><label class="checkbox"><input type="checkbox" formControlName="isActive">Active partner</label><button class="primary" [disabled]="busy()||partnerForm.invalid">Create partner</button></div>
- @if(partnerForm.controls.email.invalid&&partnerForm.controls.email.touched){<p class="validation-error">Enter a valid email address.</p>}
+ <div class="partner-associations"><label>{{t('Default mapping version','Varsayılan eşleme sürümü')}}<select formControlName="mappingId"><option value="">{{t('No mapping association','Eşleme ilişkisi yok')}}</option>@for(mapping of mappings();track mapping.id){<option [value]="mapping.id">{{mapping.name}} / v{{mapping.version}}</option>}</select></label><label>{{t('Default workflow version','Varsayılan iş akışı sürümü')}}<select formControlName="workflowId"><option value="">{{t('No workflow association','İş akışı ilişkisi yok')}}</option>@for(workflow of workflowVersions();track workflow.id){<option [value]="workflow.id">{{workflow.name}} / v{{workflow.version}}</option>}</select></label><label>{{t('Connection profile','Bağlantı profili')}}<select formControlName="connectionProfile">@for(connection of connectionProfiles();track connection.id){<option [value]="connection.id">{{connection.name}}</option>}</select></label></div>
+ <div class="form-footer"><label class="checkbox"><input type="checkbox" formControlName="isActive">{{tr('Active partner')}}</label><button class="primary" [disabled]="busy()||partnerForm.invalid">{{editingPartnerId?t('Save partner changes','İş ortağı değişikliklerini kaydet'):tr('Create partner')}}</button></div>
+ @if(partnerForm.controls.email.invalid&&partnerForm.controls.email.touched){<p class="validation-error">{{tr('Enter a valid email address.')}}</p>}
  </form></section>
  }
  <section class="panel">
 <div class="panel-heading">
 <div>
-<h2>Partner directory</h2>
-<p>Connected organizations in the local sandbox</p>
+<h2>{{tr('Partner directory')}}</h2>
+<p>{{tr('Connected organizations in the local sandbox')}}</p>
 </div>
 </div>
 <div class="partner-grid">@for(p of partners();track p.id){<article class="partner-card">
 <span class="partner-icon">&#9671;</span>
-<span [class]="'badge '+(p.isActive?'success':'pending')">{{p.isActive?'Active':'Inactive'}}</span>
+<span [class]="'badge '+(p.isActive?'success':'pending')">{{tr(p.isActive?'Active':'Inactive')}}</span>
 <h2>{{p.name}}</h2>
 <p>{{p.code}}</p>
 <p>{{p.email}}</p>
 <small>{{p.messageTypes}}</small>
-</article>}@empty{<div class="empty">No partners configured. Integration Developers and Admins can register partners.</div>}</div>
-</section>}
+<p>{{p.connectionProfile}}</p><div class="admin-row-actions"><button class="text-button" (click)="inspectPartner(p.id)">{{t('Partner details','İş ortağı ayrıntıları')}}</button>@if(canDesign()){<button class="secondary" [disabled]="busy()" (click)="editPartner(p)">{{t('Edit partner','İş ortağını düzenle')}}</button>}</div>
+</article>}@empty{<div class="empty">{{tr('No partners configured. Integration Developers and Admins can register partners.')}}</div>}</div>
+</section>
+@if(partnerDetails();as partnerInfo){<section class="panel"><h2>{{partnerInfo.partner.name}} · {{t('Partner activity','İş ortağı etkinliği')}}</h2><p>{{t('Message statistics match this partner code in source or target. Associations are stored configuration.','Mesaj istatistikleri kaynak veya hedefteki bu iş ortağı koduyla eşleşir. İlişkiler kayıtlı yapılandırmadır.')}} {{partnerInfo.partner.code}}</p><div class="partner-statistics"><div><small>{{tr('Total messages')}}</small><strong>{{partnerInfo.stats.total}}</strong></div><div><small>{{tr('Successful')}}</small><strong>{{partnerInfo.stats.successful}}</strong></div><div><small>{{tr('Failed')}}</small><strong>{{partnerInfo.stats.failed}}</strong></div><div><small>{{tr('success rate')}}</small><strong>{{partnerInfo.stats.successRate}}%</strong></div><div><small>{{tr('Avg. processing')}}</small><strong>{{partnerInfo.stats.averageDurationMs|number:'1.0-1'}} ms</strong></div></div><p>{{t('Mapping','Eşleme')}}: {{partnerInfo.mapping?partnerInfo.mapping.name+' / v'+partnerInfo.mapping.version:t('None','Yok')}} · {{t('Workflow','İş akışı')}}: {{partnerInfo.workflow?partnerInfo.workflow.name+' / v'+partnerInfo.workflow.version:t('None','Yok')}}</p><h3>{{t('Recent partner messages','Son iş ortağı mesajları')}}</h3><div class="table-scroll"><table><thead><tr><th>{{tr('MESSAGE')}}</th><th>{{tr('ROUTE')}}</th><th>{{tr('STATUS')}}</th><th>{{tr('CREATED')}}</th></tr></thead><tbody>@for(m of partnerInfo.history;track m.id){<tr><td><button class="id-link" (click)="navigate('Message monitor');detail(m.id)">{{m.id.slice(0,8)}}</button></td><td>{{m.source}} → {{m.target}}</td><td>{{tr(m.status)}}</td><td>{{m.createdAt|date:'medium'}}</td></tr>}@empty{<tr><td colspan="4">{{t('No message history for this partner code.','Bu iş ortağı kodu için mesaj geçmişi yok.')}}</td></tr>}</tbody></table></div></section>}}
+ @if(page()==='Queue monitor'){
+<section class="panel"><div class="panel-heading"><div><h2>{{t('Queue monitor','Kuyruk izleme')}}</h2><p>{{t('Actual broker queue depths and durable application state.','Gerçek aracı kuyruk derinlikleri ve kalıcı uygulama durumu.')}}</p></div></div>
+@if(queues();as q){<div class="health-strip"><span>{{t('Broker available','Aracı kullanılabilir')}}: {{q.available?t('Yes','Evet'):t('No','Hayır')}}</span><span>{{t('Outbox pending','Giden kutusunda bekleyen')}}: {{q.outboxPending}}</span><span>{{t('Dead-lettered messages','Hatalı mesajlar')}}: {{q.deadLettered}}</span></div><div class="table-scroll"><table><thead><tr><th>{{t('Queue','Kuyruk')}}</th><th>{{t('Ready messages','Hazır mesajlar')}}</th><th>{{t('Broker subscriptions','Aracı abonelikleri')}}</th></tr></thead><tbody>@for(queue of q.queues;track queue.name){<tr><td>{{queue.name}}</td><td>{{queue.messages}}</td><td>{{queue.consumers}}</td></tr>}@empty{<tr><td colspan="3">{{t('No broker queue data available.','Aracı kuyruk verisi yok.')}}</td></tr>}</tbody></table></div><p class="fine">{{t('Polling workers may have zero broker subscriptions.','Sorgulayan işçilerin aracı aboneliği sıfır olabilir.')}}</p>}</section>
+<section class="panel"><h2>{{t('Error management','Hata yönetimi')}}</h2><p>{{t('Messages that exhausted asynchronous attempts. Reprocessing starts an explicit new bounded cycle.','Asenkron denemeleri tükenen mesajlar. Yeniden işleme, sınırlı yeni bir döngü başlatır.')}}</p>@for(m of deadLetters();track m.id){<div class="saved-row"><button class="id-link" (click)="navigate('Message monitor');detail(m.id)">{{m.id.slice(0,8)}}</button><span>{{m.source}} → {{m.target}}</span><span>{{m.error}}</span><button class="secondary" [disabled]="busy()||!canWrite()" (click)="reprocess(m)">{{t('Reprocess','Yeniden işle')}}</button></div>}@empty{<div class="empty">{{t('No dead-lettered messages.','Hatalı mesaj yok.')}}</div>}</section>}
+ @if(page()==='Workflow designer'){<workflow-designer [token]="token()" [language]="language()" [canDesign]="canDesign()" [canOperate]="canWrite()" />}
+ @if(page()==='EDI inspector'){<edi-inspector [token]="token()" [language]="language()" />}
+ @if(['Users','Audit trail','Connections'].includes(page())){<administration-panel [token]="token()" [language]="language()" [section]="page()" [canDesign]="canDesign()" />}
+ @if(page()==='Settings'){<section class="panel"><h2>{{t('Workspace preferences','Çalışma alanı tercihleri')}}</h2><p>{{t('Theme and language are stored on this browser. Authentication remains in memory.','Tema ve dil bu tarayıcıda saklanır. Kimlik doğrulama bellekte kalır.')}}</p><div class="settings-preferences"><div><h3>{{t('Language','Dil')}}</h3><p>{{language()==='tr'?'Türkçe':'English'}}</p><button class="secondary" (click)="toggleLanguage()">{{t('Switch to Turkish','İngilizceye geç')}}</button></div><div><h3>{{t('Theme','Tema')}}</h3><p>{{tr(dark()?'Dark':'Light')}}</p><button class="secondary" (click)="toggleTheme()">{{dark()?t('Use light theme','Açık temayı kullan'):t('Use dark theme','Koyu temayı kullan')}}</button></div></div></section>}
  @if(page()==='Platform'){<section class="panel platform">
-<span class="pill">MVP CAPABILITIES</span>
-<h2>A focused foundation for enterprise integration</h2>
-<p>Transformation, message inspection, safe mapping rules, persistent history and controlled retries are available in this workspace.</p>
+<span class="pill">{{tr('MVP CAPABILITIES')}}</span>
+<h2>{{tr('A focused foundation for enterprise integration')}}</h2>
+<p>{{tr('Transformation, message inspection, safe mapping rules, persistent history and controlled retries are available in this workspace.')}}</p>
 <div class="capability-grid">
 <div>
-<h3>Authentication</h3>
-<p>JWT authentication with server-enforced roles. Your current role: <strong>{{role()}}</strong>.</p>
+<h3>{{tr('Authentication')}}</h3>
+<p>{{tr('JWT authentication with server-enforced roles. Your current role:')}} <strong>{{role()}}</strong>.</p>
 </div>
 <div>
-<h3>Data protection</h3>
-<p>Synthetic local data. No external company systems are required. Credentials are configured outside source control.</p>
+<h3>{{tr('Data protection')}}</h3>
+<p>{{tr('Synthetic local data. No external company systems are required. Credentials are configured outside source control.')}}</p>
 </div>
 <div>
-<h3>Planned capabilities</h3>
-<p>Visual workflow editing, advanced EDI profiles and additional connection adapters are tracked in the project roadmap.</p>
+<h3>{{tr('Planned capabilities')}}</h3>
+<p>{{t('Workflow orchestration and synthetic EDI inspection are available. Additional connection adapters remain on the roadmap.','İş akışı yönetimi ve sentetik EDI inceleme kullanılabilir. Ek bağlantı bağdaştırıcıları yol haritasında izlenir.')}}</p>
 </div>
 </div>
 </section>}
  <footer class="content-footer">
-<span>IntegrationHub <b> / </b> Connected with confidence</span>
-<span>Development workspace · v0.1.0</span>
+<span>IntegrationHub <b> / </b> {{tr('Connected with confidence')}}</span>
+<span>{{tr('Development workspace · v0.1.0')}}</span>
 </footer>
  </main>
 </div>
