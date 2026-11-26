@@ -23,6 +23,7 @@ public static partial class ProtocolPolicy
     public static readonly string[] FileOperations = ["list", "download", "upload"];
     public static void Validate(ConnectorRequest r)
     {
+        ArgumentNullException.ThrowIfNull(r);
         if (r.Operation is null || r.Operation.Length > 32 || r.TimeoutSeconds is < 1 or > 10 || r.MaxAttempts is < 1 or > 3) throw new ArgumentException("Bounded operation, 1-10 second timeout and 1-3 attempts required.");
         if (r.Body is { } body && (body.Contains('\0') || System.Text.Encoding.UTF8.GetByteCount(body) > MaxBytes)) throw new ArgumentException("Body maximum 1 MB without NUL.");
         if (r.Path is not null && r.Path != "/echo") throw new ArgumentException("Only the configured /echo path is permitted.");
@@ -35,6 +36,19 @@ public static partial class ProtocolPolicy
         foreach (var p in r.Query ?? [])
             if (p.Key.Length is < 1 or > 40 || !Key().IsMatch(p.Key) || p.Value is null || p.Value.Length > 256 || p.Value.Any(char.IsControl)) throw new ArgumentException("Query field exceeds bounds.");
         if(r.MaxAttempts>1 && r.Operation=="POST" && !(r.Headers?.Any(x=>x.Key.Equals("Idempotency-Key",StringComparison.OrdinalIgnoreCase))??false)) throw new ArgumentException("POST retries require an explicit idempotency key.");
+    }
+    public static void ValidateProfile(string profileId, ConnectorRequest request)
+    {
+        Validate(request);
+        var operations = profileId switch
+        {
+            "local-http" => Methods,
+            "local-soap11" or "local-soap12" => new[] { "Echo", "Fault" },
+            "local-ftp" or "local-sftp" or "local-sftp-key" => FileOperations,
+            _ => throw new ArgumentException("Unknown configured connector profile.")
+        };
+        if (!operations.Contains(request.Operation, StringComparer.Ordinal)) throw new ArgumentException("Operation is not supported by this profile.");
+        if (profileId is "local-ftp" or "local-sftp" or "local-sftp-key" && request.Operation is "upload" or "download" && request.FileName is null) throw new ArgumentException("File transfer requires a bounded filename.");
     }
     public static string FileName(string name)
     {

@@ -151,9 +151,14 @@ internal sealed class ConfiguredWorkflowRuntime(HubDbContext hub, IHttpClientFac
     }
     public async Task<WorkflowValue> ExecuteConnector(string connection, IntegrationHub.Application.Protocols.ConnectorRequest request, CancellationToken ct)
     {
-        var result = await protocols.Execute(connection, request, ct);
-        if (result.StatusCode >= 400 || result.Fault is not null) throw new HttpRequestException("Configured protocol operation failed.");
-        return new(result.Body, result.Format);
+        try
+        {
+            var result = await protocols.Execute(connection, request, ct);
+            if (result.StatusCode >= 400 || result.Fault is not null) throw new HttpRequestException("Configured protocol operation failed.");
+            return new(result.Body, result.Format);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new HttpRequestException("Configured protocol timeout."); }
+        catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or Renci.SshNet.Common.SshConnectionException or Renci.SshNet.Common.SshOperationTimeoutException) { throw new HttpRequestException("Configured protocol transport failed."); }
     }
     public async Task<IReadOnlyList<MappingRule>> GetMapping(Guid id, CancellationToken ct)
     {

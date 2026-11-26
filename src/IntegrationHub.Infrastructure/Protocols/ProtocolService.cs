@@ -50,7 +50,7 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
     }
     public async Task<ConnectorResult> Execute(string profileId,ConnectorRequest request,CancellationToken ct)
     {
-        ProtocolPolicy.Validate(request);
+        ProtocolPolicy.ValidateProfile(profileId,request);
         var profile=Profiles.SingleOrDefault(x=>x.Id==profileId)??throw new ArgumentException("Unknown configured connector profile.");
         if(!profile.Operations.Contains(request.Operation,StringComparer.Ordinal))throw new ArgumentException("Operation is not supported by this profile.");
         if(!await Slots.WaitAsync(0,ct))throw new ConnectorCapacityException();

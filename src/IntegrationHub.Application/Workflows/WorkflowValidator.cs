@@ -36,7 +36,7 @@ public static class WorkflowValidator
                 if (!protocol && !new[] { "GET", "POST" }.Contains(node.Option("method", node.Type == "HttpRequest" ? "GET" : "POST"))) Error(node.Id, "method", "Only GET and POST are supported for the ERP profiles.");
                 if (protocol)
                 {
-                    try { IntegrationHub.Application.Protocols.ProtocolPolicy.Validate(ConnectorOptions(node)); }
+                    try { IntegrationHub.Application.Protocols.ProtocolPolicy.ValidateProfile(connection, ConnectorOptions(node)); }
                     catch (Exception ex) when (ex is ArgumentException or System.Text.Json.JsonException) { Error(node.Id, "connector", "Invalid bounded connector configuration."); }
                 }
                 else if (node.Config?.Keys.Any(x => x is "operation" or "fileName" or "pattern" or "headers" or "query") == true) Error(node.Id, "config-key", "Protocol options require a protocol profile.");

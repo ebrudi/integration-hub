@@ -82,8 +82,19 @@ public sealed class WorkflowEngine(TransformationEngine transformations)
                         case "HttpRequest": case "Webhook": case "Send":
                             if (node.Type == "HttpRequest" && node.Option("connection") is "local-http" or "local-soap11" or "local-soap12" or "local-ftp" or "local-sftp" or "local-sftp-key")
                             {
-                                var connector = await runtime.ExecuteConnector(node.Option("connection"), WorkflowValidator.ConnectorOptions(node, value.Body), ct);
-                                output.Add(token with { Value = connector }); break;
+                                var request = WorkflowValidator.ConnectorOptions(node, value.Body);
+                                if (node.Option("connection") == "local-http" && request.Operation == "POST")
+                                {
+                                    var headers = new Dictionary<string, string>(request.Headers ?? [], StringComparer.OrdinalIgnoreCase);
+                                    headers["Idempotency-Key"] = $"{executionKey}:{node.Id}:{tokenIndex}"; request = request with { Headers = headers };
+                                }
+                                WorkflowValue? connector = null;
+                                for (var attempt = 1; attempt <= token.RetryAttempts; attempt++)
+                                {
+                                    try { connector = await runtime.ExecuteConnector(node.Option("connection"), request, ct); break; }
+                                    catch (HttpRequestException) when (attempt < token.RetryAttempts) { attempts++; await Task.Delay(TimeSpan.FromMilliseconds(50 * Math.Pow(2, attempt - 1)), ct); }
+                                }
+                                output.Add(token with { Value = connector! }); break;
                             }
                             if (node.Type != "HttpRequest" && value.Format != "JSON") throw new ArgumentException("Local ERP delivery requires JSON.");
                             string? response = null;
