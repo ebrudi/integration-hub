@@ -10,6 +10,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Frontend build/tests failed.' }
 & "$PSScriptRoot/Smoke.ps1"
 & node "$PSScriptRoot/phase2-smoke.mjs"
 if ($LASTEXITCODE -ne 0) { throw 'Phase II integration smoke failed.' }
+& node "$PSScriptRoot/phase3-smoke.mjs"
+if ($LASTEXITCODE -ne 0) { throw 'Phase III integration smoke failed.' }
 
 Get-Content tests/erp-mock/test_http.py -Raw | & $docker compose exec -T erp-mock python -
 if ($LASTEXITCODE -ne 0) { throw 'ERP runtime tests failed.' }

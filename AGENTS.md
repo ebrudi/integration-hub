@@ -4,6 +4,8 @@ Work only within C:/Projects/integration-hub. Synthetic data only. Do not modify
 
 ## Current state
 
+Phase III adds local SOAP/FTP/SFTP/HTTP adapters, eight synthetic EDI profiles, a separate namespace-preserving XML infoset, scheduler/schema management and bounded operations. Read docs/phase-iii and current progress reports for exact verified scope; full enterprise/production conformance is not claimed. Seven Compose services now include the internal protocol mock. Its encrypted secrets/master key/trust/data volumes must be preserved. Never commit keys, raw test traces or artifacts.
+
 The preserved MVP and local Phase II increment include bounded workflows, actual RabbitMQ/outbox/retry/DLQ, fourteen mapping operations, two synthetic EDI profiles and administration. Read docs/PROJECT_STATUS.md, TEST_REPORT.md, ARCHITECTURE.md, KNOWN_ISSUES.md and NEXT_STEPS.md before continuing. No remote CI/public release is claimed. All six Compose services run locally; preserve working behavior while adding later phases.
 
 ## File ownership for parallel work
@@ -16,6 +18,8 @@ The preserved MVP and local Phase II increment include bounded workflows, actual
 These are ownership boundaries, not claims that agents are still running. Assign named agents/path ownership before new parallel work. Share API contracts early. Do not edit another owner's active files; narrow root grants must be explicit. Final shared docs/Git operations belong to root. Never report simulated agents or unexecuted checks as real.
 
 Phase II used three actual child agents: phase2_messaging, phase2_ui and phase2_edi_security. Their source is frozen; root owns final integration/reporting. See docs/AGENT_REPORTS.md and docs/phase-ii/OWNERSHIP.md for exact assignments and handoffs. Reassign ownership before resuming parallel edits.
+
+Phase III used phase3_protocols (adapters/mock/dependencies), phase3_edi_xml (EDI/XML plus independent security review/docs), phase3_ui (web/browser/screenshots) and root (operations/schema/workflow/Compose/performance/integration). See docs/phase-iii/OWNERSHIP.md. Preserve existing fourteen mapping operations and sixteen workflow types; protocol operations extend HttpRequest configuration rather than inventing incompatible type IDs.
 
 ## Build and verification
 

@@ -1,6 +1,19 @@
-# Phase II EDI profiles
+# Implemented EDI profiles
 
-Implemented 2026-11-26: a structural codec for two deliberately small synthetic purchase-order profiles. This is not full EDIFACT/X12 conformance, trading-partner certification, schema validation or a licensed standards distribution. INVOIC, DESADV, ORDRSP, 810, 856 and 997 are rejected. No private company mappings are included.
+Updated 2026-11-26: eight deliberately bounded synthetic structural profiles. Phase III adds INVOIC/DESADV/ORDRSP D96A and X12 810/856/997 004010 while preserving the original ORDERS/850 identifiers and declared validation behavior below. This is not full EDIFACT/X12 conformance, trading-partner certification or a licensed standards distribution. No private company mapping or licensed implementation guide is included.
+
+## Phase III additional profiles
+
+| Identifier | Synthetic body scope |
+|---|---|
+| INVOIC-D96A-synthetic-v1 | BGM380, DTM, optional NAD, LIN/QTY47/MOA203, UNS, MOA39; line and invoice totals match |
+| DESADV-D96A-synthetic-v1 | BGM351, DTM, optional NAD, one CPS1, LIN/QTY12, UNS |
+| ORDRSP-D96A-synthetic-v1 | BGM231/function29, DTM, optional NAD, LIN/QTY21, UNS |
+| 810-004010-synthetic-v1 | BIG, IT1 lines, TDS integer cents, CTT; quantity/price totals match |
+| 856-004010-synthetic-v1 | BSN, fixed shipment/order hierarchy and repeated item HL/LIN/SN1 groups, CTT |
+| 997-004010-synthetic-v1 | One AK1/AK2/AK5/AK9 acknowledgment, accepted/rejected statuses and counts |
+
+The six new profiles enforce their explicitly listed segment/element/component structure and qualifiers. They share the bounded interchange envelope codec with the original profiles. Complete grammars, API examples, fixtures and actual EDI/XML test evidence are in [Phase III EDI/XML delivery](../phase-iii/EDI_XML.md). Additional transaction families, versions, tax/allowance details, arbitrary shipment hierarchies and complete code lists remain unsupported.
 
 ## Shared representation and bounds
 

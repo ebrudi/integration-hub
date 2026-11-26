@@ -1,0 +1,11 @@
+# Protocol dependency evidence
+
+Checked 2026-11-26. This records dependency metadata and preserves notices; it does not choose IntegrationHub's project license or provide a legal opinion.
+
+SSH.NET 2026.0.1 was already pinned and inventoried in Phase II integration tests. Phase III adds the same exact package directly to Infrastructure; cached nuspec declares MIT and a net10.0 asset. Its dependencies and full notices remain covered by the root inventory. Package locks are updated by solution restore; no global tool installation was performed.
+
+The isolated Python protocol mock uses ten exact-version runtime distributions. See [machine-readable inventory](PYTHON_LICENSE_INVENTORY.json) and the aggregate [supplied license texts](../../src/protocol-mock/THIRD_PARTY_NOTICES.md). Fourteen supplied license/notice files were extracted from the installed distributions; each original dist-info license remains present in the image as well. Dependencies are unmodified and installed as ordinary separately replaceable Python distributions. Paramiko is only in the isolated mock server process, not linked into the .NET application. Its LGPL-2.1 requirements remain relevant to redistribution of that dependency; no project-license compatibility conclusion is implied.
+
+Direct dependencies: pyftpdlib 2.2.0 (MIT) and Paramiko 5.1.0 (LGPL-2.1). Resolved runtime pins: bcrypt 5.0.0, cffi 2.1.1, cryptography 50.0.2, invoke 3.0.3, pyasynchat 1.0.5, pyasyncore 1.0.5, pycparser 3.12 and PyNaCl 1.6.2. Exact declarations/source URLs and supplied file paths are in the inventory. Image base is version-pinned Python 3.13.12-slim, not digest-pinned at this checkpoint. Build tooling/OS licenses and OS CVE review are broader release gates.
+
+Primary references consulted: [pyftpdlib metadata](https://pypi.org/pypi/pyftpdlib/2.2.0/json), [Paramiko metadata](https://pypi.org/pypi/paramiko/5.1.0/json), [SSH.NET exact source](https://github.com/sshnet/SSH.NET/tree/eaa52dba9555ca1ce57972557277c46733987dc5). The SSH.NET host fingerprint API explicitly omits the SHA256: prefix; the adapter adds that prefix before fixed-time comparison with the trusted pin. A successful handshake without a matching pin is never accepted.

@@ -1,5 +1,7 @@
 # Mapping rule reference
 
+Phase III preserves this business mapping projection. Namespace/prefix/mixed-content roundtrip uses a separate ordered [XML infoset](../phase-iii/EDI_XML.md), not the legacy local-name XML mapping representation. EDI structural data can be mapped through `/api/edi/map` using numeric dot-index paths such as `segments.2.elements.1.0`; this is explicit profile/sample mapping, not a generic semantic EDI query language.
+
 Mapping definitions use a bounded declarative rule list. They never execute user-supplied C#, JavaScript or arbitrary expressions. The backend is authoritative; disabled UI controls are not authorization. Admin and Integration Developer may preview/save definitions; operational roles may execute messages with saved mappings.
 
 This reference follows the implementation in `IntegrationHub.Application/TransformationEngine.cs`. The implemented rule contracts below were verified through backend tests, API smoke checks and real-browser mapping preview workflows. Exact commands, counts and checkpoint evidence are recorded in [TEST_REPORT](../TEST_REPORT.md). This reference describes the supported scope and does not certify production readiness.

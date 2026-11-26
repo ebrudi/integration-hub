@@ -8,8 +8,9 @@ This file prepares a reviewable release. It does not authorize repository creati
 - [x] Verify current-stack Docker rebuild/startup, service health, loopback bindings and persistence after restart; document ERP mock's process-local receipt behavior. A clean-machine installation remains untested.
 - [ ] Verify no secrets, real customer records, generated JWTs, .env, logs or browser traces containing credentials are tracked.
 - [x] Confirm current package audits and dependency/license inventory; preserve notices. OS image CVE assessment remains open.
-- [x] Capture and inspect fifteen real application screenshots; README links reference existing files.
-- [x] Keep exact workflow/broker/two-profile EDI/admin implementation and deferred connector/schema/production scope explicit.
+- [x] Capture and inspect 28 real application screenshots; README links reference existing files.
+- [x] Keep exact sixteen-node/fourteen-rule/eight-profile EDI/protocol/scheduler/schema scope and deferred production work explicit.
+- [ ] Resolve blocked OS image advisory DB initialization and review actual image findings; never treat an empty result as zero CVEs.
 - [ ] Review English/Turkish README installation instructions against a clean checkout and ensure links resolve.
 - [x] Record local development stages, proposed repository metadata and actual changelog in RELEASE_PREPARATION.
 

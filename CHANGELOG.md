@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.0-beta - Unpublished local Phase III preparation
+
+- Added six real local HTTP/SOAP/FTP/SFTP profiles, strict SSH host verification and AES-GCM credentials with separate key storage.
+- Expanded synthetic EDI support to eight D96A/004010 profiles with segment editing, fixtures, validation and mapping.
+- Added an ordered namespace/prefix/mixed-content XML infoset, preserving supported UTF encodings with explicit lexical limits.
+- Added additive schema registry/scheduler storage, immutable workflow schema validation, leased cron/interval execution and history.
+- Added audited batch replay, audit search and persisted preview-only retention settings.
+- Added protocol retry/idempotency/timeout fixes, embedded payload masking and early CSV allocation guards.
+- Polished workflow focus mode, mobile layout, theme/language workspaces, accessible labels and Viewer controls.
+- Verified 473 tests/checks, seven healthy services, restart persistence and bounded measured performance; 28 actual PNGs.
+- OS vulnerability scan remains blocked by advisory DB download failure. Remote CI, production readiness, license and public publication remain pending.
+
 ## 0.2.0 - Unreleased, local Phase II
 
 - Added bounded sixteen-type workflow engine, immutable definitions and execution history.

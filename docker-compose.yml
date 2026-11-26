@@ -11,6 +11,8 @@ x-app-environment: &app-environment
   RabbitMQ__Password: ${RABBITMQ_PASSWORD:-ihub_local_broker_2026}
 services:
   postgres:
+    mem_limit: 512m
+    cpus: 1.0
     image: postgres:17.9-alpine
     environment:
       POSTGRES_DB: integrationhub
@@ -25,6 +27,8 @@ services:
       retries: 20
     restart: unless-stopped
   rabbitmq:
+    mem_limit: 512m
+    cpus: 1.0
     image: rabbitmq:4.2.5-alpine
     environment:
       RABBITMQ_DEFAULT_USER: integrationhub
@@ -38,12 +42,37 @@ services:
       retries: 12
     restart: unless-stopped
   erp-mock:
+    mem_limit: 128m
+    cpus: 0.5
     build: ./src/erp-mock
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
+  protocol-mock:
+    build: ./src/protocol-mock
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    volumes:
+      - protocol-secrets:/run/protocol-secrets
+      - protocol-trust:/run/protocol-trust
+      - protocol-keys:/run/protocol-keys
+      - protocol-data:/data
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
   api:
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 35s
+    group_add: ['2000']
+    volumes:
+      - protocol-secrets:/run/protocol-secrets:ro
+      - protocol-trust:/run/protocol-trust:ro
+      - protocol-keys:/run/protocol-keys:ro
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -64,8 +93,13 @@ services:
         condition: service_healthy
       erp-mock:
         condition: service_healthy
+      protocol-mock:
+        condition: service_healthy
     restart: unless-stopped
   worker:
+    mem_limit: 384m
+    cpus: 0.75
+    stop_grace_period: 35s
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -80,6 +114,8 @@ services:
         condition: service_healthy
     restart: unless-stopped
   web:
+    mem_limit: 128m
+    cpus: 0.5
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -95,5 +131,9 @@ services:
 volumes:
   postgres-data:
   rabbitmq-data:
+  protocol-secrets:
+  protocol-trust:
+  protocol-data:
+  protocol-keys:
 
 

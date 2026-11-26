@@ -1,21 +1,21 @@
 # Next steps
 
-Updated 2026-11-26. Resume in C:/Projects/integration-hub on main. Read AGENTS.md, PROJECT_STATUS, TEST_REPORT, KNOWN_ISSUES and phase-ii/OWNERSHIP.md before edits.
+Updated 2026-11-26. Continue in C:/Projects/integration-hub, main. Read AGENTS, PROJECT_STATUS, TEST_REPORT, KNOWN_ISSUES and phase-iii reports first. Preserve existing data/volumes and actual commit history.
 
-## Verified delivery and continuation
+## Verified handoff
 
-Final 13-case browser suite, 11 frontend units, 199 backend units and 7 real container integration tests passed. Original API 31, Phase II API 35, production isolation 9 and ERP 6 checks passed. Six hardened services are healthy; restart retained 69 messages, 29 mapping versions, workflow/user/partner IDs and execution history. Actual screenshots, image user/read-only/capability/notice settings and UTF-8/links were inspected. See TEST_REPORT for scope and failures corrected.
+Local beta: 304 backend units, 9 real container integration, 15 frontend units, 18 Chrome E2E, 31 original API, 35 Phase II API, 46 Phase III API, 9 production identity and 6 ERP checks =473 passed. Seven services healthy. Restart retained 106 messages/47 mapping versions and operations/history/encrypted SFTP access. Twenty-eight screenshots; 60 desktop and 15 mobile cases. Source/roles: AGENT_REPORTS.
 
-Before resuming, inspect Git status/history and preserve the three new Phase II development stages (backend, UI, automation/docs). Do not rerun all tests for documentation-only changes; rerun the appropriate suites when behavior changes. Avoid concurrent login-heavy tools against the real rate limiter.
+## First next work
 
-## Verified starting point
+1. Resolve Grype public advisory DB unexpected EOF, validate the DB and review all seven image scans. Do not skip TLS/hash/age checks or claim empty result files mean zero findings.
+2. Review owner license choice, intended visibility and exact publication contents. No repo/push/tag without explicit authorization; remote CI is not observed.
+3. Design production owner provisioning/KMS/rotation/TLS/backups/restore/retention enforcement, broker operations and representative capacity tests.
+4. Add general secure connector registry and text/binary file lifecycle, then broader schema/cron/EDI/event scope with acceptance tests.
+5. Complete dynamic localization/accessibility and clean-machine human installation evidence.
 
-Baseline 113 checks was reverified before edits. Final counts above are the new separate suite results, not a sum of overlapping development runs. Source is frozen and local commits are recorded in RELEASE_PREPARATION.
+## Commands
 
-Use scripts/Start.cmd, Test.cmd, E2E.cmd, Status.cmd and Stop.cmd. Test.cmd now includes the Phase II smoke. Production isolation can be checked separately with node scripts/production-security-check.mjs. Node scripts/persistence.mjs restarts only this project's PostgreSQL/API/worker and compares saved messages/mapping/workflow/users/partners/history. Existing execution policy blocks PowerShell scripts; do not bypass it. Docker executable is resolved project-locally; Angular builds use Node 22.22.0 in Docker.
+Use project Start.cmd/Test.cmd/E2E.cmd/Status.cmd/Stop.cmd. Test.cmd includes all three API smoke suites; it requires the running seven-service stack. Production isolation: node scripts/production-security-check.mjs. Restart: node scripts/persistence.mjs. Bounded measurements: dotnet run --project tests/IntegrationHub.Benchmarks -c Release; node scripts/phase3-performance.mjs. Avoid concurrent login/API-heavy suites: real server limits remain enabled.
 
-## Next feature increments
-
-Early CSV allocation limits and adversarial resource tests; namespace-preserving schema model; production provisioning/secret rotation/retention; secure connector registry then local SOAP/SFTP; more declared EDI profiles; event-triggered workflows and push monitoring. See ROADMAP/BACKLOG for acceptance scope.
-
-Do not reset databases, remove volumes, modify Pawmora/global tools/Codex, rewrite Git history or publish. Public synthetic defaults already exist in history. Owner approval remains required for final project license/public repository/push. No paid/external service activation.
+PowerShell policy remains unchanged; do not bypass it. Angular uses Docker Node 22.22.0; host 20.18.0 and global settings are preserved. Source/dependency locks/notices are committed; artifacts, generated secrets and traces stay ignored. The partial public scanner DB remains after automatic cleanup rejection; do not evade that block or delete unrelated/application volumes.

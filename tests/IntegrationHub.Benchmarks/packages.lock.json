@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "integrationhub.application": {
+        "type": "Project",
+        "dependencies": {
+          "IntegrationHub.Domain": "[1.0.0, )"
+        }
+      },
+      "integrationhub.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

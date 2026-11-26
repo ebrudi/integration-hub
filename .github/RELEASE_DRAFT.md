@@ -1,11 +1,34 @@
-# IntegrationHub 0.2.0 — local Phase II release draft
+# IntegrationHub v0.1.0-beta — unpublished release preparation
 
-This draft describes verified local behavior. It has not been published or tagged.
+This is a reviewable local release draft. The tag/release has not been created; no repository or public push has been performed. Package assembly versions are not changed by this document.
 
-IntegrationHub extends its local B2B workspace with bounded sixteen-type visual workflows, fourteen safe mapping operations including arrays/lookups, RabbitMQ transactional outbox/confirm/ACK/retry/DLQ, two synthetic EDI structural profiles, partner management and admin user lifecycle/token revocation. A local synthetic ERP enables actual delivery without external business systems.
+## Prepared scope
 
-Actual local checks are recorded in docs/TEST_REPORT.md. Windows Start.cmd/Test.cmd/E2E.cmd and a Docker Compose stack are supplied; real dashboard/mapping screenshots are included. Dependency declarations and third-party notices are preserved.
+- Preserved .NET10/Angular21/PostgreSQL/RabbitMQ modular platform, four-role JWT enforcement and durable message history.
+- Sixteen-type bounded visual DAG workflows, fourteen safe mapping operations, arrays/lookups, schema trees, immutable versions and actual execution history.
+- RabbitMQ transactional outbox, confirms/ACK, quorum retry/DLQ, idempotency generations and corrected replay.
+- Real local HTTP verbs, SOAP 1.1/1.2/WSDL/Fault handling, FTP and host-pinned password/private-key SFTP, with an isolated protocol mock and AES-GCM runtime credential envelopes.
+- Eight explicit synthetic EDI profiles with structural validation/editing/mapping and ordered XML infoset roundtrip.
+- Interval/numeric-cron/timezone scheduler, versioned schema subsets, bounded audited batch replay and preview-only retention.
+- Bilingual preferences, theme/responsive polish, actual application captures, dependency notices and reproducible local automation.
 
-Known scope: connections are two fixed local HTTP profiles; SOAP/FTP/SFTP, generic credential storage, six additional EDI profiles, namespace-preserving XML roundtrip, event-triggered workflows and full production operations remain deferred. EDI standard certification and distributed exactly-once effects are not claimed. See docs/KNOWN_ISSUES.md.
+## Evidence gate
 
-Publication gates: owner project-license/visibility approval, final source/secret review, repository creation approval and observed CI for the exact pushed commit. No project license has been selected and no public release has been performed.
+Read [TEST_REPORT](../docs/TEST_REPORT.md), [UI verification](../docs/phase-iii/UI_VERIFICATION.md), [protocol tests/scope](../docs/phase-iii/PROTOCOLS.md) and [security review](../docs/phase-iii/SECURITY_REVIEW.md). Final combined Phase III QA was in progress when this draft was prepared; no future passing count, hosted CI status or production-readiness result is implied.
+
+[Six demo scenarios](../docs/DEMO_WALKTHROUGH.md) document local XML order, EDI, SFTP CSV, error recovery, scheduled workflow and SOAP mapping flows. Each points to actual executable tests; only the final test report determines their observed results.
+
+## Explicit limits
+
+Profiles are fixed to local mocks, not arbitrary external connector/credential CRUD. No binary transfer, FTPS, dynamic imported WSDL/WS-Security, general distributed long-running scheduling, complete JSON Schema/XSD or EDI standard/partner certification is claimed. XML infoset fidelity differs from source lexical/byte spelling and from legacy business mapping. Retention deletes nothing. The local master-key volume is not an enterprise KMS/HSM. ERP receipts are process-local, so distributed exactly-once effects are not guaranteed.
+
+Production requires private secrets/owners/TLS, rotation and recovery, durable recipient idempotency, backup/retention/monitoring, OS image review and capacity evidence. Public synthetic development defaults remain documented in history; no history rewrite has occurred.
+
+## Owner decisions before external writes
+
+1. Select the final source license after reviewing the proposal and third-party obligations.
+2. Approve repository creation for ebrudi/integration-hub, chosen visibility and reviewed contents.
+3. Approve pushing the actual local development commits.
+4. Observe hosted CI for that exact commit, then approve publishing/tagging v0.1.0-beta.
+
+No license grant, repository creation, push, tag or publication is authorized by this draft.

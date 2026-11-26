@@ -82,7 +82,7 @@ $parsed = Invoke-RestMethod -Method Post -Uri "$base/api/edi/parse" -Headers $he
 Invoke-RestMethod -Method Post -Uri "$base/api/edi/serialize" -Headers $headers -ContentType 'application/json' -Body (@{document=$parsed.document} | ConvertTo-Json -Depth 64)
 ```
 
-GET /api/edi/profiles lists two supported synthetic profiles. Parse/serialize require Operate. outputFormat is JSON or XML. Serialization accepts the parsed structural document, not arbitrary business JSON. This module does not add EDI source/target formats to ordinary message transformation. See [precise profiles](edi/PROFILES.md).
+GET /api/edi/profiles lists eight supported synthetic profiles; GET /api/edi/examples returns their {profile,payload} examples. Parse/serialize require Operate. outputFormat is JSON or XML. Serialization accepts the structural document, not arbitrary business JSON. POST /api/edi/map accepts {payload,rules,targetFormat} and applies bounded mapping to parsed structural JSON; for the canonical ORDERS sample, segments.2.elements.1.0 is its BGM document ID. Workflow input supports EDIFACT/X12: use Transform to parse to JSON before Mapping. Ordinary message submission still supports XML/JSON/CSV only. See [precise profiles](edi/PROFILES.md).
 
 ## Users, partners and local profiles
 
@@ -92,4 +92,88 @@ GET/POST /api/partners list/create. Write-only POST /api/partners/{id}/update ac
 
 GET /api/connections lists local-erp-orders and local-erp-health. Write-only POST /api/connections/{id}/test makes a bounded local GET probe and returns success/duration. Profiles are deployment-configured and read-only; there is no general connection CRUD, arbitrary endpoint registry or secret vault.
 
-GET /api/audit requires Admin. Protected unauthenticated requests return 401, disallowed roles 403, invalid definitions 400 and exhausted slots/rate limits 429. HTTP body cap 1,100,000 bytes differs from transformation input 1,000,000 characters and EDI1 MiB UTF-8 cap.
+GET /api/audit requires Admin and accepts search (up to100 characters), from/to ISO timestamps and limit (1..200). Protected unauthenticated requests return401, disallowed roles403, invalid definitions400 and exhausted slots/rate limits429. HTTP body cap1,100,000 bytes differs from transformation input1,000,000 characters and EDI1MiB UTF-8 cap.
+
+
+## Phase III protocol adapters
+
+The six configured profiles are local-http, local-soap11, local-soap12, local-ftp, local-sftp and local-sftp-key. They supplement the two legacy ERP profiles; they are not arbitrary Internet destinations. Credentials are generated in the isolated mock, encrypted with AES-256-GCM and injected server-side. Request DTOs cannot supply credentials, hostnames or arbitrary URLs.
+
+```powershell
+Invoke-RestMethod -Uri "$base/api/connectors" -Headers $headers
+$http = @{
+ operation='POST'; body='{"synthetic":true}'
+ headers=@{'X-Correlation-ID'='SYN-HTTP-1';'Idempotency-Key'='SYN-HTTP-1'}
+ query=@{source='demo'}; timeoutSeconds=5; maxAttempts=2
+}
+Invoke-RestMethod -Method Post -Uri "$base/api/connectors/local-http/execute" -Headers $headers -ContentType 'application/json' -Body ($http | ConvertTo-Json -Depth 12)
+Invoke-RestMethod -Uri "$base/api/connectors/local-soap12/wsdl" -Headers $headers
+Invoke-RestMethod -Method Post -Uri "$base/api/connectors/local-soap12/execute" -Headers $headers -ContentType 'application/json' -Body (@{operation='Echo';body='Synthetic SOAP message'} | ConvertTo-Json)
+Invoke-RestMethod -Method Post -Uri "$base/api/connectors/local-sftp-key/execute" -Headers $headers -ContentType 'application/json' -Body (@{operation='download';fileName='customers.csv'} | ConvertTo-Json)
+```
+
+Execute/WSDL require Operate; metadata/history require authenticated access. Connector HTTP 200 means the operation result is available: inspect statusCode and fault for actual remote success. SOAP Fault may carry statusCode500 inside that result; workflow treats faults/failed statuses as node failures.
+
+HTTP operations are GET/POST/PUT/PATCH/DELETE, fixed path /echo. Body applies to POST/PUT/PATCH. At most eight query fields and eight headers; allowed headers: Accept, Content-Type, X-Correlation-ID, X-Demo-Mode, Idempotency-Key. Authorization/Host/Cookie injection is rejected. Per-attempt timeout 1..10 seconds; attempts 1..3; POST retries require an explicit idempotency key. Four shared connector slots also cover WSDL inspection. Responses/transfers are capped at 1 MB; file lists at 100.
+
+SOAP operations are Echo/Fault only; body is escaped message text. Inspection accepts a self-contained WSDL 1.1 document, not imported WSDLs, arbitrary service code generation, WS-Security or attachments. File operations are list/upload/download; use pattern for a bounded filename glob and fileName for a simple ASCII leaf filename. Upload body is UTF-8 text, not a base64/binary transfer. FTP is plaintext and isolated; SFTP host pinning cannot be disabled.
+
+GET /api/connectors/history returns safe latest 100 operation audit entries. [Protocol documentation](phase-iii/PROTOCOLS.md) records exact authentication, limits, encryption and actual isolated transport tests.
+
+To use an adapter in a workflow, select an HttpRequest node with string configuration:
+
+```json
+{"id":"file","type":"HttpRequest","config":{"connection":"local-sftp-key","operation":"download","fileName":"customers.csv"}}
+```
+
+Follow it with Transform targetFormat=JSON. HTTP headers/query inside workflow config are JSON strings, for example headers='{"X-Correlation-ID":"SYN-1"}'. Payload flows into the request body. Connector timeout/retry DTO fields are available through the direct API; workflow config accepts only its declared keys. Existing Send/Webhook ERP behavior remains unchanged.
+
+## XML ordered infoset roundtrip
+
+```powershell
+$xml = '<?xml version="1.0" encoding="UTF-8"?><o:Order xmlns:o="urn:synthetic"><o:Line/>before<o:Line>item</o:Line>after</o:Order>'
+$info = Invoke-RestMethod -Method Post -Uri "$base/api/xml/parse" -Headers $headers -ContentType 'application/json' -Body (@{payload=$xml} | ConvertTo-Json)
+$roundtrip = Invoke-RestMethod -Method Post -Uri "$base/api/xml/serialize" -Headers $headers -ContentType 'application/json' -Body (@{document=$info.document} | ConvertTo-Json -Depth 100)
+$roundtrip.xml
+```
+
+Operate is required. Parse returns document/xml/byteLength/encoding/limitations; serialize returns xml/base64/encoding. POST /api/xml/parse-bytes accepts {base64} to preserve actual UTF-8/UTF-16 endian/BOM metadata. The infoset preserves ordered elements/attributes/text/CDATA/comments/PIs with namespace URI and prefix; it is separate from the business mapping XML projection. DTD/entities/network resolution and unsupported encodings are rejected. JSON/base64 overhead counts toward the unchanged HTTP byte cap; not every1MiB XML can be submitted again as its expanded JSON model. See [fidelity boundaries](phase-iii/EDI_XML.md).
+
+## Schema registry
+
+GET /api/schemas lists latest 100 immutable versions; GET /api/schemas/{id} returns one. Write-only POST /api/schemas accepts name,kind,definition and optional existing mappingId/workflowId associations. Saving the same name creates the next immutable version. Import/export UI uses these contracts; no separate undocumented import endpoint is needed.
+
+Operate-only POST /api/schemas/validate accepts {kind,definition,payload} and returns {valid,errors}; HTTP 200 alone does not mean valid.
+
+```powershell
+$definition = '{"type":"object","required":["id"],"properties":{"id":{"type":"string"}},"additionalProperties":false}'
+Invoke-RestMethod -Method Post -Uri "$base/api/schemas" -Headers $headers -ContentType 'application/json' -Body (@{name='Synthetic schema';kind='JSON';definition=$definition} | ConvertTo-Json)
+Invoke-RestMethod -Method Post -Uri "$base/api/schemas/validate" -Headers $headers -ContentType 'application/json' -Body (@{kind='JSON';definition=$definition;payload='{"id":"SYN-1"}'} | ConvertTo-Json)
+```
+
+Kinds: JSON, XSD, CSV, EDI. JSON supports a bounded declared subset: type/properties/required/items/enum/additionalProperties/minLength/maxLength/minimum/maximum; no remote references or full draft claim. XSD disables DTDs, external include/import/redefine, regex/assertions and unbounded/large occurrence values. CSV definition is {"columns":[{"name":"id","type":"string","required":true}]}, with 1..100 unique columns and string/number/boolean types. EDI definition is one exact supported profile identifier. Definition limit 64,000 characters; validation payload limits and error/work caps apply.
+
+## Scheduler
+
+The following assumes $workflow is an existing immutable workflow version, such as the earlier example.
+
+```powershell
+$schedule = Invoke-RestMethod -Method Post -Uri "$base/api/schedules" -Headers $headers -ContentType 'application/json' -Body (@{
+ name='Synthetic scheduled workflow'; workflowId=$workflow.id
+ kind='Interval'; expression='60'; timezone='UTC'; isEnabled=$false
+ payload='{"order":{"id":"SYN-1"}}'; sourceFormat='JSON'
+} | ConvertTo-Json)
+Invoke-RestMethod -Method Post -Uri "$base/api/schedules/$($schedule.id)/trigger" -Headers $headers -ContentType 'application/json' -Body '{}'
+Invoke-RestMethod -Uri "$base/api/schedules/$($schedule.id)/runs" -Headers $headers
+Invoke-RestMethod -Method Post -Uri "$base/api/schedules/$($schedule.id)/toggle" -Headers $headers -ContentType 'application/json' -Body '{"isEnabled":true}'
+```
+
+Create/toggle require Write; manual trigger requires Operate. GET /api/schedules omits payloads; runs returns latest 50 history records. Disable the example with the toggle body {"isEnabled":false} when finished. At most20 total schedules. Disabled schedules can still be manually triggered.
+
+Interval is 60..86400 seconds. Cron is five numeric fields (minute hour day month weekday), with lists/ranges/steps and a 366-day search bound; unsupported syntax or no occurrence in that bound is rejected. Timezone is explicit, next-run timestamps are UTC instants, polling is every 5 seconds. Missed intervals coalesce; the 90-second fenced lease and actual bounded workflow execution prevent overlap within the declared local runtime. This is not general distributed durable scheduling.
+
+## Batch replay and retention
+
+Operate-only POST /api/operations/reprocess accepts {"ids":["message-guid"]}, maximum 20 distinct IDs. Returns batchId and per-item Queued/Skipped/Missing. Only eligible asynchronous Failed/DeadLettered messages are replayed. Batch and individual changes are audited; generations/state checks preserve duplicate protection. A batch is a bounded sequence of per-message transactions, not an atomic all-or-nothing business transaction.
+
+Admin-only GET/POST /api/operations/retention reads/saves {"retentionDays":90}, range 7..3650. Response mode is PreviewOnly with current eligible counts on GET. No message/workflow/audit data is deleted. Do not infer automatic cleanup from a saved retention value.

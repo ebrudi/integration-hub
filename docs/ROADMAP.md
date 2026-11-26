@@ -1,17 +1,18 @@
 # Roadmap
 
-Updated 2026-11-26. Phase II is an incremental delivery; full enterprise scope remains open.
+Updated 2026-11-26. Local beta acceptance is distinct from production/enterprise completion.
 
-| Area | Implemented locally | Remaining |
+| Area | Verified local delivery | Remaining |
 |---|---|---|
-| Foundation | Existing MVP, additive migrations, RBAC, production demo rejection | Production provisioning/key rotation/operations |
-| Workflow | 16 types, visual DAG, versioning, validation, bounded execution/history | Event triggers, distributed long-running orchestration |
-| Messaging | RabbitMQ outbox/confirm/ACK, retries/DLQ, dedup/reprocess | Capacity tuning, external durable receipt guarantees |
-| Mapping | 14 operations, arrays/lookups, visual trees/import/export | Full schema registry, namespace-URI roundtrip, XSD |
-| EDI | Two synthetic structural profiles | INVOIC/DESADV/ORDRSP, X12 810/856/997, formal conformance |
-| Partners/admin | Edits/activation/associations/stats/history; user lifecycle/revocation | Automatic partner workflow launch, retention/recovery |
-| Connections | Two server-controlled local HTTP profiles/tests | Registry/credential vault, SOAP/FTP/SFTP, inbound webhooks |
-| UX/monitoring | Canvas, EDI/admin, themes/languages, polling/queues/CSV | Push events, large-volume UX, diagnostic localization |
-| Release | Local evidence/screenshots/docs/licenses/CI definition | OS image CVEs, capacity tests, remote CI, owner license/publication |
+| Foundation |Preserved MVP/RBAC/revocation/additive migrations|Production owner/secret rotation/recovery |
+| Workflow |16 types, DAG designer/executor, protocol retry/idempotency, immutable schema validation|Event triggers and distributed long-running orchestration |
+| Messaging |Real outbox/quorum/confirm/ACK/retry/DLQ/dedup/replay|Sustained capacity, broker HA and durable recipient guarantees |
+| Protocols |Six local HTTP/SOAP/FTP/SFTP profiles, encrypted credentials/pinned host|General external registry/vault, TLS deployment, binary/resume/archive/watchers |
+| EDI |Eight D96A/004010 synthetic profiles, edit/map/roundtrip|Broader partner grammars and formal standards validation |
+| XML/mapping |14 safe rules, arrays/lookups; separate ordered namespace infoset|Lossless legacy projection, XSD/schema-aware mapper and richer visual arrays |
+| Scheduler/schemas |Intervals/cron/timezone/leases/history; immutable four-kind registry|Full cron/calendars/JSON Schema, production scheduler operations |
+| Operations |Batch 20/audit/search/queues, retention settings/preview|Retention enforcement, push events and scale |
+| UX |28 actual PNGs, 60 desktop combinations/15 mobile, EN/TR preferences|Full dynamic diagnostics/status/date localization and broader accessibility audit |
+| Release |473 checks, measured smoke performance, docs/notices/CI definition|OS scan blocked, remote CI/capacity/backup proof, owner license/publication |
 
-Final regression and clean commits precede protocol expansion. No public push or final project license is authorized.
+Next priority: resolve public advisory DB initialization and review all images, then production operational design and secure generic connectors. No final license/public push is authorized. Commands/evidence: TEST_REPORT; decisions: ARCHITECTURE/ADRs; ownership: AGENT_REPORTS.

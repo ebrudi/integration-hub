@@ -1,26 +1,30 @@
 # Backlog
 
-Updated 2026-11-26. See TEST_REPORT for verified evidence and phase-ii/FEATURE_MATRIX for exact scope.
+Updated 2026-11-26. Acceptance evidence: TEST_REPORT and phase-iii reports.
 
-## Implemented acceptance scope
+## Verified local beta
 
-- [x] Preserve six-service MVP, XML/JSON/CSV delivery, authentication and original smoke scenarios.
-- [x] Versioned DAGs and sixteen node handlers with real HTTP/mapping/branch/split/aggregate execution and history.
-- [x] Quorum queues, confirms, ACK, atomic outbox, correlation, retries, bounded attempts and DLQ.
-- [x] Real broker outage/recovery, duplicate envelope and corrected reprocess tests.
-- [x] Safe arrays/item mapping and lookups; immutable versions and existing operations retained.
-- [x] Two declared EDI profiles, synthetic fixtures, structural validation and roundtrip serialization.
-- [x] Partner edits/activation/associations/stats/history; actual local connection tests.
-- [x] User lifecycle/token revocation; production demo-user rejection.
-- [x] Masking, role-controlled audited reveal and metadata-only projections.
+- [x] Revalidate311 baseline checks; preserve existing data and original integration flows.
+- [x] SOAP 1.1/1.2, WSDL inspection, faults, five HTTP verbs and bounded real local file adapters.
+- [x] SFTP password/private key with mandatory host pin; AES-GCM runtime secrets.
+- [x] Eight synthetic EDI profiles, new fixtures, structural editing/mapping/roundtrip.
+- [x] Namespace/prefix/attribute/mixed/UTF infoset with declared lexical limits.
+- [x] Scheduler cron/interval/timezone/lease/history/manual and real automatic execution.
+- [x] Versioned JSON/XSD/CSV/EDI registry with actual workflow validation.
+- [x] Batch replay20 with audit; retention persisted PreviewOnly, no deletion.
+- [x] Final304 backend unit/9 integration/15 frontend unit/18 E2E and127 API/security/ERP checks.
+- [x] Bounded measured performance, seven-service restart persistence, 28 real screenshots.
+- [x] Source/license/docs/CI/beta-release preparation and meaningful local commits.
 
-## Next gates
+## Remaining acceptance
 
-1. P0 Local delivery gate passed: combined build, browser/API/ERP/restart evidence and reports; local stage commits recorded in RELEASE_PREPARATION.
-2. P1 Explicit CSV row/column/cell allocation limits and adversarial allocation benchmarks; current overall input-size limit remains enforced.
-3. P1 Namespace-URI-preserving XML model, schema registry, XSD and repeating-group roundtrip tests.
-4. P1 Production provisioning, key/secret rotation, retention, operational alerts and capacity evidence.
-5. P1 Secure connector registry/credential vault; local SOAP/SFTP tests with pinned host keys. FTP must be labelled unencrypted.
-6. P1 Additional EDI profiles one declared version/type at a time.
-7. P2 Event-triggered partner workflows, push monitoring, long-running recovery.
-8. P0 Owner license/visibility approval, source/secret review, OS image CVE assessment and observed remote CI before publication.
+1. P0 OS image CVE gate: Grype DB download/init failed unexpected EOF; retry safely with a complete validated DB, scan all seven images, review fixes.
+2. P0 Owner license/visibility/push decisions and observed remote CI. No publication approval has been inferred.
+3. P1 Production provisioning/KMS/rotation/TLS/backups/restore, broker HA, retention enforcement and capacity/SLO evidence.
+4. P1 Generic secure external connector registry/credential CRUD; binary/resume/archiving/stateful new-file watching.
+5. P1 Full JSON Schema/cron/calendar support, schema-aware mapping and namespace-preserving legacy projection.
+6. P1 Wider EDI grammars/conformance, event-triggered workflows, push monitoring and complete dynamic localization.
+7. P2 Clean-machine human install and broader accessibility/representative load audit.
+8. Housekeeping: generated partial public scanner DB remains ignored after automatic cleanup rejection; do not bypass the policy.
+
+File ownership/changes: AGENT_REPORTS. Commands/failures: TEST_REPORT. Design decisions: ADR007/008 and ARCHITECTURE.

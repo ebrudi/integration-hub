@@ -1,0 +1,25 @@
+# Configuration-only release starting point. Not a production deployment certification.
+# Requires separately provisioned non-demo users, private secrets, TLS, backup and operations.
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${PRODUCTION_DATABASE_PASSWORD:?Provide a private database password}
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_PASS: ${PRODUCTION_BROKER_PASSWORD:?Provide a private broker password}
+  api:
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Key: ${PRODUCTION_JWT_KEY:?Provide a private production signing key}
+      DEMO_PASSWORD: ''
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=integrationhub;Username=integrationhub;Password=${PRODUCTION_DATABASE_PASSWORD:?Provide a private database password}
+      RabbitMQ__Password: ${PRODUCTION_BROKER_PASSWORD:?Provide a private broker password}
+  worker:
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Key: ${PRODUCTION_JWT_KEY:?Provide a private production signing key}
+      DEMO_PASSWORD: ''
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=integrationhub;Username=integrationhub;Password=${PRODUCTION_DATABASE_PASSWORD:?Provide a private database password}
+      RabbitMQ__Password: ${PRODUCTION_BROKER_PASSWORD:?Provide a private broker password}

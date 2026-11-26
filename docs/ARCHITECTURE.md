@@ -2,37 +2,47 @@
 
 ```mermaid
 flowchart LR
-  UI[Angular] --> Proxy[Same-origin Nginx]
-  Proxy --> API[ASP.NET Core API]
+  UI[Angular workspace] --> Proxy[Same-origin Nginx]
+  Proxy --> API[ASP.NET Core modular API]
   API --> App[Bounded application engines]
-  App --> Domain[Domain]
+  App --> Domain[Domain records]
   API --> DB[(PostgreSQL)]
-  API --> WF[Workflow runtime]
-  WF --> ERP[Local ERP mock]
+  Scheduler[API scheduler pump] --> Workflow[WorkflowEngine]
+  API --> Workflow
+  Workflow --> Schemas[Immutable schema registry]
+  Workflow --> Adapters[HTTP SOAP FTP SFTP adapters]
+  Adapters --> Mock[Internal protocol mock]
+  Mock --> Cipher[Encrypted secrets / separate key / pinned trust volumes]
   DB --> Outbox[Worker outbox publisher]
   Outbox --> MQ[RabbitMQ quorum queues]
   MQ --> Worker[Manual ACK worker]
   Worker --> DB
-  Worker --> ERP
+  Worker --> ERP[Internal synthetic ERP]
   Worker --> Retry[10s / 20s retry queues]
   Retry --> MQ
-  Worker --> DLQ[Durable dead-letter queue]
+  Worker --> DLQ[Historical durable DLQ]
 ```
 
-Modular monolith plus separate worker preserve Clean Architecture dependencies. WorkflowDbContext uses additive tables and separate migration history in the same PostgreSQL database. HubDbContext owns messages/outbox/users/partners/mappings/audit. Frozen migration snapshots preserve upgrades; no database reset is required.
+## Boundaries and storage
 
-## Delivery semantics
+Modular monolith plus separate message worker; no new product microservice is required. The protocol mock is a synthetic test/development fixture serving multiple transports. HubDbContext owns messages/outbox/users/partners/mappings/audit; WorkflowDbContext owns definitions/executions; OperationsDbContext owns schema versions/schedules/runs/retention settings. Each additive context has its own migration history in the same PostgreSQL database. Frozen snapshots and real upgrade/coexistence tests preserve existing data.
 
-Synchronous submission remains available. Async submission commits message/outbox atomically before 202. Persistent mandatory publishing waits for confirms; a crash before marking the outbox may redeliver. Generation/attempt/state checks prevent duplicate application work. ACK follows committed processing; retries and DLQ use transactional outbox entries. Infrastructure failures reconnect with backoff without consuming application attempts. Three application attempts use 10s/20s delays before DLQ. Corrected reprocessing creates a new generation; historical broker DLQ envelopes remain.
+## Delivery and orchestration
 
-Transport is at least once with application deduplication. ERP receipts are process-local; distributed exactly-once behavior is not claimed.
+Async submissions atomically persist a message and outbox before202. Persistent mandatory broker publications wait for confirms; ACK follows committed processing. Generation/attempt/state checks suppress duplicate application work. Three application attempts use10/20-second delays before DLQ; infrastructure failures reconnect without consuming business attempts. Corrected reprocess starts a fresh generation. Historical broker DLQ counts differ from current actionable DB failures. Transport is at least once; ERP receipts are process-local, not distributed exactly-once.
 
-## Workflow boundary
+Sixteen workflow types remain compatible. HttpRequest can invoke six fixed protocol profiles; Transform parses declared EDIFACT/X12 profiles into structural JSON; Validate can resolve an immutable schemaId. Existing Mapping/Send behavior remains. Execution bounds include32 nodes/64 edges, 20 seconds, 128 steps, 100 split items, four concurrent runs and three bounded retries. Unknown destinations, code and cycles are rejected. Histories contain masked snapshots.
 
-Immutable definitions allow 32 nodes/64 edges, one Start, reachable End, whitelisted configuration and no cycles. Limits include 20 seconds, 128 token steps, 100 split items, four concurrent API runs, three node retries and bounded payload/output sizes. HTTP destinations are two server-controlled local profiles; redirects/user URLs are prohibited. History stores masked snapshots. Recovery only interrupts runs older than the bounded live-execution window.
+The five-second scheduler pump shares the actual WorkflowEngine, execution store, audit and admission cap. Intervals are60..86400seconds; cron is a bounded numeric five-field subset with explicit timezone. Row locks/SKIP LOCKED, a 90-second lease, a 30-second remaining-budget check and fenced completion protect overlap/recovery. Missed periods coalesce. See ADR007 for failure semantics; long-running distributed orchestration is deferred.
 
-## Authorization and runtime
+## Protocol and data security
 
-JWT checks signature/issuer/audience/lifetime and current database active status/role/security version. Password/role/status changes revoke subsequent requests. Viewer cannot read payloads; operators receive masked content; developers/admins may request audited raw reveal. Metadata SQL projections omit payload columns. Production rejects public signing defaults and development demo accounts; no production administrator is seeded.
+Six configured local profiles cover five HTTP verbs, self-contained SOAP 1.1/1.2 Echo/Fault, FTP and pinned SFTP password/private-key operations. Arbitrary hosts/paths, redirects, custom Authorization and uncontrolled XML resolution are prohibited. Text transfers and listings are bounded. FTP remains unencrypted and local-only. AES-256-GCM encrypts credentials with filename-associated data; master key, ciphertext, trust and files use separate project volumes. API mounts keys/secrets/trust read-only. This is local key separation, not production KMS.
 
-.NET SDK 10.0.402 and dependency locks remain. Angular 21 uses Docker Node 22.22.0 because host Node 20.18.0 is unsupported. Loopback ports 4280/5180 only; PostgreSQL/RabbitMQ/ERP stay internal. API/worker/web run nonroot with read-only roots, dropped capabilities and no-new-privileges. Redis is unnecessary. See ADRs and phase-ii/FEATURE_MATRIX.md.
+Legacy XML mapping projection remains compatible. A separately selected ordered XML infoset preserves namespace URI/prefix, attributes, repeated/empty elements, mixed content, declaration and supported UTF encodings. Parser normalization prevents lexical byte-for-byte equivalence. DTD/network access is prohibited. EDI remains eight original synthetic structural grammars without standards certification. JSON Schema/XSD/CSV validation is explicitly bounded; retention is persisted preview-only with no deletion.
+
+JWT validation includes current database account status/role/security version. Admin password/role/status changes revoke subsequent requests. Viewer payload access is denied; default inspection masks structured and embedded payloads; Write-only raw reveal is audited. Metadata projections omit raw bodies. Production rejects demo identities and public signing defaults; no production administrator is seeded.
+
+## Runtime
+
+SDK 10.0.402 and exact package locks; Angular21 builds with Docker Node 22.22.0, leaving host 20.18.0 untouched. Only127.0.0.1 ports4280/5180 are published. Seven project services use health checks, persistent data where needed, restart policies and CPU/memory caps. API/worker/web/ERP/protocol mock are nonroot, read-only, cap-dropALL/no-new-privileges; standard database/broker images retain their required startup permissions. Production override requires private values but is not a certified deployment. TLS, key operations, backups/retention enforcement, OS image review and capacity remain release gates.

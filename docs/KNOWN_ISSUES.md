@@ -1,19 +1,23 @@
 # Known issues and declared limits
 
-Updated 2026-11-26. Phase II builds on the preserved MVP. These limits are not completed requirements.
+Updated 2026-11-26. The runnable local beta is verified for explicit scope, not full production certification.
 
-- EDI supports only two bounded synthetic structural profiles: ORDERS D96A and X12 850 004010. INVOIC/DESADV/ORDRSP/810/856/997 and full standard certification remain open.
-- Connections are two server-controlled local HTTP profiles. A credential-bearing registry, SOAP, FTP, SFTP and authenticated inbound webhook infrastructure are absent. Host-key validation has not been disabled.
-- Partner workflow association is stored/viewable, not an automatic submission trigger. Workflow runs are manual bounded DAGs; scheduling and distributed long-running orchestration are absent.
-- XML canonical projection uses local names. Namespace URI roundtrip, mixed content and general schema-aware typing are not lossless. Mapping arrays/lookups are supported within explicit limits; full schema registry/XSD is absent.
-- CSV requires flat output objects. Overall input/output limits exist; finer early CSV row/column/cell allocation limits and adversarial memory benchmarks remain backlog.
-- Broker DLQ depth includes historical envelopes after corrected DB reprocessing. Current actionable dead-letter count comes from PostgreSQL. Queue consumers may display zero because the worker uses manual-ACK polling.
-- At-least-once broker delivery uses application deduplication. ERP mock idempotency receipts are process-memory only and do not provide durable distributed exactly-once side effects.
-- Most static UI text is bilingual; backend diagnostic messages and some data/status identifiers remain English. Preferences persist locally; JWT is not persisted.
-- Current-page CSV report export is not an unbounded server-wide export. Monitoring uses polling, not server push.
-- Logout clears the client token but does not revoke it server-side; role/status/password changes revoke subsequent requests through security versions.
-- Public synthetic demo credentials/signing defaults exist in examples and historical commits. Production rejects demo accounts and public signing defaults; initial non-demo owner provisioning and private secret/key lifecycle remain deployment work.
-- Production TLS, backups/restore, retention, broker/vhost isolation, capacity evidence and OS image CVE scan remain open. Package audits do not establish image security.
-- Remote GitHub Actions has not run. No project license, public repository, push or release is authorized.
+- OS vulnerability scan is **blocked/unverified**: Grype's public DB download ended unexpected EOF. No zero-CVE claim. See phase-iii/IMAGE_SCAN.md; package advisory scans are separate.
+- Protocol profiles are fixed local mocks. No arbitrary external destination/credential CRUD, production KMS/HSM/rotation, general WSDL code generation or real HTTPS deployment. Master key is a protected separate local volume.
+- FTP is unencrypted. File operations are bounded UTF-8 text in a flat sandbox; no binary/resume/archive/stateful new-file watcher. Scheduler can poll a configured file workflow, but it does not claim each new file exactly once.
+- Eight EDI synthetic grammars are structural support, not complete EDIFACT/X12 or partner certification.
+- The new ordered XML infoset preserves supported structure/encoding; XML parser normalization changes lexical quoting/entity spelling/line endings. Legacy mapping projection still loses namespace URI/prefix/mixed-content fidelity.
+- JSON Schema is a strict keyword subset; XSD is self-contained with regex/assert/import/unbounded-occurrence restrictions; CSV columns are flat typed definitions. Associations are immutable references, not automatic message validation unless a workflow Validate/schemaId node is used.
+- Scheduler has20 saved definitions, interval minimum 60seconds, a numeric five-field cron subset and366-day search. Missed periods coalesce; DST repeated wall times may both run. Lease/recovery is not distributed exactly-once or long-running orchestration.
+- Partner workflow relations do not automatically trigger on submission. Monitoring polls; metadata export is current-page CSV.
+- Retention is persisted **PreviewOnly**, with eligibility counts and no data deletion.
+- Broker DLQ includes historical envelopes after DB recovery; current actionable DB failures differ. Polling consumers may show zero subscriptions.
+- External exactly-once side effects require durable recipient idempotency. ERP receipts are process-memory; restarting the mock loses that ledger.
+- Static UI labels/preferences support EN/TR; dynamic diagnostics/statuses, date formatting and native file-picker strings are not fully localized.
+- Logout clears the client token; password/role/status changes revoke subsequent requests. No SSO/refresh-session registry/self-service recovery.
+- Public synthetic defaults remain in examples/history. Production rejects demo identities and known public signing defaults; retained non-demo accounts and private deployment secrets require explicit review.
+- Remote CI, clean-machine human install, production load/HA/TLS/backups/restore and complete OS-image security review remain open.
+- Automatic approval policy rejected cleanup of generated ~3.6GB public scanner scratch under artifacts/grype-db. It remains ignored; no bypass was attempted.
+- License/publication/push/tag decisions remain with the owner. No remote or final source LICENSE was created.
 
-Resolved test failures and actual verification are in TEST_REPORT. No global execution policy, Node, Codex or other project was changed.
+Actual corrected bugs and test evidence: TEST_REPORT; continuation: NEXT_STEPS.

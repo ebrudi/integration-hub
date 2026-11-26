@@ -1,24 +1,32 @@
-﻿# IntegrationHub
+# IntegrationHub
 
-.NET 10, Angular 21, PostgreSQL, RabbitMQ ve ayrı worker ile çalışan yerel B2B entegrasyon çalışma alanı. Yalnızca sentetik veri kullanılır. Ücretli servis etkinleştirilmedi; public push veya yayın yapılmadı. Proje lisansı sahibinin kararını bekliyor.
+.NET 10, Angular 21, PostgreSQL ve RabbitMQ ile çalışan yerel B2B entegrasyon platformu. Görsel iş akışları, güvenli eşleme, kalıcı mesaj işleme ve sentetik protokol servisleri tek projede birlikte çalışır.
 
-[English](README.md) · [Gerçek test sonuçları](docs/TEST_REPORT.md) · [API örnekleri](docs/API_EXAMPLES.md) · [Demo](docs/DEMO_WALKTHROUGH.md) · [Sorun giderme](docs/TROUBLESHOOTING.md)
+**Yayın hazırlığı: v0.1.0-beta — yayımlanmadı.** Tüm demo verileri sentetiktir. Public repository oluşturulmadı, push yapılmadı, ücretli servis kullanılmadı ve nihai proje lisansı seçilmedi.
 
-## Uygulanan kapsam
+Yerel doğrulama: **473 başarılı test/kontrol**, yedi sağlıklı servis ve 28 gerçek ekran görüntüsü. OS güvenlik taraması advisory veritabanı indirme hatası nedeniyle doğrulanamadı; üretim ve public yayın kapıları açık. Ayrıntılar [test raporunda](docs/TEST_REPORT.md) ve [tarama kaydında](docs/phase-iii/IMAGE_SCAN.md).
 
-- Dört rol için JWT ve sunucu yetkilendirmesi. Admin kullanıcı oluşturabilir, rol/aktiflik değiştirebilir ve parola sıfırlayabilir. İlgili değişiklikler eski token'ları geçersiz kılar. Development demo hesapları Development dışında oturum açamaz.
-- XML/JSON/CSV dönüşümü ve on dört sınırlı eşleme işlemi. array her öğeye göreli kurallar uygular; lookup tam anahtar eşleşmesi yapar. Önizleme ve değiştirilemez sürümler vardır.
-- On altı düğüm türü, DAG doğrulaması, sınırlı yürütme ve maskelenmiş inceleme kayıtları.
-- Transactional PostgreSQL outbox, RabbitMQ publisher confirm, kalıcı işlemden sonra manual ACK, quorum kuyruklar ve DLQ. Senkron gönderim korunur.
-- İki sentetik EDI sipariş profili: ORDERS D96A ve X12 850 004010. Yapısal JSON/XML çıktısı ve modelden serileştirme vardır; tam standart uyumluluğu iddiası yoktur.
-- İş ortağı oluşturma/düzenleme/pasifleştirme, eşleme/iş akışı bağlantıları, gerçek mesaj geçmişi ve istatistikler. İki yerel HTTP profilinin bilgileri ve bağlantı testi sunulur.
-- Dashboard, mesaj izleme, yetkili tekrar oynatma/veri erişimi, denetim kayıtları ve kısmi Türkçe/İngilizce arayüz.
+[English](README.md) · [Gerçek test sonuçları](docs/TEST_REPORT.md) · [API örnekleri](docs/API_EXAMPLES.md) · [Altı demo](docs/DEMO_WALKTHROUGH.md) · [Sorun giderme](docs/TROUBLESHOOTING.md)
 
-[Kapsam tablosu](docs/phase-ii/FEATURE_MATRIX.md) uygulanan sınırları açıklar. Son kabul durumu [TEST_REPORT](docs/TEST_REPORT.md) içindedir. Kaynak/hedef ağaç düzenleme ve eşleme içe/dışa aktarma arayüzünün son tarayıcı doğrulaması sürüyor; kaynak kod varlığı başarılı tarayıcı testi anlamına gelmez.
+## Uygulanan özellikler
+
+| Çalışma alanı | Yetenekler |
+|---|---|
+| Workflow Designer | On altı düğüm türü, sürükle-bırak, bağlantı düzenleme, zoom/pan/minimap, undo/redo, doğrulama, değiştirilemez sürümler, gerçek yürütme ve maskelenmiş düğüm geçmişi |
+| Mapping Studio | On dört sınırlı işlem, iç içe alan ağaçları, array/lookup, önizleme ve test verisi, sürümleme, doğrulanan JSON içe/dışa aktarma |
+| Mesajlaşma | Transactional PostgreSQL outbox, RabbitMQ quorum kuyruklar, publisher confirm, kalıcı işlem sonrası ACK, artan retry gecikmesi, DLQ ve generation tabanlı tekrar koruması |
+| Bağlantılar | Gerçek yerel HTTP GET/POST/PUT/PATCH/DELETE; SOAP 1.1/1.2 Echo/Fault ve bağımsız WSDL inceleme; FTP/SFTP dosya listeleme/yükleme/indirme ve ad filtreleme |
+| EDI Editör | ORDERS/INVOIC/DESADV/ORDRSP D96A ve X12 850/810/856/997 004010 için sekiz sentetik profil; yapısal doğrulama, görsel alan düzenleme, JSON/XML, serileştirme ve eşleme |
+| XML Infoset | Namespace URI/prefix, attribute, sıralı mixed content; desteklenen Unicode, boş eleman, declaration ve UTF-8/UTF-16 byte dönüşümü |
+| Scheduler ve Şemalar | Interval/beş alanlı cron/timezone, açma-kapama, manuel tetikleme ve geçmiş; eşzamanlı çalışma koruması; sürümlenen JSON alt kümesi/XSD/CSV/EDI şemaları |
+| Operasyon ve Yetki | Gerçek dashboard/mesaj/kuyruk verileri, audit arama, partner istatistikleri, yetkili yeniden işleme/veri gösterme, sınırlı toplu işlem, yalnızca önizleme yapan retention ve kullanıcı yönetimi |
+| Arayüz | Türkçe/İngilizce etiketler, kalıcı açık/koyu tema tercihi, responsive çalışma alanları ve gerçek uygulama görüntüleri |
+
+[EDI/XML](docs/phase-iii/EDI_XML.md), [protokoller](docs/phase-iii/PROTOCOLS.md), [eşleme işlemleri](docs/product/MAPPING_RULES.md) ve [bilinen sınırlar](docs/KNOWN_ISSUES.md) uygulanan kapsamı açıklar. Güncel derleme/test/performans/tarayıcı sonuçlarının kaynağı [TEST_REPORT](docs/TEST_REPORT.md) dosyasıdır; kaynak kod varlığı tek başına başarılı kabul testi değildir.
 
 ## Yerel çalıştırma
 
-Docker Desktop Linux containers ve Compose gerekir. Host testleri .NET SDK 10 kullanır. Angular sabit Docker Node 22.22.0 ile derlenir; global Node değiştirilmez.
+Docker Desktop Linux containers ve Compose gerekir. Host backend geliştirmesi .NET SDK 10.0.402 kullanır. Angular sabit Docker Node 22.22.0 ile derlenir; global Node değiştirilmez.
 
 ```powershell
 cd C:\Projects\integration-hub
@@ -26,41 +34,74 @@ cd C:\Projects\integration-hub
 .\scripts\Status.cmd
 ```
 
-Arayüz: http://localhost:4280 · API sağlık: http://localhost:5180/health
+Eşdeğer Compose başlangıcı:
 
-.cmd başlatıcıları Docker PATH eksikliğini yalnızca kendi süreçlerinde çözer. PowerShell ilkesi değiştirilmez veya aşılmaz. Web/API loopback'e bağlıdır; diğer servisler Compose ağı içindedir.
+```powershell
+docker compose up --build -d
+```
 
-Development kullanıcıları: admin, developer, operator, viewer. Herkese açık sentetik başlangıç parolası: `IntegrationHub!2026_Local`. Bu varsayılanlar Git geçmişinde vardır; özel üretim kimlik bilgileri değildir. İlk kurulumdan önce .env.example dosyasını .env olarak kopyalamak mümkündür. DEMO_PASSWORD değişikliği kayıtlı hash'leri değiştirmez; Admin parola sıfırlamasını kullanın. Development dışında herkese açık signing-key öneki ve demo hesapları reddedilir. Üretim dağıtımı ayrıca hazırlanmalıdır.
+Arayüz: http://localhost:4280 · API sağlık: http://localhost:5180/health · Development OpenAPI: http://localhost:5180/openapi/v1.json
+
+Windows başlatıcıları Docker PATH eksikliğini yalnızca kendi süreçlerinde çözer; PowerShell ilkesi korunur. API, worker, web, PostgreSQL, RabbitMQ, ERP mock ve protokol mock Compose içindedir. Yalnızca API/web loopback portu yayımlar.
+
+Development kullanıcıları admin, developer, operator ve viewer; herkese açık sentetik başlangıç parolası **IntegrationHub!2026_Local**. Bu varsayılanlar Git geçmişinde vardır. İlk kurulumdan önce isteğe bağlı .env ayarları kullanılabilir. DEMO_PASSWORD değişikliği mevcut hash'leri değiştirmez; Admin parola sıfırlamasını kullanın. Production demo hesaplarını ve herkese açık signing-key önekini reddeder; varsayılan production yöneticisi oluşturmaz.
+
+Protokol mock ilk başlangıçta rastgele yerel kimlik bilgileri üretir. AES-256-GCM şifreli dosyalar ve ayrı master-key volume kullanılır; SFTP sağlanan host fingerprint olmadan bağlanmaz. Üretilen anahtar/parolalar Git'e yazılmaz. Protokol veri/secret/key/trust volume'lerini koruyun. Yerel şifreli depo bir KMS/HSM veya genel enterprise credential vault değildir.
 
 ```powershell
 .\scripts\Stop.cmd
 ```
 
-Stop kalıcı volume'leri korur. Sorun çözmek için veritabanı/broker verisini silmeyin.
+Stop kalıcı verileri korur. Production override yalnızca yapılandırma başlangıcıdır; özel sırlar, demo olmayan kullanıcılar, TLS, yedekleme ve operasyon denetimi ayrıca gerekir. Development ortamını internete açmayın.
 
-## Demo ve doğrulama
+## Demolar ve doğrulama
 
-[Demo rehberi](docs/DEMO_WALKTHROUGH.md), [eşleme işlemleri](docs/product/MAPPING_RULES.md), [EDI sınırları](docs/edi/PROFILES.md) ve [API örnekleri](docs/API_EXAMPLES.md) ile ilerleyin.
+[A–F demo rehberi](docs/DEMO_WALKTHROUGH.md): XML sipariş teslimi, EDI eşleme/ERP, SFTP CSV dönüşümü, retry/DLQ kurtarma, gerçek zamanlanmış iş akışı ve SOAP yanıt eşleme.
 
 ```powershell
 .\scripts\Test.cmd
 .\scripts\E2E.cmd
-node scripts/smoke.mjs
+node scripts/phase3-smoke.mjs
+node scripts/production-security-check.mjs
 ```
 
-Yerel regresyon: 199 backend birim, 7 gerçek container entegrasyon, 11 frontend birim ve 13 Chrome E2E testi başarılıdır. API/güvenlik/runtime kontrolleri ve açık sınırlar [TEST_REPORT](docs/TEST_REPORT.md) içindedir. Uzak CI/public release sonucu iddia edilmez.
+Yoğun giriş yapan test paketlerini sırayla çalıştırın. Testler sunucunun hız sınırını korur. Container testleri izole yerel kaynaklar kullanır; normal başlangıç/test işlemi proje verilerini sıfırlamaz. GitHub Actions tanımlıdır; gözlemlenmiş uzak CI sonucu olmadan başarılı CI iddiası yoktur.
 
+## Mimari ve sınırlar
+
+```mermaid
+flowchart LR
+  Browser[Angular] --> Web[Nonroot Nginx]
+  Web --> API[API / workflow / scheduler / schema]
+  API --> DB[(PostgreSQL ve outbox)]
+  Worker[Background worker] --> DB
+  Worker --> Broker[RabbitMQ quorum]
+  Broker --> Worker
+  API --> Mock[Yerel HTTP / SOAP / FTP / SFTP]
+  API --> ERP[Sentetik ERP]
+  Worker --> ERP
+```
+
+Modüler monolit ayrı API/worker süreçleri ve eklemeli migration geçmişleri kullanır. İş akışı 20 saniye, 128 token adımı ve dört eşzamanlı API çalışmasıyla sınırlıdır. Scheduler 90 saniyelik lease, eski lease'in yenisini silmesini engelleyen kontrol ve kaçırılan periyotları birleştirme kullanır; dağıtık uzun süreli orchestration değildir. Broker retry gecikmeleri 10/20 saniye, toplam deneme sayısı üçtür. Tarihsel broker DLQ ve güncel DB dead-letter sayıları farklıdır.
+
+- Sabit yerel profiller vardır; genel harici URL/host veya credential CRUD, WS-Security, FTPS ve binary dosya aktarımı yoktur. FTP şifrelenmemiştir; SFTP host doğrulaması zorunludur.
+- XML infoset ayrı bir modeldir; mevcut iş eşleme modeli local-name projeksiyonu kullanmaya devam eder. Kaynak yazımının tüm ayrıntıları, her encoding ve DTD kayıpsız korunmaz.
+- Sekiz EDI grameri sentetik alt kümedir; tam standart veya partner sertifikasyonu iddiası yoktur.
+- Cron sayısal beş alanlıdır ve 366 günlük arama sınırı vardır. Interval 60–86400 saniyedir. Şema doğrulama tam JSON Schema/XSD uygulaması değildir.
+- Retention yalnızca politika ve uygun kayıt önizlemesidir; silme yapmaz. Zamanlanmış dosya okuma, arşivleyen ve yeni dosyaları tekilleştiren watcher değildir.
+- Maskeleme genel PII/DLP çözümü değildir. ERP mock tekrar önleme kaydı bellektedir; restart boyunca dış sisteme tam bir kez etki garantisi yoktur.
+- Bazı sunucu hata mesajları ve veri tanımları İngilizcedir. Üretim yük/erişilebilirlik, OS image CVE, hesap kurtarma/secret rotasyonu ve hosted CI ayrı yayın kapılarıdır.
+
+[Güvenlik incelemesi](docs/phase-iii/SECURITY_REVIEW.md) · [Mimari](docs/ARCHITECTURE.md) · [Yol haritası](docs/ROADMAP.md) · [Yayın hazırlığı](docs/RELEASE_PREPARATION.md)
+
+## Gerçek uygulama görüntüleri
+
+![Eşleme tasarımcısı](screenshots/mapping-studio.png)
 ![İş akışı tasarımcısı](screenshots/workflow-designer.png)
 ![EDI inceleme](screenshots/edi-inspector.png)
 
-## Açık sınırlar
+Görüntüler yerel sentetik uygulamadan alınmıştır. [Phase III UI raporu](docs/phase-iii/UI_VERIFICATION.md) incelenen görüntüleri ve gerçek kabul kapsamını açıklar.
 
-İş akışı in-process DAG'dır: 20 saniye, 128 adım ve süreç başına dört eşzamanlı çalıştırma. Dağıtık uzun süreli orchestration değildir. Broker retry gecikmeleri 10/20 saniye ve toplam üç denemedir. Güncel DB DLQ ile tarihsel broker DLQ ayrı sayılır. BasicGet polling nedeniyle worker çalışırken consumer sayısı sıfır olabilir.
+## Lisans ve yayın
 
-ERP mock tekrar önleme kayıtları bellektedir; restart ile kaybolur. Dış sisteme tam bir kez etki garantisi yoktur. XML namespace URI/prefix sadakati, mixed content ve genel empty-array round trip sınırlıdır. SOAP, FTP/SFTP, altı ek EDI ailesi, genel düzenlenebilir connector/secret registry, tam yerelleştirme, SSO ve üretim operasyonları ertelenmiştir.
-
-[Bilinen sınırlar](docs/KNOWN_ISSUES.md) · [Güvenlik incelemesi](docs/security/PHASE_II_REVIEW.md) · [Mimari](docs/ARCHITECTURE.md)
-
-## Lisans
-
-Son proje lisansı sahibinin onayını bekler; açık kaynak lisans hakkı verilmiş sayılmaz. [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md) bağımlılık yükümlülüklerini korur. Public push/yayın veya lisans seçimi yapılmadı.
+Apache-2.0 öneridir; nihai karar verilmemiştir ve kaynak kod için lisans hakkı verilmiş sayılmaz. [Lisans önerisini](docs/product/LICENSE_PROPOSAL.md), [bağımlılık yükümlülüklerini](docs/product/DEPENDENCY_LICENSES.md) ve [üçüncü taraf bildirimlerini](THIRD_PARTY_NOTICES.md) inceleyin. ebrudi/integration-hub repository oluşturma, push, görünürlük ve v0.1.0-beta yayını kullanıcı onayına bağlıdır.

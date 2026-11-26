@@ -1,5 +1,7 @@
 # Direct dependency license inventory
 
+Phase III recheck: eight restored project assets (including the standalone benchmark) contain the same 87 unique NuGet package/version entries and 14 distinct direct packages. SSH.NET 2026.0.1 is now a direct Infrastructure runtime reference as well as the existing test dependency. Ten exact Python pins and complete supplied notices are documented in [protocol license evidence](../phase-iii/PROTOCOL_LICENSES.md); the existing npm graph is unchanged. Package advisory results and blocked OS-image scanning are separate in TEST_REPORT.
+
 Reviewed2026-11-26. Scope: explicit PackageReference entries in `src/**/*.csproj` and `tests/**/*.csproj`, plus direct dependencies/devDependencies in the frontend package.json. Versions are exact manifest pins at this snapshot. This is a declaration inventory, not legal advice, a full SBOM or a project license selection.
 
 ## NuGet

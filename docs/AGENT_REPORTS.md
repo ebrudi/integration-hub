@@ -1,20 +1,26 @@
 # Agent reports
 
-Updated 2026-11-26. Four real concurrent slots were used: root plus three Phase II agents. Eleven disciplines were grouped into these actual work packages, not eleven simulated agents. Existing MVP agents backend/frontend/quality belong to prior work.
+Updated 2026-11-26. Phase III used root plus three actual children, respecting four concurrent slots. Twelve requested disciplines were grouped into real work packages rather than inventing twelve agents.
 
-| Actual agent | Roles | Ownership and delivered work |
+| Actual agent | Disciplines | Ownership/delivery |
 |---|---|---|
-| root | Software Architect, DevOps, QA coordination, Technical Writer | Workflow models/validator/executor/DB/API; payload mask; partner/connection APIs; metadata SQL; Compose/CI/scripts/reports/Git |
-| phase2_messaging | Backend Developer, Database Engineer, Integration Engineer, Security Engineer | Hub migrations/outbox/RabbitMQ/worker; users/JWT revocation/production guards; broker integration tests; final dependency license inventory |
-| phase2_ui | Frontend Developer, UI/UX Designer, frontend QA | Angular canvas/EDI/admin/mapping trees/import-export/localization; nonroot Nginx; unit/Playwright tests and actual screenshots |
-| phase2_edi_security | Product Owner, Integration Engineer, Security Engineer, Technical Writer | EDI codec/profiles/fixtures/tests; bounded array/lookup mapping; security review; isolated production tests; README/API/scope/demo guides |
+| root |Lead Architect, Database, DevOps, Performance, QA coordination, Technical Writer|Operations domain/context/API, clock/schema validators, workflow protocol/EDI/schema integration, masking/CSV guards, Compose/CI/scripts, benchmarks/reports/Git |
+| phase3_protocols |Integration Protocol, Backend, Security, protocol QA|Application/Infrastructure Protocols, ConnectionV3Module, mock, SSH.NET/locks, Python pins/licenses, 15units+real transport test; independent root retry review |
+| phase3_edi_xml |EDI Specialist, Integration, QA, independent Security, Technical Writer|Eight EDI profiles/fixtures, ordered XML codec/endpoints/tests, old-profile compatibility, independent protocol/operations findings, README/API/demo/security docs |
+| phase3_ui |Frontend, UI/UX, browser QA|Web/18 E2E/28screenshots, protocols/EDI/XML/scheduler/schemas/batch/retention, themes/languages, mobile/focus/accessibility and source-owned UI report |
 
 ## Coordination
 
-File ownership was assigned in phase-ii/OWNERSHIP.md. Workflow uses a separate context/migration history to avoid collisions with HubDbContext ownership. Program.cs integration was handed back explicitly. Frontend/EDI engines were frozen before final combined tests. Narrow Docker notice edits were granted separately. Independent tasks ran in parallel; deployment, dependent smoke tests and final Git work ran sequentially.
+Exclusive ownership was assigned in phase-iii/OWNERSHIP.md. Baseline311 checks completed before existing feature edits. Root wired shared Program/workflow files; protocol agent alone changed its dependency graph. Additive operations storage avoids Hub/Workflow migration conflicts. SDK build slots/source freezes were coordinated; runtime deployment and login-heavy browser/API work were handed off sequentially.
 
-## Actual findings and corrections
+## Findings and corrections
 
-Escaped JSON sensitive keys bypassed an initial masking shortcut; parser-first masking and malformed-structure fail-closed regressions fixed it. Retry idempotency keys and token routing were corrected. Workflow startup recovery was limited to stale runs so another live API is not interrupted. Quorum retry topology, outage nack backoff and transactional dispatch were exercised against real containers. Browser async render, mobile overflow and EDI fixture envelope issues were fixed. Production test harness TLA cleanup was fixed; only its own temporary containers were removed.
+Independent review caught lease timing/fencing, XSD facets/occurrence resource risks, SFTP canonicalization before symlink checks, WSDL admission, embedded sensitive payload strings and initial plaintext credential storage. Owners fixed them; actual regression/container/HTTP evidence is in TEST_REPORT. A late independent review caught protocol workflow retry/timeout classification, static configured idempotency-key collision and invalid profile operations saved before execution; root fixed and tested them.
 
-Public synthetic demo defaults exist in MVP history; no false absence claim or history rewrite was made. Production guard and demo-account rejection were tested independently. PowerShell execution policy, global Node, Codex, other projects and volumes were preserved. No publication or paid service activation occurred.
+Browser QA found actual477px scheduler overflow at390px, duplicate/stale API fetches causing429, ambiguous selectors, missing focus markup, implicit select labels and Viewer buttons missing disabled bindings. The app was corrected and all 18 cases passed with policies/acceptance intact.
+
+## Real evidence and limits
+
+Final304 unit/9 integration, 15 frontend/18 E2E, 127 API/security/ERP checks passed. Protocol15units and focused EDI/XML tests are included in the final backend totals, not added again. Root measured small engine/API/queue/SQL workloads. Grype OS scan failed public DB initialization; no result fabricated. Root stopped only its task scanner, preserved all app volumes and reported the blocked generated-cache cleanup.
+
+Current local stages: d342017 backend; 4506b4b retry/validation fixes; 76bba40 UI; final automation/docs stage follows. No agent pushed, published, chose a project license, changed global Node/Codex/other projects or used paid services. Previous Phase II reports/ownership remain historical checkpoints.
