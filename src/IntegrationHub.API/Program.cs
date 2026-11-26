@@ -75,6 +75,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.MaxDepth = 16
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_100_000);
 builder.Services.AddWorkflowModule(builder.Configuration);
 builder.Services.AddOperationsModule(builder.Configuration);
+builder.Services.AddRetentionExecution();
 builder.Services.AddProtocolModule(builder.Configuration);
 var app = builder.Build();
 app.Use(async (ctx, next) =>
@@ -336,6 +337,7 @@ app.MapWorkflowEndpoints();
 app.MapEdiEndpoints();
 app.MapProtocolEndpoints();
 app.MapOperationsEndpoints();
+app.MapRetentionExecution();
 app.MapXmlRoundtripEndpoints();
 app.MapPartnerExtensions();
 app.MapUserEndpoints();

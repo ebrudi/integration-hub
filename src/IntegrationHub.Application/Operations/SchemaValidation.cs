@@ -49,7 +49,9 @@ public static class SchemaValidation
                     using (var reader = XmlReader.Create(new StringReader(payload), settings)) { while (reader.Read()) { if (reader.Depth > 64) throw new ArgumentException("XML depth exceeds 64."); } } break;
                 case "CSV":
                     var columns = Columns(definition);
-                    using (var data = JsonDocument.Parse(new TransformationEngine().Parse(payload, "CSV").ToJsonString()))
+                    var csv = new TransformationEngine().ParseCsvWithHeaders(payload);
+                    foreach (var column in columns) if (!csv.Headers.Contains(column.Name, StringComparer.Ordinal)) Add(errors, $"header.{column.Name}: column missing.");
+                    using (var data = JsonDocument.Parse(csv.Rows.ToJsonString()))
                     {
                         if (data.RootElement.GetArrayLength() > 10000) throw new ArgumentException("CSV maximum 10000 rows.");
                         var index = 0;
@@ -90,11 +92,11 @@ public static class SchemaValidation
     private static List<Column> Columns(string definition)
     {
         using var document = JsonDocument.Parse(definition, new() { MaxDepth = 8 }); var root = document.RootElement;
-        if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Any(x => x.Name != "columns") || !root.TryGetProperty("columns", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 1 or > 100) throw new ArgumentException("CSV definition requires 1..100 columns.");
+        if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count() != 1 || root.EnumerateObject().Any(x => x.Name != "columns") || !root.TryGetProperty("columns", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 1 or > 100) throw new ArgumentException("CSV definition requires 1..100 columns.");
         var result = new List<Column>();
         foreach (var item in list.EnumerateArray())
         {
-            if (item.ValueKind != JsonValueKind.Object || item.EnumerateObject().Any(x => x.Name is not ("name" or "type" or "required"))) throw new ArgumentException("Invalid CSV column definition.");
+            if (item.ValueKind != JsonValueKind.Object || item.EnumerateObject().Any(x => x.Name is not ("name" or "type" or "required")) || item.EnumerateObject().Select(x => x.Name).Distinct().Count() != item.EnumerateObject().Count()) throw new ArgumentException("Invalid CSV column definition.");
             var name = item.GetProperty("name").GetString() ?? ""; var type = item.GetProperty("type").GetString() ?? "";
             if (name.Length is < 1 or > 100 || name.Any(char.IsControl) || type is not ("string" or "number" or "boolean") || result.Any(x => x.Name == name)) throw new ArgumentException("CSV names must be bounded unique names and supported types.");
             result.Add(new(name, type, item.TryGetProperty("required", out var required) && required.GetBoolean()));

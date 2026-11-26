@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Diagnostics;
 using DotNet.Testcontainers.Builders;
 using IntegrationHub.Application.Protocols;
 using IntegrationHub.Infrastructure.Protocols;
@@ -14,8 +15,8 @@ public class ProtocolIntegrationTests
     {
         using var deadline=new CancellationTokenSource(TimeSpan.FromMinutes(4));var ct=deadline.Token;
         var root=FindRoot();var passive=FreePort();
-        await using var image=new ImageFromDockerfileBuilder().WithDockerfileDirectory(Path.Combine(root,"src","protocol-mock")).WithName("integrationhub-protocol-test:"+Guid.NewGuid().ToString("N")).Build();
-        await image.CreateAsync(ct);
+        var image="integrationhub-protocol-test:"+Guid.NewGuid().ToString("N");
+        await BuildProtocolImage(root,image,ct);
         await using var mock=new ContainerBuilder().WithImage(image).WithPortBinding(8080,true).WithPortBinding(2121,true).WithPortBinding(2222,true).WithPortBinding(passive,passive)
             .WithEnvironment("FTP_PASSIVE_MIN",passive.ToString()).WithEnvironment("FTP_PASSIVE_MAX",passive.ToString())
             .WithCreateParameterModifier(p=>{foreach(var bindings in p.HostConfig.PortBindings.Values)foreach(var binding in bindings)binding.HostIP="127.0.0.1";})
@@ -59,6 +60,20 @@ public class ProtocolIntegrationTests
             // Exact task-owned temporary path under the project artifacts directory only.
             if(Path.GetFullPath(files).StartsWith(Path.Combine(root,"artifacts")+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))Directory.Delete(files,true);
         }
+    }
+    private static async Task BuildProtocolImage(string root,string image,CancellationToken ct)
+    {
+        var windowsDocker=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Docker","Docker","resources","bin","docker.exe");
+        var executable=OperatingSystem.IsWindows()&&File.Exists(windowsDocker)?windowsDocker:"docker";
+        var start=new ProcessStartInfo(executable){UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true,CreateNoWindow=true,WorkingDirectory=root};
+        foreach(var argument in new[]{"build","--progress","plain","--tag",image,Path.Combine(root,"src","protocol-mock")})start.ArgumentList.Add(argument);
+        using var process=Process.Start(start)??throw new InvalidOperationException("Docker build could not start.");
+        var output=process.StandardOutput.ReadToEndAsync(ct);var error=process.StandardError.ReadToEndAsync(ct);
+        try{await process.WaitForExitAsync(ct);}
+        catch{if(!process.HasExited)process.Kill(entireProcessTree:true);throw;}
+        var stdout=await output;var stderr=await error;
+        if(process.ExitCode!=0)throw new InvalidOperationException($"Protocol fixture Docker build failed ({process.ExitCode}).\n{stdout}\n{stderr}");
+        // Keep the exact uniquely named fixture image for review; never prune shared Docker images.
     }
     private static int FreePort(){var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();var port=((IPEndPoint)listener.LocalEndpoint).Port;listener.Stop();return port;}
     private static string FindRoot(){var path=new DirectoryInfo(AppContext.BaseDirectory);while(path is not null&&!File.Exists(Path.Combine(path.FullName,"IntegrationHub.slnx")))path=path.Parent;return path?.FullName??throw new InvalidOperationException("Project root not found.");}

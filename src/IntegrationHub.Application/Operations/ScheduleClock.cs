@@ -25,7 +25,7 @@ public static class ScheduleClock
         for (var i = 0; i < 527_040; i++, next = next.AddMinutes(1))
         {
             var local = TimeZoneInfo.ConvertTime(next, zone);
-            var dayMatches = fields[2] != "*" && fields[4] != "*"
+            var dayMatches = !fields[2].StartsWith('*') && !fields[4].StartsWith('*')
                 ? days.Contains(local.Day) || weekdays.Contains((int)local.DayOfWeek)
                 : days.Contains(local.Day) && weekdays.Contains((int)local.DayOfWeek);
             if (minutes.Contains(local.Minute) && hours.Contains(local.Hour) && months.Contains(local.Month) && dayMatches) return next;

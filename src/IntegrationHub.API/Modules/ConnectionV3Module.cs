@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using IntegrationHub.Application.Protocols;
 using IntegrationHub.Application.Workflows;
+using IntegrationHub.Application.Security;
 using IntegrationHub.Domain;
 using IntegrationHub.Infrastructure;
 using IntegrationHub.Infrastructure.Protocols;
@@ -13,6 +14,7 @@ public static class ConnectionV3Module
     public static IServiceCollection AddProtocolModule(this IServiceCollection services,IConfiguration configuration)
     {
         services.AddSingleton(new ProtocolSettings(configuration["Protocols:HttpBase"]??"http://protocol-mock:8080",configuration["Protocols:Host"]??"protocol-mock",configuration.GetValue("Protocols:FtpPort",2121),configuration.GetValue("Protocols:SftpPort",2222),configuration["Protocols:SecretDirectory"]??"/run/protocol-secrets",configuration["Protocols:TrustDirectory"]??"/run/protocol-trust",configuration["Protocols:KeyDirectory"]??"/run/protocol-keys"));
+        services.AddSingleton<ICredentialKeyProvider>(sp => new FileCredentialKeyProvider(sp.GetRequiredService<ProtocolSettings>().KeyDirectory));
         services.AddHttpClient<IProtocolService,ProtocolService>(c=>c.Timeout=Timeout.InfiniteTimeSpan).ConfigurePrimaryHttpMessageHandler(()=>new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false,UseProxy=false});
         return services;
     }

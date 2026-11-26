@@ -6,13 +6,15 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using IntegrationHub.Application.Protocols;
+using IntegrationHub.Application.Security;
 using Renci.SshNet;
 
 namespace IntegrationHub.Infrastructure.Protocols;
 
 public sealed record ProtocolSettings(string HttpBase = "http://protocol-mock:8080", string Host = "protocol-mock", int FtpPort = 2121, int SftpPort = 2222, string SecretDirectory = "/run/protocol-secrets", string TrustDirectory = "/run/protocol-trust", string KeyDirectory = "/run/protocol-keys");
-public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) : IProtocolService
+public sealed class ProtocolService(ProtocolSettings settings, HttpClient http, ICredentialKeyProvider? keyProvider = null) : IProtocolService
 {
+    private readonly ICredentialKeyProvider credentialKeys = keyProvider ?? new FileCredentialKeyProvider(settings.KeyDirectory);
     private static readonly SemaphoreSlim Slots=new(4,4);
     public IReadOnlyList<ConnectorProfile> Profiles {get;} = [
         new("local-http","Local REST echo","HTTP",ProtocolPolicy.Methods),
@@ -30,9 +32,9 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
     {
         if(settings.Host is not ("protocol-mock" or "localhost" or "127.0.0.1") || settings.FtpPort is <1 or >65535 || settings.SftpPort is <1 or >65535)throw new ArgumentException("Only local configured file endpoints are allowed.");
     }
-    private string Secret(string file)
+    private ValueTask<string> Secret(string file, CancellationToken ct)
     {
-        return ProtocolSecretEncryption.Read(settings.SecretDirectory,settings.KeyDirectory,file);
+        return ProtocolSecretEncryption.ReadAsync(settings.SecretDirectory,credentialKeys,file,ct);
     }
     public async Task<SoapDescription> InspectWsdl(string profileId,CancellationToken ct)
     {
@@ -41,8 +43,8 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
         try
         {
             using var request=new HttpRequestMessage(HttpMethod.Get,new Uri(BaseUri(),"service?wsdl"));
-            request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",Secret("http-token"));
             using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",await Secret("http-token",timeout.Token));
             using var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,timeout.Token);response.EnsureSuccessStatusCode();
             return SoapCodec.Describe(await Bounded(response.Content,timeout.Token));
         }
@@ -82,7 +84,7 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
     {
         var query=value.Query is {Count:>0}?"?"+string.Join('&',value.Query.Select(x=>Uri.EscapeDataString(x.Key)+"="+Uri.EscapeDataString(x.Value))):"";
         using var request=new HttpRequestMessage(new HttpMethod(value.Operation),new Uri(BaseUri(),"echo"+query));
-        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",Secret("http-token"));
+        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",await Secret("http-token",ct));
         if(value.Operation is not ("GET" or "DELETE"))request.Content=new StringContent(value.Body??"",Encoding.UTF8,"application/json");
         foreach(var h in value.Headers??[])
             if(h.Key.Equals("Content-Type",StringComparison.OrdinalIgnoreCase))
@@ -95,7 +97,7 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
     {
         var v12=profile.Id=="local-soap12";
         using var request=new HttpRequestMessage(HttpMethod.Post,new Uri(BaseUri(),v12?"soap12":"soap11"));
-        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",Secret("http-token"));
+        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",await Secret("http-token",ct));
         request.Content=new StringContent(SoapCodec.Request(value.Operation,value.Body,v12),Encoding.UTF8,v12?"application/soap+xml":"text/xml");
         if(v12)request.Content.Headers.ContentType!.Parameters.Add(new NameValueHeaderValue("action","\""+SoapCodec.ServiceNamespace+"/"+value.Operation+"\""));
         else request.Headers.Add("SOAPAction","\""+SoapCodec.ServiceNamespace+"/"+value.Operation+"\"");
@@ -106,7 +108,7 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
     private async Task<ConnectorResult> Ftp(ConnectorProfile profile,ConnectorRequest value,CancellationToken ct)
     {
         Host();await using var ftp=new SafeFtpClient(settings.Host,settings.FtpPort);
-        await ftp.Connect("synthetic",Secret("ftp-password"),ct);
+        await ftp.Connect("synthetic",await Secret("ftp-password",ct),ct);
         string body;var files=new List<ConnectorFile>();
         if(value.Operation=="list")
         {
@@ -121,9 +123,9 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
         }
         return new(profile.Id,profile.Protocol,value.Operation,200,body,Format(value),files,0);
     }
-    private PrivateKeyFile ReadPrivateKey()
+    private async ValueTask<PrivateKeyFile> ReadPrivateKey(CancellationToken ct)
     {
-        var bytes=Encoding.UTF8.GetBytes(Secret("client-key"));
+        var bytes=Encoding.UTF8.GetBytes(await Secret("client-key",ct));
         try { using var stream=new MemoryStream(bytes);return new PrivateKeyFile(stream); }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
@@ -131,8 +133,8 @@ public sealed class ProtocolService(ProtocolSettings settings, HttpClient http) 
     {
         Host();var expected=File.ReadAllText(System.IO.Path.Combine(settings.TrustDirectory,"host.sha256"),Encoding.UTF8).Trim();
         if(!Regex.IsMatch(expected,"^SHA256:[A-Za-z0-9+/]{43}$",RegexOptions.CultureInvariant))throw new ArgumentException("Pinned host fingerprint required.");
-        using var privateKey=profile.Id=="local-sftp-key"?ReadPrivateKey():null;
-        AuthenticationMethod auth=privateKey is not null?new PrivateKeyAuthenticationMethod("synthetic",privateKey):new PasswordAuthenticationMethod("synthetic",Secret("sftp-password"));
+        using var privateKey=profile.Id=="local-sftp-key"?await ReadPrivateKey(ct):null;
+        AuthenticationMethod auth=privateKey is not null?new PrivateKeyAuthenticationMethod("synthetic",privateKey):new PasswordAuthenticationMethod("synthetic",await Secret("sftp-password",ct));
         using var client=new SftpClient(new ConnectionInfo(settings.Host,settings.SftpPort,"synthetic",auth){Timeout=TimeSpan.FromSeconds(value.TimeoutSeconds)});
         client.OperationTimeout=TimeSpan.FromSeconds(value.TimeoutSeconds);
         client.HostKeyReceived+=(_,e)=>e.CanTrust=CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes("SHA256:"+e.FingerPrintSHA256),Encoding.ASCII.GetBytes(expected));

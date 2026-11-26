@@ -116,7 +116,14 @@ public sealed partial class TransformationEngine
     }
 
     static string Scalar(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : node?.ToJsonString() ?? "";
-    static JsonArray ParseCsv(string input)
+    public (IReadOnlyList<string> Headers, JsonArray Rows) ParseCsvWithHeaders(string input)
+    {
+        if (input is null || input.Length > MaxCharacters) throw new ArgumentException("CSV payload maximum 1 MB.");
+        if (input.StartsWith('\uFEFF')) input = input[1..];
+        var rows = ParseCsv(input, out var headers); return (headers, rows);
+    }
+    static JsonArray ParseCsv(string input) => ParseCsv(input, out _);
+    static JsonArray ParseCsv(string input, out List<string> headers)
     {
         var rows = new List<List<string>>();
         var row = new List<string>();
@@ -187,7 +194,7 @@ public sealed partial class TransformationEngine
         if (rows.Count == 0)
             throw new ArgumentException("CSV header required.");
         if (rows.Count > 10_001 || rows.Any(x => x.Count > 256 || x.Any(cell => cell.Length > 100_000))) throw new ArgumentException("CSV structure exceeds row/column/cell limits.");
-        var headers = rows[0];
+        headers = rows[0];
         if (headers.Any(string.IsNullOrWhiteSpace) || headers.Distinct().Count() != headers.Count)
             throw new ArgumentException("CSV headers must be unique and nonempty.");
         var result = new JsonArray();
