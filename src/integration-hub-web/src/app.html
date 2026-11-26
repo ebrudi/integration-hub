@@ -350,7 +350,7 @@
 </div>
 <div class="tree-root">&#9662; order</div>
 <div cdkDropList [cdkDropListData]="sourceFields" cdkDropListConnectedTo="mapping-canvas" [cdkDropListSortingDisabled]="true">@for(field of sourceFields;track field){<button class="tree-field" cdkDrag [cdkDragData]="field" (click)="selectedField=field" [class.chosen]="selectedField===field">
-<span>&#8942;&#8942;</span> {{field}} <small>{{field.endsWith('total')?'decimal':'string'}}</small>
+<span>&#8942;&#8942;</span> {{field}} <small>{{sourceType(field)}}</small>
 </button>}</div>
 <button class="secondary wide" (click)="addRule()">+ Map selected field</button>
 <div class="schema-note">Nested paths use dot notation. Rules run in a bounded engine without user code.</div>
@@ -361,25 +361,20 @@
 <span class="count">{{rules.length}} rules</span>
 </div>@for(rule of rules;track $index;let index=$index){<div class="mapping-rule">
 <div class="connection">
-<span>{{rule.source||'constant'}}</span>
+<input class="source-path" aria-label="Source field" maxlength="200" [placeholder]="rule.operation==='concat'?'path, other.path':'Source path'" [(ngModel)]="rule.source">
 <i>&#8644;</i>
-<input aria-label="Target field" placeholder="Target field" [(ngModel)]="rule.target">
+<input aria-label="Target field" placeholder="Target field" maxlength="200" [(ngModel)]="rule.target">
 <button class="remove" aria-label="Remove mapping rule" (click)="rules.splice(index,1)">×</button>
 </div>
 <div class="rule-options">
 <select aria-label="Rule operation" [(ngModel)]="rule.operation">
-<option>copy</option>
-<option>constant</option>
-<option>uppercase</option>
-<option>lowercase</option>
-<option>concat</option>
-<option>default</option>
-<option>number</option>
+@for(operation of operations;track operation.value){<option [value]="operation.value">{{operation.label}}</option>}
 </select>
-<input aria-label="Rule value" placeholder="Value / fallback" [(ngModel)]="rule.value">
+<input aria-label="Rule value" maxlength="100000" [placeholder]="ruleHint(rule.operation).placeholder" [disabled]="!ruleHint(rule.operation).usesValue" [attr.inputmode]="ruleHint(rule.operation).inputMode" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value">
 <label class="checkbox">
 <input type="checkbox" [(ngModel)]="rule.required">Required</label>
 </div>
+<p class="rule-help" [id]="'rule-help-'+index">{{ruleHint(rule.operation).help}} <span>Output: {{ruleHint(rule.operation).outputType}}</span></p>
 </div>}<button class="text-button" (click)="addRule()">+ Add field connection</button>
 </section>
 <section class="panel schema">
@@ -388,7 +383,7 @@
 <span class="format">JSON</span>
 </div>
 <div class="tree-root">&#9662; root</div>@for(rule of rules;track $index){<div class="target-field">
-<span>&#9671;</span> {{rule.target||'Unnamed field'}}<small>{{rule.operation==='number'?'number':'string'}}</small>
+<span>&#9671;</span> {{rule.target||'Unnamed field'}}<small>{{ruleHint(rule.operation).outputType}}</small>
 </div>}</section>
 </div>
  <div class="payload-grid">

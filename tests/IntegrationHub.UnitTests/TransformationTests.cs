@@ -94,6 +94,7 @@ public class TransformationTests
         };
         Assert.Throws<ArgumentException>(() => engine.Map(source, [new("a,a", "result", "concat")]));
     }
+
     [Theory]
     [InlineData("XML", "<Order><Id>100</Id></Order>")]
     [InlineData("JSON", "{\"Order\":{\"Id\":\"100\"}}")]
@@ -114,16 +115,22 @@ public class TransformationTests
     [Fact]
     public void BomCountsTowardOriginalInputLimitAndOnlyOneIsRemoved()
     {
-        Assert.Throws<ArgumentException>(() => engine.Parse("\uFEFF" + new string('a', TransformationEngine.MaxCharacters), "CSV"));
+        Assert.Throws<ArgumentException>(() => engine.Parse("\uFEFF" + new string ('a', TransformationEngine.MaxCharacters), "CSV"));
         var rows = engine.Parse("\uFEFF\uFEFFid\r\n100", "CSV");
         Assert.Equal("100", rows[0]!["\uFEFFid"]!.GetValue<string>());
-    }    [Theory]
+    }
+
+    [Theory]
     [InlineData("999999999999999999999999999999999999999999999999999999")]
     [InlineData("not-a-number")]
     [InlineData("")]
     public void InvalidOrOverflowingNumericMappingProducesValidationError(string input)
     {
-        var source = new JsonObject { ["amount"] = input };
+        var source = new JsonObject
+        {
+            ["amount"] = input
+        };
         var error = Assert.Throws<ArgumentException>(() => engine.Map(source, [new("amount", "total", "number")]));
         Assert.Contains("valid decimal", error.Message);
-    }}
+    }
+}

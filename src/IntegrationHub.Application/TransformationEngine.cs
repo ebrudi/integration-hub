@@ -7,7 +7,7 @@ using System.Xml.Linq;
 
 namespace IntegrationHub.Application;
 public record MappingRule(string? Source, string Target, string Operation = "copy", string? Value = null, bool Required = false);
-public sealed class TransformationEngine
+public sealed partial class TransformationEngine
 {
     public const int MaxCharacters = 1_000_000;
     public JsonNode Parse(string payload, string format)
@@ -225,8 +225,7 @@ public sealed class TransformationEngine
 
     public JsonObject Map(JsonNode? source, IReadOnlyList<MappingRule> rules)
     {
-        if (rules == null)
-            throw new ArgumentException("Rules required.");
+        ValidateRules(rules);
         if (rules.Count > 200)
             throw new ArgumentException("Maximum 200 mapping rules.");
         var output = new JsonObject();
@@ -238,6 +237,8 @@ public sealed class TransformationEngine
             if (string.IsNullOrWhiteSpace(r.Target) || r.Target.Length > 200)
                 throw new ArgumentException("Target path required, maximum 200 characters.");
             var value = Read(source, r.Source);
+            if (value is JsonObject or JsonArray && (r.Operation?.ToLowerInvariant()is "date" or "add" or "multiply" or "boolean" or "conditional"))
+                throw new ArgumentException("This mapping operation requires a scalar source.");
             var text = Scalar(value);
             if (text.Length > 100_000 || (r.Value?.Length ?? 0) > 100_000 || (r.Source?.Length ?? 0) > 200)
                 throw new ArgumentException("Mapping field exceeds limit.");
@@ -250,6 +251,11 @@ public sealed class TransformationEngine
                 "default" => string.IsNullOrEmpty(text) ? JsonValue.Create(r.Value) : value?.DeepClone(),
                 "concat" => JsonValue.Create(Concat(source, r.Source, r.Value)),
                 "number" => JsonValue.Create(ParseNumber(text)),
+                "date" => JsonValue.Create(FormatDate(text, r.Value)),
+                "add" => JsonValue.Create(Calculate(text, r.Value, false)),
+                "multiply" => JsonValue.Create(Calculate(text, r.Value, true)),
+                "boolean" => JsonValue.Create(ParseBoolean(text)),
+                "conditional" => JsonValue.Create(SelectCondition(text, r.Value)),
                 _ => throw new ArgumentException("Unsupported mapping operation.")};
             budget += mapped?.ToJsonString().Length ?? 0;
             if (budget > MaxCharacters * 2)
@@ -275,7 +281,7 @@ public sealed class TransformationEngine
 
     static decimal ParseNumber(string text)
     {
-        if (!decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var value))
+        if (!decimal.TryParse(text, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite | NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
             throw new ArgumentException("Numeric mapping value must be a valid decimal within the supported range.");
         return value;
     }

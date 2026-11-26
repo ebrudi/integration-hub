@@ -4,7 +4,7 @@ This document preserves license and copyright notices supplied with the installe
 
 Package versions and full texts below were read from installed packages after dependency installation. Acknowledging a runtime dependency does not claim every module is present in the final tree-shaken bundle. Retain bundler-emitted legal comments as well.
 
-Complete declaration inventories: [npm](docs/product/NPM_LICENSE_INVENTORY.json), [NuGet](docs/product/NUGET_LICENSE_INVENTORY.json), [review notes](docs/product/DEPENDENCY_LICENSES.md). These include additional build/test dependencies and optional platform packages, and do not replace a final image/distribution SBOM.
+Complete declaration inventories: npm: docs/product/NPM_LICENSE_INVENTORY.json, NuGet: docs/product/NUGET_LICENSE_INVENTORY.json, review notes: docs/product/DEPENDENCY_LICENSES.md. These include additional build/test dependencies and optional platform packages, and do not replace a final image/distribution SBOM.
 
 ## @angular/common 21.2.26
 

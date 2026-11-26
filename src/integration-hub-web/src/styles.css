@@ -1288,4 +1288,7 @@ h1{
 }
 
 .validation-error{color:#b85842;margin-top:10px}
+.connection .source-path{flex:0 1 135px;width:135px;background:var(--bg);font-size:9px}
+.rule-help{font-size:9px;line-height:1.7;margin-top:10px}
+.rule-help span{color:#168a80;display:block;margin-top:3px}
 .health-strip{display:flex;gap:20px;flex-wrap:wrap;margin:-5px 0 22px;font-size:9px;color:var(--muted)}

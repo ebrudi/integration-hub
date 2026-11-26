@@ -1,14 +1,20 @@
-import {discoverFields, classifyStatus} from './schema';
+import {discoverFields, classifyStatus, inferSourceTypes, JsonFieldType} from './schema';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {Component, signal, computed, inject} from '@angular/core';
 import {ApiClient, ApiError} from './api-client';
 import {Message,Rule,Mapping,Partner,Dashboard} from './models';
+import {RULE_OPERATIONS,operationHint} from './rule-operations';
 import {CommonModule} from '@angular/common';
 import {FormsModule, ReactiveFormsModule, FormControl, FormGroup, Validators} from '@angular/forms';
 import {CdkDragDrop, DragDropModule} from '@angular/cdk/drag-drop';
 @Component({selector:'app-root',standalone:true,imports:[CommonModule,FormsModule,ReactiveFormsModule,DragDropModule],templateUrl:'./app.html'})
 export class App {
+ readonly operations=RULE_OPERATIONS;
+ readonly ruleHint=operationHint;
  private readonly client=inject(ApiClient);
+ private cachedSchemaPayload:string|undefined;
+ private cachedSchemaFields:readonly string[]|undefined;
+ private cachedSourceTypes:ReadonlyMap<string,JsonFieldType>=new Map();
  health=signal<{status:string;database:string;worker:string;rabbitMq:string}|null>(null);
  token=signal(''); role=signal(''); page=signal('Overview'); language=signal('en'); dark=signal(false); busy=signal(false); notice=signal(''); error=signal(''); dashboard=signal<Dashboard|null>(null); messages=signal<Message[]>([]); total=signal(0); selected=signal<Message|null>(null); mappings=signal<Mapping[]>([]); partners=signal<Partner[]>([]); search=''; status=''; currentPage=1;
  loginForm=new FormGroup({username:new FormControl('admin',{nonNullable:true,validators:[Validators.required]}),password:new FormControl('',{nonNullable:true,validators:[Validators.required]})});
@@ -16,7 +22,7 @@ export class App {
  selectedMapping='';
  retryPayload='';
  source='Commerce portal'; target='ERP Sandbox'; sourceFormat='XML'; targetFormat='JSON'; payload='<order><id>ORD-1001</id><customer>Atlas Trading</customer><total>249.90</total></order>'; sendToErp=true;
- mappingName='Commerce / ERP order'; mappingPayload='{"order":{"id":"ORD-1001","customer":"Atlas Trading","total":"249.90"}}'; mappingOutput=''; rules:Rule[]=[{source:'order.id',target:'orderNumber',operation:'copy',value:'',required:true},{source:'order.customer',target:'customerName',operation:'uppercase',value:'',required:true},{source:'order.total',target:'amount',operation:'number',value:'',required:true}]; sourceFields=['order.id','order.customer','order.total']; selectedField='order.id';
+ mappingName='Commerce / ERP order'; mappingPayload='{"order":{"id":"ORD-1001","customer":"Atlas Trading","total":"249.90","createdAt":"2026-11-26T10:15:00Z","status":"approved","active":true}}'; mappingOutput=''; rules:Rule[]=[{source:'order.id',target:'orderNumber',operation:'copy',value:'',required:true},{source:'order.customer',target:'customerName',operation:'uppercase',value:'',required:true},{source:'order.total',target:'amount',operation:'number',value:'',required:true}]; sourceFields=discoverFields(JSON.parse(this.mappingPayload)); selectedField='order.id';
  nav=[{label:'Overview',icon:'\u25c8'},{label:'Message monitor',icon:'\u21c4'},{label:'Mapping studio',icon:'\u2318'},{label:'Partners',icon:'\u25c7'},{label:'Platform',icon:'\u25a6'}];
  canDesign=computed(()=>['Admin','Integration Developer'].includes(this.role()));
  canWrite=computed(()=>['Admin','IntegrationDeveloper','Integration Developer','Operator'].includes(this.role()));
@@ -42,6 +48,7 @@ export class App {
  useMapping(mapping:Mapping){this.mappingName=mapping.name;this.rules=structuredClone(mapping.rules);this.notice.set('Loaded mapping version '+mapping.version)}
  chartHeight(value:number){const max=Math.max(1,...(this.dashboard()?.daily||[]).map(d=>d.total));return Math.max(3,value/max*132)}
  statusClass(status:string){return classifyStatus(status)}
+ sourceType(field:string):JsonFieldType{if(this.cachedSchemaPayload!==this.mappingPayload||this.cachedSchemaFields!==this.sourceFields){this.cachedSchemaPayload=this.mappingPayload;this.cachedSchemaFields=this.sourceFields;this.cachedSourceTypes=inferSourceTypes(this.mappingPayload,this.sourceFields)}return this.cachedSourceTypes.get(field)||'unknown'}
  discoverSchema(){try{this.sourceFields=discoverFields(JSON.parse(this.mappingPayload));this.selectedField=this.sourceFields[0]||'';this.error.set('')}catch(e){this.error.set(e instanceof Error?e.message:'Invalid JSON')}}
 }
 bootstrapApplication(App).catch(console.error);

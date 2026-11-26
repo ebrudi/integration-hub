@@ -205,7 +205,7 @@ api.MapPost("/mappings", async (MappingRequest req, HubDbContext db, Transformat
 {
     if (string.IsNullOrWhiteSpace(req.Name) || req.Name.Length > 100 || req.Rules == null || req.Rules.Count > 200 || req.Rules.Any(x => x == null))
         return Results.BadRequest();
-    engine.Map(new System.Text.Json.Nodes.JsonObject(), req.Rules.Select(x => x with { Required = false, Operation = x.Operation == "number" ? "constant" : x.Operation }).ToList());
+    engine.ValidateRules(req.Rules);
     var version = (await db.Mappings.Where(x => x.Name == req.Name).MaxAsync(x => (int? )x.Version) ?? 0) + 1;
     var m = new Mapping
     {
