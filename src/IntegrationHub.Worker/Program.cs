@@ -32,7 +32,7 @@ sealed class RetryWorker(IServiceScopeFactory scopes, ILogger<RetryWorker> logge
                 using var scope = scopes.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<HubDbContext>();
                 var now = DateTimeOffset.UtcNow;
-                var messages = await db.Messages.Include(x => x.History).Where(x => !x.AsyncProcessing && (x.Status == "Pending" || (x.Status == "Failed" && x.Attempts < 3 && x.NextAttemptAt <= now))).Take(10).ToListAsync(stoppingToken);
+                var messages = await db.Messages.Include(x => x.History).Where(x => x.Origin == "Message" && !x.AsyncProcessing && (x.Status == "Pending" || (x.Status == "Failed" && x.Attempts < 3 && x.NextAttemptAt <= now))).Take(10).ToListAsync(stoppingToken);
                 foreach (var m in messages)
                     await scope.ServiceProvider.GetRequiredService<MessageProcessor>().Process(m, stoppingToken);
                 await File.WriteAllTextAsync(Path.Combine(Path.GetTempPath(), "integrationhub-worker-heartbeat"), DateTimeOffset.UtcNow.ToString("O"), stoppingToken);

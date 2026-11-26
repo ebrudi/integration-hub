@@ -2,6 +2,8 @@ namespace IntegrationHub.Domain;
 public class Message
 {
     public Guid Id { get; set; } = Guid.NewGuid();
+    public string Origin { get; set; } = "Message";
+    public Guid? WorkflowExecutionId { get; set; }
     public string CorrelationId { get; set; } = Guid.NewGuid().ToString();
     public string Source { get; set; } = "";
     public string Target { get; set; } = "";

@@ -273,6 +273,7 @@ api.MapPost("/messages/{id:guid}/retry", async (Guid id, RetryRequest req, HubDb
     var m = await db.Messages.Include(x => x.History).SingleOrDefaultAsync(x => x.Id == id);
     if (m == null)
         return Results.NotFound();
+    if (m.Origin == "Workflow") return Results.Conflict(new { error = "Run the saved workflow version to create a new workflow execution; message retry is unavailable for workflow history." });
     if (m.AsyncProcessing)
     {
         if (req.Payload?.Length > TransformationEngine.MaxCharacters || req.Payload?.Contains('\0') == true) return Results.BadRequest();

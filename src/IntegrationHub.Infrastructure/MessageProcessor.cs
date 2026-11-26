@@ -13,6 +13,7 @@ public sealed class MessageProcessor(HubDbContext db, TransformationEngine engin
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Messages\" WHERE \"Id\"={m.Id} FOR UPDATE", ct);
         await db.Entry(m).ReloadAsync(ct);
+        if (m.Origin == "Workflow") return; // Observation only: never deliver a workflow a second time.
         if (dispatch != null && (!m.AsyncProcessing || m.DispatchGeneration != dispatch.Generation || m.Attempts + 1 != dispatch.Attempt))
             return;
         if (m.Status == "Successful" || m.Status == "Processing" || m.Attempts >= 3)

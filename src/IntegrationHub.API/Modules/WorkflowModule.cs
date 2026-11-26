@@ -22,7 +22,8 @@ public static class WorkflowModule
         try
         {
             var record = new WorkflowExecutionRecord { WorkflowId = workflowId, Actor = actor };
-            db.Executions.Add(record); await db.SaveChangesAsync(ct); var timer = Stopwatch.StartNew();
+            var graph = JsonSerializer.Deserialize<WorkflowGraph>(definition.GraphJson, WorkflowTypes.Json)!;
+            await WorkflowMonitorStore.Begin(db, record, graph, input.Payload, input.SourceFormat, ct); var timer = Stopwatch.StartNew();
             try
             {
                 var result = await engine.Run(JsonSerializer.Deserialize<WorkflowGraph>(definition.GraphJson, WorkflowTypes.Json)!, new(input.Payload, input.SourceFormat), runtime, record.Id.ToString(), ct);
@@ -30,11 +31,11 @@ public static class WorkflowModule
             }
             catch (OperationCanceledException) { record.Status = "Cancelled"; }
             catch (ArgumentException) { record.Status = "Failed"; }
+            catch { record.Status = "Failed"; throw; }
             finally
             {
                 record.DurationMs = timer.ElapsedMilliseconds; using var persist = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                await using var tx = await db.Database.BeginTransactionAsync(persist.Token);
-                await db.SaveChangesAsync(persist.Token); await Audit(db, actor, "WorkflowRun", record.Id, persist.Token); await tx.CommitAsync(persist.Token);
+                await WorkflowMonitorStore.Complete(db, record, persist.Token);
             }
             return record;
         }
@@ -90,7 +91,8 @@ public static class WorkflowModule
             try
             {
                 var execution = new WorkflowExecutionRecord { WorkflowId = id, Actor = actor.Identity?.Name ?? "" };
-                db.Executions.Add(execution); await db.SaveChangesAsync(ct);
+                var graph = JsonSerializer.Deserialize<WorkflowGraph>(definition.GraphJson, WorkflowTypes.Json)!;
+                await WorkflowMonitorStore.Begin(db, execution, graph, input.Payload, input.SourceFormat, ct);
                 var timer = Stopwatch.StartNew();
                 try
                 {
@@ -99,21 +101,21 @@ public static class WorkflowModule
                 }
                 catch (OperationCanceledException) { execution.Status = "Cancelled"; }
                 catch (ArgumentException ex) { execution.Status = "Failed"; execution.ResultsJson = JsonSerializer.Serialize(new[] { new WorkflowNodeResult("execution", "Engine", "Failed", 0, 0, null, null, ex.Message) }, WorkflowTypes.Json); }
+                catch { execution.Status = "Failed"; throw; }
                 finally
                 {
                     execution.DurationMs = timer.ElapsedMilliseconds;
                     using var persistBudget = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                    await using var completion = await db.Database.BeginTransactionAsync(persistBudget.Token);
-                    await db.SaveChangesAsync(persistBudget.Token); await Audit(db, execution.Actor, "WorkflowRun", execution.Id, persistBudget.Token); await completion.CommitAsync(persistBudget.Token);
+                    await WorkflowMonitorStore.Complete(db, execution, persistBudget.Token);
                 }
                 return Results.Ok(Execution(execution));
             }
             finally { ExecutionSlots.Release(); }
         }).RequireAuthorization("Operate");
-        app.MapGet("/api/workflow-executions/{id:guid}", async (Guid id, WorkflowDbContext db) =>
+        app.MapGet("/api/workflow-executions/{id:guid}", async (Guid id, WorkflowDbContext db, HubDbContext hub) =>
         {
             await RecoverStaleExecutions(db);
-            return await db.Executions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id) is { } execution ? Results.Ok(Execution(execution)) : Results.NotFound();
+            return await db.Executions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id) is { } execution ? Results.Ok(Execution(execution, await hub.Messages.AnyAsync(m => m.WorkflowExecutionId == id && m.Origin == "Workflow"))) : Results.NotFound();
         }).RequireAuthorization("Operate").RequireRateLimiting("api");
     }
     private static async Task<WorkflowValidation> Validate(WorkflowGraph graph, IWorkflowRuntime runtime, CancellationToken ct)
@@ -130,15 +132,9 @@ public static class WorkflowModule
         return new(result.Errors.Count == 0, result.Errors);
     }
     private static object View(WorkflowDefinitionRecord x) => new { x.Id, x.Name, x.Version, x.CreatedAt, Graph = JsonSerializer.Deserialize<WorkflowGraph>(x.GraphJson, WorkflowTypes.Json) };
-    private static object Execution(WorkflowExecutionRecord x) => new { x.Id, x.WorkflowId, x.Status, x.StartedAt, x.DurationMs, x.Output, Results = JsonSerializer.Deserialize<List<WorkflowNodeResult>>(x.ResultsJson, WorkflowTypes.Json) };
+    private static object Execution(WorkflowExecutionRecord x, bool monitored = true) => new { x.Id, x.WorkflowId, MessageId = monitored ? (Guid?)x.Id : null, x.Status, x.StartedAt, x.DurationMs, x.Output, Results = JsonSerializer.Deserialize<List<WorkflowNodeResult>>(x.ResultsJson, WorkflowTypes.Json) };
     private static Task<int> Audit(WorkflowDbContext db, string actor, string action, Guid id, CancellationToken ct) => db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO \"Audit\" (\"At\",\"Actor\",\"Action\",\"Resource\") VALUES ({DateTimeOffset.UtcNow},{actor},{action},{id.ToString()})", ct);
-    private static Task<int> RecoverStaleExecutions(WorkflowDbContext db)
-    {
-        // Runs have a 20-second execution plus 5-second persistence budget. Do not interrupt
-        // another API instance's live run just because this instance starts or reads history.
-        var cutoff = DateTimeOffset.UtcNow.AddMinutes(-1);
-        return db.Executions.Where(x => x.Status == "Running" && x.StartedAt < cutoff).ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, "Interrupted"));
-    }
+    private static Task RecoverStaleExecutions(WorkflowDbContext db) => WorkflowMonitorStore.Recover(db);
     public sealed record WorkflowInput(string Payload, string SourceFormat);
 }
 

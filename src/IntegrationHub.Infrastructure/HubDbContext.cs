@@ -15,6 +15,9 @@ public sealed class HubDbContext(DbContextOptions<HubDbContext> options) : DbCon
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Message>().HasIndex(x => x.IdempotencyKey).IsUnique();
+        b.Entity<Message>().Property(x => x.Origin).HasMaxLength(32).HasDefaultValue("Message");
+        b.Entity<Message>().HasIndex(x => x.WorkflowExecutionId).IsUnique();
+        b.Entity<Message>().ToTable(t => t.HasCheckConstraint("CK_Messages_Origin", "(\"Origin\"='Message' AND \"WorkflowExecutionId\" IS NULL) OR (\"Origin\"='Workflow' AND \"WorkflowExecutionId\" IS NOT NULL)"));
         b.Entity<OutboxMessage>().HasIndex(x => new { x.MessageId, x.Generation, x.Attempt, x.Destination }).IsUnique();
         b.Entity<OutboxMessage>().HasIndex(x => x.PublishedAt);
         b.Entity<OutboxMessage>().HasOne<Message>().WithMany().HasForeignKey(x => x.MessageId).OnDelete(DeleteBehavior.Restrict);

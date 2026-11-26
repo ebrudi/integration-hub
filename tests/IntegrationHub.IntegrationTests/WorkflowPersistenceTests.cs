@@ -65,7 +65,12 @@ public sealed class WorkflowPersistenceTests
         await using var preserved = new HubDbContext(hubOptions);
         await preserved.Database.MigrateAsync();
         Assert.False(preserved.Database.HasPendingModelChanges());
-        Assert.Equal(3, (await preserved.Database.GetAppliedMigrationsAsync()).Count());
-        Assert.Equal("synthetic-preserved", (await preserved.Messages.SingleAsync(x => x.Id == messageId)).Payload);
+        var applied = (await preserved.Database.GetAppliedMigrationsAsync()).ToArray();
+        Assert.Equal(4, applied.Length);
+        Assert.Contains("20261126205204_WorkflowMonitoring", applied);
+        var message = await preserved.Messages.SingleAsync(x => x.Id == messageId);
+        Assert.Equal("synthetic-preserved", message.Payload);
+        Assert.Equal("Message", message.Origin);
+        Assert.Null(message.WorkflowExecutionId);
     }
 }

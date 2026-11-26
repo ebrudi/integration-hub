@@ -37,6 +37,8 @@ public sealed class HubDbContextModelSnapshot : ModelSnapshot
         b.Entity("IntegrationHub.Domain.Message", e =>
         {
             e.Property<System.Guid>("Id").IsRequired().ValueGeneratedOnAdd().HasColumnType("uuid");
+            e.Property<string>("Origin").IsRequired().ValueGeneratedOnAdd().HasMaxLength(32).HasColumnType("character varying(32)").HasDefaultValue("Message");
+            e.Property<Guid?>("WorkflowExecutionId").HasColumnType("uuid");
             e.Property<System.Boolean>("AsyncProcessing").IsRequired().HasColumnType("boolean");
             e.Property<System.Int32>("DispatchGeneration").IsRequired().HasColumnType("integer");
             e.Property<System.Int32>("Attempts").IsRequired().HasColumnType("integer");
@@ -57,8 +59,9 @@ public sealed class HubDbContextModelSnapshot : ModelSnapshot
             e.Property<System.String>("TargetFormat").IsRequired().HasColumnType("text");
             e.HasKey("Id");
             e.HasIndex("IdempotencyKey").IsUnique();
+            e.HasIndex("WorkflowExecutionId").IsUnique();
             e.HasIndex("Status", "CreatedAt");
-            e.ToTable("Messages");
+            e.ToTable("Messages", t => t.HasCheckConstraint("CK_Messages_Origin", "(\"Origin\"='Message' AND \"WorkflowExecutionId\" IS NULL) OR (\"Origin\"='Workflow' AND \"WorkflowExecutionId\" IS NOT NULL)"));
         });
         b.Entity("IntegrationHub.Domain.MessageEvent", e =>
         {
