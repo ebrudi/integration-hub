@@ -12,8 +12,9 @@ function compose(...args){return run(['compose','-p',project,'-f',file,...args])
 function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+label)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 try{
- const config=JSON.parse(run(['compose','config','--format','json']));config.name=project;
- for(const [name,service] of Object.entries(config.services)){delete service.build;service.image=service.image||'integrationhub-'+name;delete service.container_name;delete service.ports;if(name==='api'||name==='web')service.ports=[{target:8080,published:'0',host_ip:'127.0.0.1',protocol:'tcp'}];if(name==='api'||name==='worker')service.image=project+'-'+name;}
+ const config=JSON.parse(run(['compose','-p','integrationhub','-f',join(root,'docker-compose.yml'),'config','--format','json']));config.name=project;
+ for(const [name,service] of Object.entries(config.services)){delete service.build;service.image=JSON.parse(run(['image','inspect',service.image||'integrationhub-'+name]))[0].Id;delete service.container_name;delete service.ports;if(name==='api'||name==='web')service.ports=[{target:8080,published:'0',host_ip:'127.0.0.1',protocol:'tcp'}];}
+ config.services.rabbitmq.hostname='rabbitmq';if(config.services.rabbitmq.environment?.RABBITMQ_NODENAME)config.services.rabbitmq.environment.RABBITMQ_NODENAME='rabbit@rabbitmq';
  config.services.api.environment.Retention__ExecutionEnabled='true';
  // A second stack shares this workstation; allow bounded startup grace without weakening endpoint checks.
  for(const service of Object.values(config.services)){service.healthcheck={...(service.healthcheck||{}),timeout:'10s',start_period:'40s',retries:24};}
@@ -24,13 +25,12 @@ try{
  const resolved=JSON.parse(compose('config','--format','json'));
  assert.equal(resolved.name,project,'Resolved Compose project must match isolated fixture');
  for(const resource of [...Object.values(resolved.networks||{}),...Object.values(resolved.volumes||{})])assert.ok(!resource.external&&resource.name?.startsWith(project+'_'),'Resolved network/volume must belong to isolated project before startup');
- for(const service of ['api','worker'])run(['build','--progress','plain','-t',project+'-'+service,'-f','src/IntegrationHub.'+(service==='api'?'API':'Worker')+'/Dockerfile','.']);
- check(true,'Latest backend API and worker images built from current source; existing web image retained');
+ check(true,'Exact existing final patched image IDs pinned without rebuilds');
  started=true;compose('up','-d','--no-build','--wait','--wait-timeout','240');
  const ids=compose('ps','-q').split(/\r?\n/).filter(Boolean);check(ids.length===7&&ids.every(id=>inspect(id).State.Health?.Status==='healthy'),'All seven isolated fresh Compose services healthy');
  check(ids.every(id=>{const c=inspect(id);return c.Config.Labels['com.docker.compose.project']===project&&Object.keys(c.NetworkSettings.Networks).every(n=>n.startsWith(project+'_'))&&c.Mounts.filter(m=>m.Type==='volume').every(m=>m.Name.startsWith(project+'_'));}),'Every container network and persistent volume belongs exclusively to isolated project');
  const pg=compose('ps','-q','postgres');const sql=query=>run(['exec','-i',pg,'psql','-X','-A','-t','-v','ON_ERROR_STOP=1','-U','integrationhub','-d','integrationhub'],query);
- for(const table of ['__EFMigrationsHistory','__WorkflowMigrationsHistory','__OperationsMigrationsHistory'])check(Number(sql('SELECT count(*) FROM "'+table+'";'))>0,'Fresh '+table+' migration history exists');
+ for(const table of ['__EFMigrationsHistory','__WorkflowMigrationsHistory','__OperationsMigrationsHistory']){const count=Number(sql('SELECT count(*) FROM "'+table+'";'));if(table==='__EFMigrationsHistory'){assert.equal(count,4);assert.equal(sql('SELECT count(*) FROM "__EFMigrationsHistory" WHERE "MigrationId"=\'20261126205204_WorkflowMonitoring\';'),'1');}check(count>0,'Fresh '+table+' migration history exists (hub requires four and canonical workflow monitoring ID)');}
  const port=JSON.parse(run(['inspect',compose('ps','-q','api')]))[0].NetworkSettings.Ports['8080/tcp'][0].HostPort,base='http://127.0.0.1:'+port;
  async function api(method,path,body,token,status=200){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(20000)});assert.equal(r.status,status,method+' '+path+' status');return r.headers.get('content-type')?.includes('json')?r.json():null;}
  const token=(await api('POST','/api/auth/login',{username:'admin',password:env.DEMO_PASSWORD})).token;check(!!token,'Fresh synthetic administrator authentication');

@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {command} from './backup-lib.mjs';
+const base=process.env.API_URL||'http://localhost:5180',password=process.env.DEMO_PASSWORD||'IntegrationHub!2026_Local';let checks=0;
+const mapping=process.env.PHASE5_EXISTING_MAPPING_ID,mappingName=process.env.PHASE5_EXISTING_MAPPING_NAME,prefix='Phase V independent QA '+randomUUID();
+assert.match(mapping||'',/^[a-f0-9-]{36}$/i,'Explicit locally authorized mapping ID required');assert.ok(mappingName,'Explicit locally authorized mapping name required');
+function check(v,label){assert.ok(v,label);checks++;console.log('PASS '+label)}
+async function api(method,path,body,token,status=200){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(30000)});assert.equal(r.status,status,method+' '+path);return r.headers.get('content-type')?.includes('json')?r.json():null;}
+function receipts(){return JSON.parse(command(['compose','-p','integrationhub','exec','-T','erp-mock','python','-c',"import json,urllib.request;print(json.dumps(json.load(urllib.request.urlopen('http://localhost:8080/orders',timeout=3))))"]));}
+const token=(await api('POST','/api/auth/login',{username:'admin',password})).token,viewer=(await api('POST','/api/auth/login',{username:'viewer',password})).token;
+const chosen=(await api('GET','/api/mappings',undefined,token)).find(x=>x.id===mapping);check(chosen?.name===mappingName&&chosen.version===1&&chosen.rules.length===5,'Protected immutable mapping selected without edits');
+const graph={name:prefix,nodes:[{id:'start',type:'Start',x:0,y:0,config:{}},{id:'map',type:'Mapping',x:220,y:0,config:{mappingId:mapping}},{id:'send',type:'Send',x:440,y:0,config:{connection:'local-erp-orders',method:'POST'}},{id:'end',type:'End',x:660,y:0,config:{}}],edges:[{from:'start',to:'map'},{from:'map',to:'send'},{from:'send',to:'end'}]};
+const invalid=structuredClone(graph);invalid.nodes[1].config.mappingId=randomUUID();await api('POST','/api/workflows',invalid,token,400);check(true,'Missing immutable mapping rejected before workflow save');
+const saved=await api('POST','/api/workflows',graph,token);
+await api('POST',`/api/workflows/${saved.id}/run`,{payload:'{}',sourceFormat:'JSON'},viewer,403);check(true,'Viewer cannot run a workflow');
+const before=receipts(),failed=await api('POST',`/api/workflows/${saved.id}/run`,{payload:'{}',sourceFormat:'JSON'},token);check(failed.status==='Failed','Required-field mapping failure remains an actual failed execution');
+let message=await api('GET','/api/messages/'+failed.id,undefined,token);check(message.origin==='Workflow'&&message.workflowExecutionId===failed.id&&message.status==='Failed','Failed workflow produces linked truthful monitored record');
+check(failed.results.find(x=>x.type==='Mapping')?.status==='Failed'&&failed.results.find(x=>x.type==='Send')?.status==='Skipped','Failed mapping skips actual ERP Send');
+await api('POST','/api/messages/'+failed.id+'/retry',{},token,409);await api('POST','/api/messages/'+failed.id+'/reprocess',{},token,409);check(true,'Workflow-origin legacy retry and reprocess both reject');
+const pg=command(['compose','-p','integrationhub','ps','-q','postgres']);const outbox=command(['exec','-i',pg,'psql','-X','-A','-t','-U','integrationhub','-d','integrationhub'],{input:`SELECT count(*) FROM "Outbox" WHERE "MessageId"='${failed.id}';`});check(Number(outbox)===0,'Failed workflow has no legacy outbox dispatch');check(receipts().length===before.length,'Failure and rejected retries produce no ERP deliveries');
+const payload={order:{id:'PHASE5-'+randomUUID(),customer:'Synthetic Integration QA',total:'42.50',currency:'TRY',quantity:3}},success=await api('POST',`/api/workflows/${saved.id}/run`,{payload:JSON.stringify(payload),sourceFormat:'JSON'},token);check(success.status==='Completed','Selected mapping and real ERP Send complete');
+message=await api('GET','/api/messages/'+success.id,undefined,token);check(message.status==='Successful'&&message.mappingId===mapping&&message.workflowExecutionId===success.id,'Successful monitor record preserves immutable mapping and execution identity');
+const after=receipts(),key=success.id+':send:1';check(after.length===before.length+1&&after.filter(x=>x.receiptId===key).length===1,'Exactly one actual ERP receipt uses workflow execution/node/token idempotency key');
+const found=await api('GET','/api/messages?'+new URLSearchParams({search:success.id,page:'1',pageSize:'10'}),undefined,token);check(found.items.filter(x=>x.id===success.id&&x.correlationId===success.id).length===1,'Correlation search returns one linked successful monitored message');
+const executions=await api('GET',`/api/workflows/${saved.id}/executions`,undefined,token);check(executions.length===2&&executions.some(x=>x.status==='Failed')&&executions.some(x=>x.status==='Completed'),'Saved workflow execution history contains both actual outcomes');
+console.log(`Phase V independent workflow monitor: ${checks} checks passed. Synthetic workflow=${saved.id}; successful execution=${success.id}; failed=${failed.id}`);

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 
 const docker = existsSync('C:/Program Files/Docker/Docker/resources/bin/docker.exe') ? 'C:/Program Files/Docker/Docker/resources/bin/docker.exe' : 'docker';
 const tag = `ihub-security-${randomBytes(5).toString('hex')}`;
+const network=tag+'-private';let networkCreated=false;
 const names = { db: `${tag}-db`, dev: `${tag}-dev`, prod: `${tag}-prod`, rejected: `${tag}-rejected` };
 const created = new Set();
 const secret = () => randomBytes(32).toString('hex');
@@ -28,7 +29,7 @@ async function request(base, path, body, token) {
   return { status: response.status, body: await response.json().catch(() => null) };
 }
 function startApi(name, environment, key, image) {
-  const args = ['run', '-d', '--name', name, '--network', 'integrationhub_default', '-p', '127.0.0.1::8080'];
+  const args = ['run', '-d', '--name', name, '--label','integrationhub.audit.run='+tag,'--network', network, '--memory','384m','--cpus','0.75','-p', '127.0.0.1::8080'];
   for (const [k, v] of Object.entries({ ASPNETCORE_ENVIRONMENT: environment, DOTNET_ENVIRONMENT: environment, ASPNETCORE_URLS: 'http://+:8080', ConnectionStrings__Database: `Host=${names.db};Database=synthetic_security;Username=synthetic;Password=${databasePassword}`, Jwt__Key: key, DEMO_PASSWORD: demoPassword })) args.push('-e', `${k}=${v}`);
   args.push(image); command(args); created.add(name);
   return JSON.parse(command(['inspect', name]).stdout)[0];
@@ -37,7 +38,8 @@ function baseOf(container) { return `http://127.0.0.1:${container.NetworkSetting
 try {
   const current = JSON.parse(command(['inspect', 'integrationhub-api-1']).stdout)[0];
   const image = current.Image;
-  command(['run', '-d', '--name', names.db, '--network', 'integrationhub_default', '-e', 'POSTGRES_USER=synthetic', '-e', `POSTGRES_PASSWORD=${databasePassword}`, '-e', 'POSTGRES_DB=synthetic_security', 'postgres:17.9-alpine']); created.add(names.db);
+  command(['network','create','--label','integrationhub.audit.run='+tag,network]);networkCreated=true;
+  command(['run', '-d', '--name', names.db,'--label','integrationhub.audit.run='+tag, '--network', network,'--memory','256m','--cpus','0.5','--tmpfs','/var/lib/postgresql/data:rw,nosuid,size=128m', '-e', 'POSTGRES_USER=synthetic', '-e', `POSTGRES_PASSWORD=${databasePassword}`, '-e', 'POSTGRES_DB=synthetic_security', process.env.POSTGRES_TEST_IMAGE||'integrationhub-postgres:17.12-secure']); created.add(names.db);
   await until(() => command(['exec', names.db, 'pg_isready', '-U', 'synthetic', '-d', 'synthetic_security'], true).status === 0, 'isolated PostgreSQL startup');
   const devBase = baseOf(startApi(names.dev, 'Development', developmentKey, image));
   await until(async () => (await request(devBase, '/health')).status === 200, 'isolated Development API startup');
@@ -71,6 +73,7 @@ try {
   console.error(error instanceof assert.AssertionError ? error.message : String(error.message ?? error));
   process.exitCode = 1;
 } finally {
-  for (const name of [names.rejected, names.prod, names.dev, names.db]) if (created.has(name)) command(['rm', '-f', '-v', name], true);
+  for (const name of [names.rejected, names.prod, names.dev, names.db]) if (created.has(name)){const c=JSON.parse(command(['inspect',name]).stdout)[0];assert.equal(c.Config.Labels['integrationhub.audit.run'],tag);command(['stop','-t','10',c.Id],true);}
+  if(networkCreated)console.log('Isolated identity fixture containers/network retained stopped; no volumes deleted.');
   clearInterval(keepAlive);
 }
