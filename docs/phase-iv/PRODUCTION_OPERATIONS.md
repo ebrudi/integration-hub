@@ -43,3 +43,7 @@ API/worker have a35-second Compose stop grace. Workflow execution is bounded20se
 `scripts/Backup-Restore-Check.cmd` performs real synthetic database recovery with migration/constraint checks; see [backup details](BACKUP_RESTORE.md). No main database was restored or cleaned. Full protocol-state extraction, broker reconstruction, external ERP ledger recovery, offsite restore, sustained load and measured production RPO/RTO are NOT TESTED. The current synthetic mock's receipt ledger is not durable.
 
 Root's RELEASE_READINESS/SECURITY_AUDIT are authoritative for overall status. TLS example checks and local backup verification do not clear OS image vulnerabilities, remote CI, license choice, public-repository approval or deployment gates.
+
+## Fail-closed configuration verification
+
+`node scripts/production-config-check.mjs` passed two configuration-only checks: missing private production values are rejected, and fresh process-only random values validate with Compose config --quiet. No service is started, resolved secrets printed or secret file persisted. Evidence: artifacts/phase4-production-config.log. This does not provision an administrator, rotate existing database roles or establish a real production deployment.

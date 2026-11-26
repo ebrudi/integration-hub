@@ -1,3 +1,5 @@
+Current Phase IV evidence: [security audit](docs/SECURITY_AUDIT.md), [release gates](docs/RELEASE_READINESS.md), [scanner details](docs/phase-iv/SECURITY_SCAN.md). OS image advisory refresh is blocked; no clearance is claimed.
+
 # Security policy
 
 Current local beta evidence: [independent Phase III review](docs/phase-iii/SECURITY_REVIEW.md), [actual tests](docs/TEST_REPORT.md), [blocked OS image scan](docs/phase-iii/IMAGE_SCAN.md). Protocol credentials use AES-GCM and a separate protected local key volume; this is not production KMS. SFTP host verification is mandatory. Public synthetic demo defaults remain in history; production rejects demo identities and known public signing defaults. Do not reuse local defaults for production.

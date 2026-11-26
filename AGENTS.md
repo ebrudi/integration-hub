@@ -4,9 +4,9 @@ Work only within C:/Projects/integration-hub. Synthetic data only. Do not modify
 
 ## Current state
 
-Phase III adds local SOAP/FTP/SFTP/HTTP adapters, eight synthetic EDI profiles, a separate namespace-preserving XML infoset, scheduler/schema management and bounded operations. Read docs/phase-iii and current progress reports for exact verified scope; full enterprise/production conformance is not claimed. Seven Compose services now include the internal protocol mock. Its encrypted secrets/master key/trust/data volumes must be preserved. Never commit keys, raw test traces or artifacts.
+Phase IV audits the preserved Phase III beta and adds default-disabled, explicitly approved content retention, an asynchronous key-provider extension, encrypted backup/isolated restore and local TLS examples. Read docs/RELEASE_READINESS.md and docs/phase-iv for current evidence and blocked scans. Full enterprise/production conformance is not claimed. Seven Compose services include the internal protocol mock. Its encrypted secrets/master key/trust/data volumes must be preserved. Never commit keys, raw test traces or artifacts. Never execute retention against main data as part of tests.
 
-The preserved MVP and local Phase II increment include bounded workflows, actual RabbitMQ/outbox/retry/DLQ, fourteen mapping operations, two synthetic EDI profiles and administration. Read docs/PROJECT_STATUS.md, TEST_REPORT.md, ARCHITECTURE.md, KNOWN_ISSUES.md and NEXT_STEPS.md before continuing. No remote CI/public release is claimed. All six Compose services run locally; preserve working behavior while adding later phases.
+The preserved MVP and local Phase II increment include bounded workflows, actual RabbitMQ/outbox/retry/DLQ, fourteen mapping operations and administration. Phase III expanded EDI to eight synthetic profiles. Read docs/PROJECT_STATUS.md, TEST_REPORT.md, ARCHITECTURE.md, KNOWN_ISSUES.md and NEXT_STEPS.md before continuing. No remote CI/public release is claimed. All seven Compose services run locally; preserve working behavior while adding later phases.
 
 ## File ownership for parallel work
 

@@ -1,4 +1,4 @@
-﻿# API examples
+# API examples
 
 Local base: http://localhost:5180. Start with scripts/Start.cmd. These snippets are interactive PowerShell, not instructions to bypass execution policy. All values are synthetic. Actual verification belongs to [TEST_REPORT](TEST_REPORT.md).
 
@@ -177,3 +177,11 @@ Interval is 60..86400 seconds. Cron is five numeric fields (minute hour day mont
 Operate-only POST /api/operations/reprocess accepts {"ids":["message-guid"]}, maximum 20 distinct IDs. Returns batchId and per-item Queued/Skipped/Missing. Only eligible asynchronous Failed/DeadLettered messages are replayed. Batch and individual changes are audited; generations/state checks preserve duplicate protection. A batch is a bounded sequence of per-message transactions, not an atomic all-or-nothing business transaction.
 
 Admin-only GET/POST /api/operations/retention reads/saves {"retentionDays":90}, range 7..3650. Response mode is PreviewOnly with current eligible counts on GET. No message/workflow/audit data is deleted. Do not infer automatic cleanup from a saved retention value.
+
+## Phase IV retention
+
+Admin-only endpoints: GET /api/operations/retention/capabilities; POST /api/operations/retention/preview with {"batchLimit":20}; POST /api/operations/retention/execute with {"approvalToken":"<fresh actor-bound token>","confirmation":"ERASE APPROVED CONTENT"}. Execution returns409 while the default gate is disabled. Preview never erases content. Do not execute against preserved data for a demo. See [bounded scope](phase-iv/RETENTION.md).
+
+## Workflow canvas coordinates
+
+API-authored workflow nodes should supply meaningful x/y positions. Omitted positions are zero; the visual editor preserves those coordinates and has no automatic layout. Use spaced bounded positions or arrange nodes in the editor, then save a new immutable version. This affects the canvas, not execution semantics. Message history is returned in ascending timestamp then record-ID order, including recovered DLQ attempts.

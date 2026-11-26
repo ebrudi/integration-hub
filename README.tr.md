@@ -4,7 +4,7 @@
 
 **Yayın hazırlığı: v0.1.0-beta — yayımlanmadı.** Tüm demo verileri sentetiktir. Public repository oluşturulmadı, push yapılmadı, ücretli servis kullanılmadı ve nihai proje lisansı seçilmedi.
 
-Yerel doğrulama: **473 başarılı test/kontrol**, yedi sağlıklı servis ve 28 gerçek ekran görüntüsü. OS güvenlik taraması advisory veritabanı indirme hatası nedeniyle doğrulanamadı; üretim ve public yayın kapıları açık. Ayrıntılar [test raporunda](docs/TEST_REPORT.md) ve [tarama kaydında](docs/phase-iii/IMAGE_SCAN.md).
+Yerel doğrulama: **544 test/kontrol** (495 regresyon + 49 operasyon), **yedi sağlıklı servis** ve **60 gerçek ekran görüntüsü**. Kanıtlar [test raporunda](docs/TEST_REPORT.md) ve [yayın kapılarında](docs/RELEASE_READINESS.md). OS image taraması **BLOCKED**; NuGet/npm ve10 sabit Python sürümünün kontrol edilen kaynaklarında advisory bildirilmedi. Üretime hazırlık veya sıfır açık iddiası yoktur.
 
 [English](README.md) · [Gerçek test sonuçları](docs/TEST_REPORT.md) · [API örnekleri](docs/API_EXAMPLES.md) · [Altı demo](docs/DEMO_WALKTHROUGH.md) · [Sorun giderme](docs/TROUBLESHOOTING.md)
 
@@ -19,7 +19,7 @@ Yerel doğrulama: **473 başarılı test/kontrol**, yedi sağlıklı servis ve 2
 | EDI Editör | ORDERS/INVOIC/DESADV/ORDRSP D96A ve X12 850/810/856/997 004010 için sekiz sentetik profil; yapısal doğrulama, görsel alan düzenleme, JSON/XML, serileştirme ve eşleme |
 | XML Infoset | Namespace URI/prefix, attribute, sıralı mixed content; desteklenen Unicode, boş eleman, declaration ve UTF-8/UTF-16 byte dönüşümü |
 | Scheduler ve Şemalar | Interval/beş alanlı cron/timezone, açma-kapama, manuel tetikleme ve geçmiş; eşzamanlı çalışma koruması; sürümlenen JSON alt kümesi/XSD/CSV/EDI şemaları |
-| Operasyon ve Yetki | Gerçek dashboard/mesaj/kuyruk verileri, audit arama, partner istatistikleri, yetkili yeniden işleme/veri gösterme, sınırlı toplu işlem, yalnızca önizleme yapan retention ve kullanıcı yönetimi |
+| Operasyon ve Yetki | Gerçek dashboard/mesaj/kuyruk verileri, audit arama, partner istatistikleri, yetkili yeniden işleme/veri gösterme, sınırlı toplu işlem, Admin önizlemesi ve varsayılan olarak kapalı onaylı içerik temizleme |
 | Arayüz | Türkçe/İngilizce etiketler, kalıcı açık/koyu tema tercihi, responsive çalışma alanları ve gerçek uygulama görüntüleri |
 
 [EDI/XML](docs/phase-iii/EDI_XML.md), [protokoller](docs/phase-iii/PROTOCOLS.md), [eşleme işlemleri](docs/product/MAPPING_RULES.md) ve [bilinen sınırlar](docs/KNOWN_ISSUES.md) uygulanan kapsamı açıklar. Güncel derleme/test/performans/tarayıcı sonuçlarının kaynağı [TEST_REPORT](docs/TEST_REPORT.md) dosyasıdır; kaynak kod varlığı tek başına başarılı kabul testi değildir.
@@ -67,6 +67,8 @@ node scripts/production-security-check.mjs
 
 Yoğun giriş yapan test paketlerini sırayla çalıştırın. Testler sunucunun hız sınırını korur. Container testleri izole yerel kaynaklar kullanır; normal başlangıç/test işlemi proje verilerini sıfırlamaz. GitHub Actions tanımlıdır; gözlemlenmiş uzak CI sonucu olmadan başarılı CI iddiası yoktur.
 
+Küçük yerel ölçüm:20 istekte API p95 **18,94 ms**; dört eşzamanlı gönderimle sekiz gerçek broker işi **3,663 sn** içinde tamamlandı. Bu sonuçlar üretim kapasitesi/SLO kanıtı değildir; [ortam ve sonuçlar](docs/phase-iv/PERFORMANCE.md).
+
 ## Mimari ve sınırlar
 
 ```mermaid
@@ -88,7 +90,7 @@ Modüler monolit ayrı API/worker süreçleri ve eklemeli migration geçmişleri
 - XML infoset ayrı bir modeldir; mevcut iş eşleme modeli local-name projeksiyonu kullanmaya devam eder. Kaynak yazımının tüm ayrıntıları, her encoding ve DTD kayıpsız korunmaz.
 - Sekiz EDI grameri sentetik alt kümedir; tam standart veya partner sertifikasyonu iddiası yoktur.
 - Cron sayısal beş alanlıdır ve 366 günlük arama sınırı vardır. Interval 60–86400 saniyedir. Şema doğrulama tam JSON Schema/XSD uygulaması değildir.
-- Retention yalnızca politika ve uygun kayıt önizlemesidir; silme yapmaz. Zamanlanmış dosya okuma, arşivleyen ve yeni dosyaları tekilleştiren watcher değildir.
+- Retention önizlemesi içerik silmez. Ayrı açılan Admin işlemi en fazla50 onaylı kaydın içeriğini temizler; kimlik/idempotency/audit korunur. Zamanlanmış dosya okuma, arşivleyen ve yeni dosyaları tekilleştiren watcher değildir.
 - Maskeleme genel PII/DLP çözümü değildir. ERP mock tekrar önleme kaydı bellektedir; restart boyunca dış sisteme tam bir kez etki garantisi yoktur.
 - Bazı sunucu hata mesajları ve veri tanımları İngilizcedir. Üretim yük/erişilebilirlik, OS image CVE, hesap kurtarma/secret rotasyonu ve hosted CI ayrı yayın kapılarıdır.
 
@@ -96,12 +98,20 @@ Modüler monolit ayrı API/worker süreçleri ve eklemeli migration geçmişleri
 
 ## Gerçek uygulama görüntüleri
 
-![Eşleme tasarımcısı](screenshots/mapping-studio.png)
-![İş akışı tasarımcısı](screenshots/workflow-designer.png)
-![EDI inceleme](screenshots/edi-inspector.png)
+![Eşleme tasarımcısı](screenshots/phase4-mapping-studio.png)
+![İş akışı tasarımcısı](screenshots/phase4-workflow-focus.png)
+![EDI inceleme](screenshots/phase4-edi-inspector.png)
 
-Görüntüler yerel sentetik uygulamadan alınmıştır. [Phase III UI raporu](docs/phase-iii/UI_VERIFICATION.md) incelenen görüntüleri ve gerçek kabul kapsamını açıklar.
+Görüntüler yerel sentetik uygulamadan alınmıştır. [Phase IV UI raporu](docs/phase-iv/UI_AUDIT.md) incelenen görüntüleri ve gerçek kabul kapsamını açıklar.
 
 ## Lisans ve yayın
 
 Apache-2.0 öneridir; nihai karar verilmemiştir ve kaynak kod için lisans hakkı verilmiş sayılmaz. [Lisans önerisini](docs/product/LICENSE_PROPOSAL.md), [bağımlılık yükümlülüklerini](docs/product/DEPENDENCY_LICENSES.md) ve [üçüncü taraf bildirimlerini](THIRD_PARTY_NOTICES.md) inceleyin. ebrudi/integration-hub repository oluşturma, push, görünürlük ve v0.1.0-beta yayını kullanıcı onayına bağlıdır.
+
+## Phase IV kalite ve yayın denetimi
+
+Güncel sonuçların kaynağı [test raporu](docs/TEST_REPORT.md) ve [yayın kapılarıdır](docs/RELEASE_READINESS.md). Önceki473 kontrol/28 ekran görüntüsü Phase III tarihsel sonucudur. OS image taraması **BLOCKED**; Python advisory yenilemesi resmi PyPI kaynağından tamamlandı. Sıfır açık veya üretime hazırlık iddiası yoktur.
+
+[Şifreli yedekleme ve izole geri yükleme](docs/phase-iv/BACKUP_RESTORE.md), [yerel TLS/DR örnekleri](docs/phase-iv/PRODUCTION_OPERATIONS.md), [temiz kurulum doğrulaması](docs/phase-iv/CLEAN_INSTALL.md) ve [retention rehberi](docs/phase-iv/RETENTION.md) gerçek kapsamı açıklar. Retention varsayılan olarak kapalıdır; Admin önizlemesi ve süreli açık onayla en fazla50 kaydın içeriği temizlenebilir. Kimlik/idempotency/audit korunur; ana ortamda temizlik testi yapılmaz.
+
+Asenkron credential key-provider için yerel dosya uygulaması vardır; bulut KMS veya otomatik rotasyon kurulmadı. MIT ve Apache-2.0 [karşılaştırıldı](docs/phase-iv/LICENSE_REVIEW.md); öneri Apache-2.0, nihai seçim kullanıcıya aittir. Git author gizliliği, tarama engelleri ve yayın izinleri [kontrol listesinde](docs/GITHUB_PUBLISH_CHECKLIST.md) açıktır. GitHub push/public yayın yapılmadı.

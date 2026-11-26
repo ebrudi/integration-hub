@@ -1,18 +1,17 @@
 # Roadmap
 
-Updated 2026-11-26. Local beta acceptance is distinct from production/enterprise completion.
+Updated 2026-11-26. The local beta and production/enterprise ambitions have separate acceptance gates.
 
-| Area | Verified local delivery | Remaining |
+| Area | Local delivery | Remaining |
 |---|---|---|
-| Foundation |Preserved MVP/RBAC/revocation/additive migrations|Production owner/secret rotation/recovery |
-| Workflow |16 types, DAG designer/executor, protocol retry/idempotency, immutable schema validation|Event triggers and distributed long-running orchestration |
-| Messaging |Real outbox/quorum/confirm/ACK/retry/DLQ/dedup/replay|Sustained capacity, broker HA and durable recipient guarantees |
-| Protocols |Six local HTTP/SOAP/FTP/SFTP profiles, encrypted credentials/pinned host|General external registry/vault, TLS deployment, binary/resume/archive/watchers |
-| EDI |Eight D96A/004010 synthetic profiles, edit/map/roundtrip|Broader partner grammars and formal standards validation |
-| XML/mapping |14 safe rules, arrays/lookups; separate ordered namespace infoset|Lossless legacy projection, XSD/schema-aware mapper and richer visual arrays |
-| Scheduler/schemas |Intervals/cron/timezone/leases/history; immutable four-kind registry|Full cron/calendars/JSON Schema, production scheduler operations |
-| Operations |Batch 20/audit/search/queues, retention settings/preview|Retention enforcement, push events and scale |
-| UX |28 actual PNGs, 60 desktop combinations/15 mobile, EN/TR preferences|Full dynamic diagnostics/status/date localization and broader accessibility audit |
-| Release |473 checks, measured smoke performance, docs/notices/CI definition|OS scan blocked, remote CI/capacity/backup proof, owner license/publication |
+| Foundation |Preserved modular .NET/Angular/RBAC/migrations|Production owner lifecycle/SSO/key rotation |
+| Workflow/messaging |16 types,14 safe mapping ops, actual outbox/confirm/ACK/retry/DLQ/replay|Event triggers, distributed orchestration, broker HA and durable recipient recovery |
+| Protocols |Fixed HTTP/SOAP/FTP/pinned password/keySFTP, encrypted key-provider boundary|General connector/credential registry, binary/resume/archive/watcher, deployed KMS |
+| EDI/XML |8 synthetic D96A/004010 profiles; separate ordered infoset|Broader partner grammar, certified conformance, namespace-aware legacy mapper |
+| Scheduler/schema |Bounded cron/interval/timezone/leases and 4schema kinds; cron/CSV audit fixes|Full standards/calendars and scale |
+| Operations |Audited batch replay, default-disabled signed manual content retention|Legal full erasure, backup/broker retention, automated approved policies |
+| Recovery |Encrypted bounded backup/isolated restore and local TLS rehearsals|Production full-state/offsite DR, RPO/RTO and public certificate lifecycle |
+| UX |Keyboard/busy/preview/focus fixes, real multi-theme/language/browser evidence|Full dynamic diagnostics/localization and assistive-technology certification |
+| Release |Independent audit, actual tests/screenshots/notices/local CI definition|OS image scan blocked, owner privacy/license/publication decisions, observed hosted CI |
 
-Next priority: resolve public advisory DB initialization and review all images, then production operational design and secure generic connectors. No final license/public push is authorized. Commands/evidence: TEST_REPORT; decisions: ARCHITECTURE/ADRs; ownership: AGENT_REPORTS.
+Exact counts/evidence: TEST_REPORT. Current gates: RELEASE_READINESS. No source LICENSE, public push or paid service has been authorized.

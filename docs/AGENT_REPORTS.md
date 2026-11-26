@@ -1,26 +1,22 @@
 # Agent reports
 
-Updated 2026-11-26. Phase III used root plus three actual children, respecting four concurrent slots. Twelve requested disciplines were grouped into real work packages rather than inventing twelve agents.
+Updated 2026-11-26. Phase IV used root plus **three actual child agents**, with four concurrency slots. Eleven requested disciplines were grouped into real work packages; no eleven-agent claim.
 
-| Actual agent | Disciplines | Ownership/delivery |
+| Actual agent | Disciplines / ownership | Independent review |
 |---|---|---|
-| root |Lead Architect, Database, DevOps, Performance, QA coordination, Technical Writer|Operations domain/context/API, clock/schema validators, workflow protocol/EDI/schema integration, masking/CSV guards, Compose/CI/scripts, benchmarks/reports/Git |
-| phase3_protocols |Integration Protocol, Backend, Security, protocol QA|Application/Infrastructure Protocols, ConnectionV3Module, mock, SSH.NET/locks, Python pins/licenses, 15units+real transport test; independent root retry review |
-| phase3_edi_xml |EDI Specialist, Integration, QA, independent Security, Technical Writer|Eight EDI profiles/fixtures, ordered XML codec/endpoints/tests, old-profile compatibility, independent protocol/operations findings, README/API/demo/security docs |
-| phase3_ui |Frontend, UI/UX, browser QA|Web/18 E2E/28screenshots, protocols/EDI/XML/scheduler/schemas/batch/retention, themes/languages, mobile/focus/accessibility and source-owned UI report |
+| root |Senior Architecture, Backend/Database, QA orchestration, Release Manager/Writer; retention policy/API/tests, cron/CSV fixes, shared Program/Compose/CI, final reports/Git |Protocol encryption/key-provider, backup/TLS/restore boundaries, integration and final evidence |
+| phase4_security |Security, Independent Code Review, release/license QA; scanner/advisory/publication scripts, key-provider abstraction/protocol DI and tests |Other agents' retention, scheduler/schema/protocol/auth; publication history and notices |
+| phase4_operations |Integration, Database, DevOps, operational QA; backup/restore/TLS/DR, protocol fixture build fix, unique-project clean install |Other agents' cron/CSV validators and broker/backup recovery assumptions |
+| phase4_ui |UI/UX Auditor, Frontend, browser QA; web/E2E/screenshots and visual evidence |Earlier agents' keyboard, layout, busy/role/preview states and localization |
 
-## Coordination
+Ownership was explicit in phase-iv/OWNERSHIP.md. Root granted narrow protocol/DI and test-fixture changes; shared files stayed coordinated. Main auth-heavy API/browser/persistence windows were handed off; source freezes and SDK builds coordinated. Security agent reviewed root retention rather than only its own code. Operations found cron wildcard-day and header-only CSV bugs; root fixed and added meaningful regressions.
 
-Exclusive ownership was assigned in phase-iii/OWNERSHIP.md. Baseline311 checks completed before existing feature edits. Root wired shared Program/workflow files; protocol agent alone changed its dependency graph. Additive operations storage avoids Hub/Workflow migration conflicts. SDK build slots/source freezes were coordinated; runtime deployment and login-heavy browser/API work were handed off sequentially.
+## Actual evidence
 
-## Findings and corrections
+Final observed evidence:313 backend unit/16 integration,17 frontend unit/21 real Chrome,31+36+46 API,9 production and6 ERP cases passed. Defined regression495 plus49 operational checks totals544; repeated fresh-stack112 assertions are not double counted.60 actual PNGs include32 new, and180 new viewport/theme/language combinations passed. Current main proxy/persistence retained152 messages/66 mapping versions. Exact artifacts and scope belong to TEST_REPORT.
 
-Independent review caught lease timing/fencing, XSD facets/occurrence resource risks, SFTP canonicalization before symlink checks, WSDL admission, embedded sensitive payload strings and initial plaintext credential storage. Owners fixed them; actual regression/container/HTTP evidence is in TEST_REPORT. A late independent review caught protocol workflow retry/timeout classification, static configured idempotency-key collision and invalid profile operations saved before execution; root fixed and tested them.
+Earlier protocol fixture image build failed; same Dockerfile direct build passed and the test adapter was corrected without changing transport/security assertions. Root accidentally overlapped npm installation with E2E module loading, then reran sequentially. Fresh-install harness first retained a resolved main network name, then corrected names/ownership assertions; a later constrained startup health timeout was recorded. No failures were hidden by lowering security/business criteria.
 
-Browser QA found actual477px scheduler overflow at390px, duplicate/stale API fetches causing429, ambiguous selectors, missing focus markup, implicit select labels and Viewer buttons missing disabled bindings. The app was corrected and all 18 cases passed with policies/acceptance intact.
+Security scans: NuGet/npm and10 exact Python pins report zero entries in checked feeds. Initial Python TLS failures were resolved using strict-HTTPS Windows curl. OS assessment remains BLOCKED,0/7 images: three official Trivy mirrors failed; one bounded Grype archive attempt stopped on low speed. The existing SQLite passes read-only structure/age checks but lacks authenticated upstream content evidence. No TLS/hash/age bypass, original scratch mutation or deletion occurred. Git author privacy remains an owner gate.
 
-## Real evidence and limits
-
-Final304 unit/9 integration, 15 frontend/18 E2E, 127 API/security/ERP checks passed. Protocol15units and focused EDI/XML tests are included in the final backend totals, not added again. Root measured small engine/API/queue/SQL workloads. Grype OS scan failed public DB initialization; no result fabricated. Root stopped only its task scanner, preserved all app volumes and reported the blocked generated-cache cleanup.
-
-Current local stages: d342017 backend; 4506b4b retry/validation fixes; 76bba40 UI; final automation/docs stage follows. No agent pushed, published, chose a project license, changed global Node/Codex/other projects or used paid services. Previous Phase II reports/ownership remain historical checkpoints.
+Actual local source commits:7da4bcc core;da3619d recovery;9f80f00 timeline/proxy;9cbc6a9 UI/browser/screenshots. The final docs/security/CI checkpoint follows in actual git log. No push, public repository, source license, history rewrite, paid service, global Node/Codex change or other-project modification occurred. Historical Phase II/III ownership reports remain in their phase directories.

@@ -1,5 +1,8 @@
 **/bin
 **/obj
+**/TestResults
+**/.aot
+**/*.user
 **/node_modules
 **/dist
 .git

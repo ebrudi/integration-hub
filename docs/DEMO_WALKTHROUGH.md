@@ -93,7 +93,7 @@ These operations do not generate arbitrary WSDL clients, fetch imports, expose c
 
 Use Schema Management to version/validate the documented JSON/XSD/CSV/EDI subsets and associate immutable mapping/workflow IDs. JSON Schema remote references and XSD external imports/entities are rejected. XML Roundtrip can inspect and edit the separate ordered namespace/prefix model; source quote/whitespace/entity spelling is outside its fidelity guarantee.
 
-Admin Settings retention is **PreviewOnly**: saving days updates policy and eligibility counts, not data deletion. Audit search and partner statistics use persisted application data. EN/TR and light/dark preferences persist locally; authentication does not.
+Admin Settings retention has previews and a default-disabled explicit content-erasure gate: saving days alone never erases content. See [retention](phase-iv/RETENTION.md) and [current demo visuals](phase-iv/DEMO_VISUAL.md). Audit search and partner statistics use persisted application data. EN/TR and light/dark preferences persist locally; authentication does not.
 
 ```powershell
 node scripts/phase2-smoke.mjs

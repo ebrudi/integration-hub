@@ -1,23 +1,25 @@
-# Known issues and declared limits
+# Known issues and limits
 
-Updated 2026-11-26. The runnable local beta is verified for explicit scope, not full production certification.
+Updated 2026-11-26. Local beta scope is explicit; no full production or EDI certification claim.
 
-- OS vulnerability scan is **blocked/unverified**: Grype's public DB download ended unexpected EOF. No zero-CVE claim. See phase-iii/IMAGE_SCAN.md; package advisory scans are separate.
-- Protocol profiles are fixed local mocks. No arbitrary external destination/credential CRUD, production KMS/HSM/rotation, general WSDL code generation or real HTTPS deployment. Master key is a protected separate local volume.
-- FTP is unencrypted. File operations are bounded UTF-8 text in a flat sandbox; no binary/resume/archive/stateful new-file watcher. Scheduler can poll a configured file workflow, but it does not claim each new file exactly once.
-- Eight EDI synthetic grammars are structural support, not complete EDIFACT/X12 or partner certification.
-- The new ordered XML infoset preserves supported structure/encoding; XML parser normalization changes lexical quoting/entity spelling/line endings. Legacy mapping projection still loses namespace URI/prefix/mixed-content fidelity.
-- JSON Schema is a strict keyword subset; XSD is self-contained with regex/assert/import/unbounded-occurrence restrictions; CSV columns are flat typed definitions. Associations are immutable references, not automatic message validation unless a workflow Validate/schemaId node is used.
-- Scheduler has20 saved definitions, interval minimum 60seconds, a numeric five-field cron subset and366-day search. Missed periods coalesce; DST repeated wall times may both run. Lease/recovery is not distributed exactly-once or long-running orchestration.
-- Partner workflow relations do not automatically trigger on submission. Monitoring polls; metadata export is current-page CSV.
-- Retention is persisted **PreviewOnly**, with eligibility counts and no data deletion.
-- Broker DLQ includes historical envelopes after DB recovery; current actionable DB failures differ. Polling consumers may show zero subscriptions.
-- External exactly-once side effects require durable recipient idempotency. ERP receipts are process-memory; restarting the mock loses that ledger.
-- Static UI labels/preferences support EN/TR; dynamic diagnostics/statuses, date formatting and native file-picker strings are not fully localized.
-- Logout clears the client token; password/role/status changes revoke subsequent requests. No SSO/refresh-session registry/self-service recovery.
-- Public synthetic defaults remain in examples/history. Production rejects demo identities and known public signing defaults; retained non-demo accounts and private deployment secrets require explicit review.
-- Remote CI, clean-machine human install, production load/HA/TLS/backups/restore and complete OS-image security review remain open.
-- Automatic approval policy rejected cleanup of generated ~3.6GB public scanner scratch under artifacts/grype-db. It remains ignored; no bypass was attempted.
-- License/publication/push/tag decisions remain with the owner. No remote or final source LICENSE was created.
+- **BLOCKED:** current container OS vulnerability assessment. Three official Trivy DB downloads timed out;0/7 images scanned and trusted DB integrity unverified; scratch structure and embedded-age checks pass. Python advisory refresh was recovered via strict-HTTPS Windows curl with10 exact versions andzero entries; this does not clear OS vulnerabilities.
+- **BLOCKED owner decisions:** final source license, author metadata disclosure/privacy plan, repository creation/visibility, push and release. No history rewrite is authorized.
+- Retention is manual logical content erasure, disabled by default. Identity/idempotency, audit, metadata, broker envelopes and backups survive. No legal full-record erasure or automatic background purge. Restart invalidates previews. Failed messages are protected; terminal failed workflow content can be eligible.
+- Credential key retrieval now has an asynchronous provider boundary and bounded local file implementation. No deployed KMS/HSM, rotation service, escrow or cloud provider.
+- Encrypted database/protocol backup authentication and empty isolated database restore are tested. Full protocol extraction, broker reconstruction, offsite recovery, coordinated distributed snapshots and production RPO/RTO are NOT TESTED. ERP receipts remain process-local.
+- Local TLS1.2/1.3 trust/hostname examples pass; public end-to-end deployment/certificate renewal/trusted-proxy setup are NOT TESTED.
+- Fresh Compose rehearsal is local, reuses an existing frontend image and does not prove a clean-machine human install or isolated checkout. Early harness isolation/resource-health failures are recorded in TEST_REPORT.
+- Fixed local HTTP/SOAP/FTP/SFTP profiles are not arbitrary destination/credential CRUD. FTP is visibly unencrypted. Transfers are flat bounded UTF-8 text; binary/resume/archive/stateful new-file tracking, FTPS, imported WSDL/codegen/WS-Security are deferred.
+- Eight synthetic D96A/004010 EDI grammars support stated structural constraints, not full standards/partner conformance.
+- Ordered XML infoset differs from lexical byte spelling/normalization. Legacy mapping projection still loses namespace/prefix/mixed-content fidelity.
+- JSON Schema/XSD/CSV/EDI validation and numeric five-field cron are bounded subsets. Scheduler has20 definitions,60second minimum interval,366-day search, coalescing missed runs and leased execution; no distributed exactly-once orchestration.
+- Partner workflow associations do not automatically trigger ingestion; monitoring polls; metadata export is current-page CSV. Historical broker DLQ envelopes differ from actionable database failures.
+- EN/TR preferences/static labels are supported; dynamic backend diagnostics/status/date/native file-picker localization remains partial. Broader assistive-technology/accessibility certification is not claimed.
+- Logout is client-side; account password/role/activity changes revoke later JWT use. No SSO/refresh-session registry.
+- Production sustained capacity/HA, remote CI and independent clean-machine installation are untested. Small local perf observations are not SLOs.
+- Public synthetic defaults remain in Git history and must never be reused elsewhere. Production rejects demo identities/public signing defaults; non-demo retained accounts still need review.
+- Ignored partial Grype scratch3,648,778,240bytes remains after previous cleanup denial. No deletion or bypass was attempted.
 
-Actual corrected bugs and test evidence: TEST_REPORT; continuation: NEXT_STEPS.
+See RELEASE_READINESS for authoritative gates and NEXT_STEPS for safe continuation.
+
+API-authored workflows must supply canvas x/y coordinates: omitted positions are zero and overlap on load. No automatic graph layout is claimed; the visual editor can arrange/save a new version.

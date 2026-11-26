@@ -4,7 +4,7 @@ A local B2B integration workspace built with .NET 10, Angular 21, PostgreSQL and
 
 **Release preparation: v0.1.0-beta — unpublished.** All demo data is synthetic. No public repository, push, paid service or final project-license decision has been made.
 
-Local evidence: **473 passing tests/checks**, seven healthy services and 28 real PNGs. Container OS scanning is blocked by advisory database download failure; production/public release gates remain open. See [test report](docs/TEST_REPORT.md) and [scan status](docs/phase-iii/IMAGE_SCAN.md).
+Verified locally: **544 tests/checks** (495 regression + 49 operational), **seven healthy services** and **60 actual screenshots**. Exact counts and earlier failures are in the [test report](docs/TEST_REPORT.md). Container OS scanning remains **BLOCKED**; NuGet, npm and ten exact Python pins report no advisories in the checked feeds. No zero-CVE or production-ready claim is made. See [release gates](docs/RELEASE_READINESS.md) and [scan evidence](docs/phase-iv/SECURITY_SCAN.md).
 
 [Türkçe](README.tr.md) · [Actual test results](docs/TEST_REPORT.md) · [API examples](docs/API_EXAMPLES.md) · [Six demos](docs/DEMO_WALKTHROUGH.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
@@ -19,7 +19,7 @@ Local evidence: **473 passing tests/checks**, seven healthy services and 28 real
 | EDI editor | Eight declared synthetic profiles: ORDERS/INVOIC/DESADV/ORDRSP D96A and X12 850/810/856/997 004010; structural validation, visual element editing, JSON/XML, serialization and mapping |
 | XML infoset | Ordered namespace URI/prefix/attribute/mixed-content model; supported Unicode, empty elements, XML declarations and UTF-8/UTF-16 byte roundtrip |
 | Scheduler and schemas | Interval/five-field cron/timezone, enable/disable/manual trigger/history, bounded overlap protection; versioned JSON subset/XSD/CSV/EDI schema validation and associations |
-| Operations and access | Real dashboard/message/queue data, audit search, partner statistics, role-controlled replay and raw reveal, bounded batch replay, preview-only retention, Admin user lifecycle/token revocation |
+| Operations and access | Real dashboard/message/queue data, audit search, partner statistics, role-controlled replay and raw reveal, bounded batch replay, Admin dry-run and default-disabled approved content retention, Admin user lifecycle/token revocation |
 | UI | English/Turkish labels, persistent light/dark preferences, responsive workspaces and actual application screenshots |
 
 Scope and limits are explicit in [EDI/XML](docs/phase-iii/EDI_XML.md), [protocols](docs/phase-iii/PROTOCOLS.md), [mapping rules](docs/product/MAPPING_RULES.md) and [known issues](docs/KNOWN_ISSUES.md). Exact final build/test/performance/browser outcomes belong to [TEST_REPORT](docs/TEST_REPORT.md); source implementation alone is not a passing acceptance result.
@@ -50,7 +50,7 @@ Windows launchers resolve Docker for their process when it is absent from PATH. 
 
 Development users are admin, developer, operator and viewer, with public synthetic initial password **IntegrationHub!2026_Local**. These public defaults already exist in Git history. Optional .env overrides must be supplied before first seeding; changing DEMO_PASSWORD later does not rotate existing hashes. Use Admin password reset. Production rejects demo identities and the public signing-key prefix; no default production administrator is created.
 
-The protocol mock initializes random local credentials automatically. Credentials use AES-256-GCM envelopes with a separate runtime master-key volume; SFTP requires its provisioned host fingerprint. No generated key/password is checked in. Preserve all protocol data/secret/key/trust volumes. This local envelope store is not an enterprise KMS/HSM or generic credential vault.
+The protocol mock initializes random local credentials automatically. Credentials use AES-256-GCM envelopes with a separate runtime master-key volume; SFTP requires its provisioned host fingerprint. No generated key/password is checked in. Preserve all protocol data/secret/key/trust volumes. The asynchronous key-provider boundary has a bounded local file implementation; no cloud KMS or rotation service is activated.
 
 ```powershell
 .\scripts\Stop.cmd
@@ -70,6 +70,8 @@ node scripts/production-security-check.mjs
 ```
 
 Run login-heavy suites sequentially. Tests respect the server's rate-limit windows. Automated container tests create isolated local resources; ordinary startup/testing does not reset project data. CI is defined in .github/workflows; no hosted result is claimed until it actually runs.
+
+Local performance smoke: API p95 **18.94ms** for20 requests; eight real broker jobs completed in3.663s at concurrency4. These small measurements are not production capacity/SLO evidence; see [environment and results](docs/phase-iv/PERFORMANCE.md).
 
 ## Architecture
 
@@ -94,7 +96,7 @@ The modular monolith has separate API/worker processes and additive migration hi
 - XML infoset roundtrip is separate from the legacy business mapping projection. XML lexical spelling, arbitrary encodings and DTDs are not losslessly preserved; the original local-name mapping model remains intentionally different.
 - Eight EDI grammars are declared synthetic subsets, not complete standard/partner certification.
 - Cron is numeric five-field syntax with a bounded 366-day search; intervals are 60–86400 seconds. Schema validation is a documented subset, not full JSON Schema/XSD coverage.
-- Retention is saved policy plus eligibility preview; it deletes no records. File polling through schedules is not an archival watcher/deduplication ledger.
+- Retention previews never erase content. A separately enabled Admin operation erases at most50 approved records' content while retaining identity/idempotency/audit. File polling through schedules is not an archival watcher/deduplication ledger.
 - Payload masking is bounded inspection, not general PII/DLP. ERP mock idempotency receipts are process-local; no durable distributed exactly-once claim.
 - Static UI labels are bilingual; some server diagnostics and identifiers remain English. Production load/availability, OS image CVEs, account recovery/secret rotation and hosted CI remain separate release gates.
 
@@ -102,12 +104,20 @@ The modular monolith has separate API/worker processes and additive migration hi
 
 ## Actual application captures
 
-![Mapping studio](screenshots/mapping-studio.png)
-![Workflow designer](screenshots/workflow-designer.png)
-![EDI inspector](screenshots/edi-inspector.png)
+![Mapping studio](screenshots/phase4-mapping-studio.png)
+![Workflow designer](screenshots/phase4-workflow-focus.png)
+![EDI inspector](screenshots/phase4-edi-inspector.png)
 
-Images are genuine local synthetic application captures. The [Phase III UI report](docs/phase-iii/UI_VERIFICATION.md) records the inspected screenshots and exact browser acceptance scope.
+Images are genuine local synthetic application captures. The [Phase IV UI audit](docs/phase-iv/UI_AUDIT.md) records inspected screenshots and exact browser acceptance scope.
 
 ## License and publication
 
 The suggested source license is Apache-2.0; the owner has not selected a final license and no source license grant is implied. Review the [proposal](docs/product/LICENSE_PROPOSAL.md), [dependency obligations](docs/product/DEPENDENCY_LICENSES.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Creating ebrudi/integration-hub, pushing, selecting visibility and publishing v0.1.0-beta require owner approval.
+
+## Release and recovery audit
+
+[Encrypted backup/isolated restore](docs/phase-iv/BACKUP_RESTORE.md), [local TLS/DR examples](docs/phase-iv/PRODUCTION_OPERATIONS.md), [clean-install evidence](docs/phase-iv/CLEAN_INSTALL.md) and [manual retention](docs/phase-iv/RETENTION.md) describe tested boundaries. Retention execution defaults off; tests never erase the preserved workspace. These examples do not establish production RPO/RTO, full KMS or public TLS readiness.
+
+Additional local checks: Backup-Restore-Check.cmd, Clean-Install-Check.cmd, `node scripts/tls-check.mjs`, `node scripts/nginx-dns-check.mjs`, `node scripts/production-config-check.mjs` and `node scripts/docs-check.mjs`. Run them sequentially; complete frontend installation/build before browser tests. Fresh-volume installation reuses an existing frontend image and does not establish an independent clean-machine install.
+
+MIT and Apache-2.0 are compared in the [license review](docs/phase-iv/LICENSE_REVIEW.md); Apache-2.0 is recommended, with the final choice left to the owner. [Publication checklist](docs/GITHUB_PUBLISH_CHECKLIST.md) includes scanner, Git author privacy, hosted CI and owner approval gates. No public repository or push is authorized.

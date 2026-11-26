@@ -1,23 +1,21 @@
 # Project status
 
-Updated 2026-11-26. Local v0.1.0-beta implementation is verified for the declared scope: **473 passing tests/checks**, seven healthy services, sixteen workflow types, fourteen mapping operations, eight synthetic EDI profiles and 28 real screenshots. UI http://localhost:4280; API http://localhost:5180. Container OS vulnerability scanning remains blocked; no public release, push, tag or final project license decision occurred.
+Updated 2026-11-26. Phase IV local quality audit is complete for the declared scope: **544 passing tests/checks**, seven healthy services and 60 genuine PNGs. **Public release remains HOLD** because OS-image vulnerability assessment and owner decisions are open. UI http://localhost:4280; API http://localhost:5180.
 
-## Preserved baseline and delivery
+## Delivered and verified
 
-The original clean ten-commit/15-screenshot/six-service Phase II baseline was inspected and all 311 tests/checks rerun successfully before existing feature edits. Existing database/history were preserved through additive Operations migrations and restarts.
+Preserved the original 473-test baseline,14 commits,28 PNGs and application data. Final regression:313 backend unit,16 integration,17 frontend unit,21 Chrome,31 original API,36 Phase II API,46 Phase III API,9 isolated production identity and 6 ERP cases = 495. Additional backup/TLS/clean-install/DNS/config controls = 49. No final suite failures/skips/flaky tests.
 
-Delivered: six real local protocol profiles (five HTTP verbs, SOAP 1.1/1.2 WSDL/Echo/Fault, FTP, pinned SFTP password/private key); AES-GCM credentials with separate key/trust volumes; eight scoped EDI profiles with visual editing/mapping; ordered XML infoset roundtrip; cron/interval scheduler and durable run history; immutable JSON/XSD/CSV/EDI registry with actual workflow schemaId validation; bounded batch replay/audit search and preview-only retention; UI focus mode, responsive/i18n/theme fixes.
+Added default-disabled Admin content retention with signed bounded approvals and retained identity/idempotency/audit; positive erasure uses isolated synthetic data. Added cancellable credential-key retrieval with v1 encryption compatibility. Fixed cron wildcard weekdays, header-only/duplicate CSV schema validation, chronological message history, expensive ERP health imports, stale Nginx DNS and mobile Partners widths. Workflow keyboard/busy/role controls and stale mapping previews were corrected.
 
-## Actual evidence
+Recovery evidence includes encrypted authenticated backup/empty-target restore, local TLS, fail-closed production configuration and a unique-network/volume fresh startup/migrations/auth/demo rehearsal. Main restart/proxy verification retained 152 messages,66 immutable mapping versions, operations/history and encrypted pinned SFTP state. All34 existing synthetic ERP receipts survived its probe recreation. Main retention audit/erasure markers remain zero.
 
-Final suites passed: 304 backend unit, 9 real integration, 15 frontend unit, 18 Chrome E2E, 31 original API, 35 Phase II API, 46 Phase III API, 9 isolated production and 6 ERP checks: 473 total, with no skipped/flaky final tests. Builds passed with zero backend warnings/errors; strict Angular output is 644523 JS bytes. Sixty desktop theme/language combinations and 15 mobile views passed without overflow/API/page errors.
+All A-F runtime demos passed and their actual results were recaptured. Browser evidence covers180 new combinations plus the preserved 75-view test. There are60 actual PNGs,32 new. Exact evidence, earlier failures and limits: TEST_REPORT and phase-iv reports.
 
-Restart retained 106 messages, 47 mapping versions, workflow/user/partner/schema/schedule/history/retention data and working encrypted/pinned SFTP access. Small measured API p95 was 24.34ms; eight broker jobs completed in 2.597s. See TEST_REPORT and phase-iii/PERFORMANCE for exact constraints, commands and local evidence.
+## Security and release boundaries
 
-## Open release gates and limits
+NuGet/npm and 10 exact Python pins report zero advisories in checked feeds. Python TLS failure was recovered using strict-HTTPS Windows curl. OS assessment remains **BLOCKED:0/7 images scanned**. The old3.65 GB SQLite scratch passes structural/freshness checks but lacks a trusted upstream raw-file/archive checksum; official bounded download attempts failed. Nothing was deleted or validation-bypassed.
 
-OS-image scan failed to initialize its public advisory DB (unexpected EOF), so no CVE result is claimed. Remote CI, clean-machine human installation, production load/HA/backup/TLS/KMS/retention enforcement remain unverified. Connectors are fixed local text-transfer profiles; generic external credential/profile CRUD, binary/resume/stateful file watching are deferred. Schema/cron are bounded subsets; legacy mapping XML remains a local-name projection separate from the new infoset. EDI is synthetic structural grammar support, not certification.
+Bounded publication review identified no selected real secret; public Development defaults remain synthetic. One non-noreply author identity requires owner privacy review. Final source license, repository visibility, push/tag/release and hosted CI remain pending. Production KMS/rotation/HA/offsite DR/capacity are not certified.
 
-Public synthetic defaults remain in Git history; production rejects demo identities/public signing defaults. A generated partial public scanner DB (~3.6GB) remains ignored under artifacts/grype-db because automatic approval policy rejected its cleanup. No bypass or app-volume deletion occurred.
-
-Actual agents/files are in AGENT_REPORTS; continuation is in NEXT_STEPS. Project/global tools/Codex/other applications were preserved.
+Actual Phase IV source commits:7da4bcc,da3619d,9f80f00,9cbc6a9. The final documentation/security/CI checkpoint accompanies these; inspect git log for its hash. Three actual child agents covered security, operations and UI. No public repository/push/license/history rewrite/global tool change/foreign-project modification occurred. NEXT_STEPS provides safe continuation.

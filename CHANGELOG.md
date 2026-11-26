@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase IV — Unpublished local audit
+
+- Added default-disabled Admin content retention with signed, bounded approvals, transactional revalidation, replay protection and preserved idempotency/audit.
+- Added asynchronous cancellable credential-key abstraction with a local file provider and v1 envelope compatibility.
+- Fixed wildcard-step cron weekday handling and header-only/ambiguous CSV schema validation.
+- Added authenticated encrypted backups, guarded isolated restore, local TLS examples and DR/migration guidance.
+- Replaced a failing protocol test image-builder adapter with a bounded real Docker CLI build; transport/security assertions remain intact.
+- Performed independent source/publication/license review. OS and Python current-advisory refresh remain blocked; no clean scan or production-ready claim.
+- Verified544 defined tests/checks, seven healthy services and60 actual PNGs; fixed Nginx DNS recovery, chronological message history and mobile Partner widths.
+- Current Python feed refresh recovered via strict-HTTPS curl; OS image assessment remains blocked.
+- Exact final browser/clean-install/test evidence and owner publication/license/privacy gates: docs/RELEASE_READINESS.md.
+
 ## v0.1.0-beta - Unpublished local Phase III preparation
 
 - Added six real local HTTP/SOAP/FTP/SFTP profiles, strict SSH host verification and AES-GCM credentials with separate key storage.
@@ -12,7 +24,7 @@
 - Verified 473 tests/checks, seven healthy services, restart persistence and bounded measured performance; 28 actual PNGs.
 - OS vulnerability scan remains blocked by advisory DB download failure. Remote CI, production readiness, license and public publication remain pending.
 
-## 0.2.0 - Unreleased, local Phase II
+## Phase II - Historical unpublished local increment
 
 - Added bounded sixteen-type workflow engine, immutable definitions and execution history.
 - Connected RabbitMQ quorum queues, transactional outbox, confirms/ACK, retries, DLQ and deduplication.
@@ -23,7 +35,7 @@
 - Added workflow/EDI/admin screens, bilingual preferences, queue polling/CSV and nonroot read-only application containers.
 - Final evidence is in docs/TEST_REPORT.md; no public release or license decision.
 
-## 0.1.0 — Unreleased
+## Phase I - Historical unpublished MVP
 
 - Added .NET 10 modular API/Domain/Application/Infrastructure/Worker solution with PostgreSQL migration/snapshot and pinned package locks.
 - Added JWT roles, persisted messages/history/audit, real dashboard, partner creation/listing, bounded retry/idempotency/Pending recovery and local synthetic ERP scenario.

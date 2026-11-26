@@ -1,30 +1,27 @@
 # Backlog
 
-Updated 2026-11-26. Acceptance evidence: TEST_REPORT and phase-iii reports.
+Updated 2026-11-26. Phase IV acceptance evidence: TEST_REPORT and phase-iv reports.
 
-## Verified local beta
+## Implemented and locally verified
 
-- [x] Revalidate311 baseline checks; preserve existing data and original integration flows.
-- [x] SOAP 1.1/1.2, WSDL inspection, faults, five HTTP verbs and bounded real local file adapters.
-- [x] SFTP password/private key with mandatory host pin; AES-GCM runtime secrets.
-- [x] Eight synthetic EDI profiles, new fixtures, structural editing/mapping/roundtrip.
-- [x] Namespace/prefix/attribute/mixed/UTF infoset with declared lexical limits.
-- [x] Scheduler cron/interval/timezone/lease/history/manual and real automatic execution.
-- [x] Versioned JSON/XSD/CSV/EDI registry with actual workflow validation.
-- [x] Batch replay20 with audit; retention persisted PreviewOnly, no deletion.
-- [x] Final304 backend unit/9 integration/15 frontend unit/18 E2E and127 API/security/ERP checks.
-- [x] Bounded measured performance, seven-service restart persistence, 28 real screenshots.
-- [x] Source/license/docs/CI/beta-release preparation and meaningful local commits.
+- Preserved existing16 workflow types/14 mapping operations/8 synthetic EDI profiles and A?F API demos.
+- Key-provider extension with cancellation/fail-closed bounded local retrieval and compatibility tests.
+- Explicit Admin-only retention previews and default-disabled signed bounded content erasure, identity/idempotency/audit preserved; positive tests isolated.
+- Cron wildcard-day and header-only/duplicate CSV schema corrections with regressions.
+- Encrypted backup/empty-target restore, actual restored authentication and TLS trust examples.
+- Unique-project/network/volume startup/migrations/auth/retention/demo rehearsal; early failures retained honestly.
+- Lighter ERP status probe with original 3 second bound and preserved synthetic receipt ledger.
+- UI keyboard/busy/preview/accessibility fixes; exact final browser scope belongs to TEST_REPORT.
+- Independent source/history/notices audit and PASS/BLOCKED/NOT TESTED release reports.
 
 ## Remaining acceptance
 
-1. P0 OS image CVE gate: Grype DB download/init failed unexpected EOF; retry safely with a complete validated DB, scan all seven images, review fixes.
-2. P0 Owner license/visibility/push decisions and observed remote CI. No publication approval has been inferred.
-3. P1 Production provisioning/KMS/rotation/TLS/backups/restore, broker HA, retention enforcement and capacity/SLO evidence.
-4. P1 Generic secure external connector registry/credential CRUD; binary/resume/archiving/stateful new-file watching.
-5. P1 Full JSON Schema/cron/calendar support, schema-aware mapping and namespace-preserving legacy projection.
-6. P1 Wider EDI grammars/conformance, event-triggered workflows, push monitoring and complete dynamic localization.
-7. P2 Clean-machine human install and broader accessibility/representative load audit.
-8. Housekeeping: generated partial public scanner DB remains ignored after automatic cleanup rejection; do not bypass the policy.
+1. P0 Complete verified current advisory DB and seven OS image scans; retain current three-feed audit evidence and refresh before release when needed.
+2. P0 Owner license/author privacy/repository/visibility/push/release decisions; no automatic history rewrite.
+3. P1 Observed hosted CI and independent clean-machine human installation.
+4. P1 Production KMS/rotation/owner provisioning, public TLS, coordinated full-state/offsite DR and representative capacity/HA.
+5. P1 General secure connector lifecycle, binary/resume/stateful polling and fuller EDI/schema/cron semantics.
+6. P1 Complete dynamic localization and broader assistive-technology audit.
+7. Housekeeping: preserve ignored3.65 GB scanner scratch after previous cleanup rejection unless applicable owner approval changes.
 
-File ownership/changes: AGENT_REPORTS. Commands/failures: TEST_REPORT. Design decisions: ADR007/008 and ARCHITECTURE.
+Do not erase main data for tests, delete foreign resources, relax security to pass tests or infer completion from source alone.
