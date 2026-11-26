@@ -45,7 +45,7 @@
 </span>
 </div>
 <div class="nav-label">{{tr('WORKSPACE')}}</div>
-<nav>@for(item of nav;track item.label){@if(!item.admin||role()==='Admin'){<button [title]="tr(item.label)" [class.active]="page()===item.label" (click)="navigate(item.label)">
+<nav>@for(item of nav;track item.label){@if(!item.admin||role()==='Admin'){<button [attr.data-page]="item.label" [title]="tr(item.label)" [class.active]="page()===item.label" (click)="navigate(item.label)">
 <span class="nav-icon">{{item.icon}}</span>{{tr(item.label)}}@if(item.label==='Message monitor' && dashboard()){<small>{{dashboard()?.total}}</small>}</button>}}</nav>
 <div class="sidebar-bottom">
 <div class="sandbox">
@@ -444,11 +444,14 @@
  @if(page()==='Queue monitor'){
 <section class="panel"><div class="panel-heading"><div><h2>{{t('Queue monitor','Kuyruk izleme')}}</h2><p>{{t('Actual broker queue depths and durable application state.','Gerçek aracı kuyruk derinlikleri ve kalıcı uygulama durumu.')}}</p></div></div>
 @if(queues();as q){<div class="health-strip"><span>{{t('Broker available','Aracı kullanılabilir')}}: {{q.available?t('Yes','Evet'):t('No','Hayır')}}</span><span>{{t('Outbox pending','Giden kutusunda bekleyen')}}: {{q.outboxPending}}</span><span>{{t('Dead-lettered messages','Hatalı mesajlar')}}: {{q.deadLettered}}</span></div><div class="table-scroll"><table><thead><tr><th>{{t('Queue','Kuyruk')}}</th><th>{{t('Ready messages','Hazır mesajlar')}}</th><th>{{t('Broker subscriptions','Aracı abonelikleri')}}</th></tr></thead><tbody>@for(queue of q.queues;track queue.name){<tr><td>{{queue.name}}</td><td>{{queue.messages}}</td><td>{{queue.consumers}}</td></tr>}@empty{<tr><td colspan="3">{{t('No broker queue data available.','Aracı kuyruk verisi yok.')}}</td></tr>}</tbody></table></div><p class="fine">{{t('Polling workers may have zero broker subscriptions.','Sorgulayan işçilerin aracı aboneliği sıfır olabilir.')}}</p>}</section>
-<section class="panel"><h2>{{t('Error management','Hata yönetimi')}}</h2><p>{{t('Messages that exhausted asynchronous attempts. Reprocessing starts an explicit new bounded cycle.','Asenkron denemeleri tükenen mesajlar. Yeniden işleme, sınırlı yeni bir döngü başlatır.')}}</p>@for(m of deadLetters();track m.id){<div class="saved-row"><button class="id-link" (click)="navigate('Message monitor');detail(m.id)">{{m.id.slice(0,8)}}</button><span>{{m.source}} → {{m.target}}</span><span>{{m.error}}</span><button class="secondary" [disabled]="busy()||!canWrite()" (click)="reprocess(m)">{{t('Reprocess','Yeniden işle')}}</button></div>}@empty{<div class="empty">{{t('No dead-lettered messages.','Hatalı mesaj yok.')}}</div>}</section>}
+<section class="panel"><h2>{{t('Error management','Hata yönetimi')}}</h2><p>{{t('Messages that exhausted asynchronous attempts. Reprocessing starts an explicit new bounded cycle.','Asenkron denemeleri tükenen mesajlar. Yeniden işleme, sınırlı yeni bir döngü başlatır.')}}</p>@if(canWrite()){<div class="workspace-actions"><button class="primary" [disabled]="busy()||batchSelection.size===0" (click)="batchReprocess()">{{t('Reprocess selected','Seçilenleri yeniden işle')}} ({{batchSelection.size}} / 20)</button></div>}@for(result of batchResults();track result.id){<div class="saved-row"><span class="mono">{{result.id}}</span><span>{{result.status}}</span></div>}@for(m of deadLetters();track m.id){<div class="saved-row">@if(canWrite()){<input type="checkbox" [checked]="batchSelection.has(m.id)" [disabled]="!batchSelection.has(m.id)&&batchSelection.size>=20" [attr.aria-label]="t('Select message ','Mesajı seç ')+m.id" (change)="selectBatch(m.id,$event)">}<button class="id-link" (click)="navigate('Message monitor');detail(m.id)">{{m.id.slice(0,8)}}</button><span>{{m.source}} → {{m.target}}</span><span>{{m.error}}</span><button class="secondary" [disabled]="busy()||!canWrite()" (click)="reprocess(m)">{{t('Reprocess','Yeniden işle')}}</button></div>}@empty{<div class="empty">{{t('No dead-lettered messages.','Hatalı mesaj yok.')}}</div>}</section>}
  @if(page()==='Workflow designer'){<workflow-designer [token]="token()" [language]="language()" [canDesign]="canDesign()" [canOperate]="canWrite()" />}
- @if(page()==='EDI inspector'){<edi-inspector [token]="token()" [language]="language()" />}
+ @if(page()==='EDI inspector'){<edi-inspector [token]="token()" [language]="language()" [canOperate]="canWrite()" />}
  @if(['Users','Audit trail','Connections'].includes(page())){<administration-panel [token]="token()" [language]="language()" [section]="page()" [canDesign]="canDesign()" />}
+ @if(page()==='Connections'){<connector-workspace [token]="token()" [language]="language()" [canOperate]="canWrite()" />}
+ @if(['Scheduler','Schema registry','XML roundtrip'].includes(page())){<enterprise-workspace [token]="token()" [language]="language()" [section]="page()" [canDesign]="canDesign()" [canOperate]="canWrite()" />}
  @if(page()==='Settings'){<section class="panel"><h2>{{t('Workspace preferences','Çalışma alanı tercihleri')}}</h2><p>{{t('Theme and language are stored on this browser. Authentication remains in memory.','Tema ve dil bu tarayıcıda saklanır. Kimlik doğrulama bellekte kalır.')}}</p><div class="settings-preferences"><div><h3>{{t('Language','Dil')}}</h3><p>{{language()==='tr'?'Türkçe':'English'}}</p><button class="secondary" (click)="toggleLanguage()">{{t('Switch to Turkish','İngilizceye geç')}}</button></div><div><h3>{{t('Theme','Tema')}}</h3><p>{{tr(dark()?'Dark':'Light')}}</p><button class="secondary" (click)="toggleTheme()">{{dark()?t('Use light theme','Açık temayı kullan'):t('Use dark theme','Koyu temayı kullan')}}</button></div></div></section>}
+ @if(page()==='Settings'&&role()==='Admin'){<retention-settings [token]="token()" [language]="language()" />}
  @if(page()==='Platform'){<section class="panel platform">
 <span class="pill">{{tr('MVP CAPABILITIES')}}</span>
 <h2>{{tr('A focused foundation for enterprise integration')}}</h2>
@@ -464,13 +467,13 @@
 </div>
 <div>
 <h3>{{tr('Planned capabilities')}}</h3>
-<p>{{t('Workflow orchestration and synthetic EDI inspection are available. Additional connection adapters remain on the roadmap.','İş akışı yönetimi ve sentetik EDI inceleme kullanılabilir. Ek bağlantı bağdaştırıcıları yol haritasında izlenir.')}}</p>
+<p>{{t('Workflows, eight synthetic EDI profiles, local protocol adapters, scheduling and schema validation are available. Production operations remain separate release gates.','İş akışları, sekiz sentetik EDI profili, yerel protokol adaptörleri, zamanlama ve şema doğrulama kullanılabilir. Üretim operasyonları ayrı yayın koşullarıdır.')}}</p>
 </div>
 </div>
 </section>}
  <footer class="content-footer">
 <span>IntegrationHub <b> / </b> {{tr('Connected with confidence')}}</span>
-<span>{{tr('Development workspace · v0.1.0')}}</span>
+<span>{{tr('Development workspace · v0.1.0-beta')}}</span>
 </footer>
  </main>
 </div>

@@ -1,0 +1,39 @@
+import {Component,Input,OnChanges,ChangeDetectorRef,inject} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {ApiClient} from './api-client';
+import {parseSchemaDefinition} from './schema-definition';
+interface Version {id:string;name:string;version:number}
+interface Schedule {id:string;name:string;workflowId:string;kind:string;expression:string;timezone:string;isEnabled:boolean;nextRunAt:string|null;lastRunAt:string|null;lastStatus:string|null}
+interface ScheduleRun {id:string;status:string;startedAt:string;durationMs:number;executionId:string|null;error:string|null}
+interface SchemaVersion extends Version {kind:string;definition:string;mappingId?:string|null;workflowId?:string|null;createdAt:string}
+@Component({selector:'enterprise-workspace',standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./enterprise.html',styleUrls:['./enterprise.css']})
+export class EnterpriseWorkspace implements OnChanges {
+ @Input() token='';@Input() language='en';@Input() section='Scheduler';@Input() canDesign=false;@Input() canOperate=false;
+ private client=inject(ApiClient);private cdr=inject(ChangeDetectorRef);busy=false;error='';notice='';workflows:Version[]=[];mappings:Version[]=[];schedules:Schedule[]=[];schemas:SchemaVersion[]=[];runs:ScheduleRun[]=[];historyName='';
+ scheduleName='Synthetic scheduled integration';workflowId='';scheduleKind='Interval';expression='60';timezone='UTC';isEnabled=false;sourceFormat='JSON';schedulePayload='{"order":{"id":"SCHEDULE-DEMO","total":42.5}}';
+ schemaName='Synthetic order schema';schemaKind='JSON';schemaDefinition='{"type":"object","required":["id"],"properties":{"id":{"type":"string"}}}';schemaPayload='{"id":"ORDER-1001"}';schemaMappingId='';schemaWorkflowId='';validation:{valid:boolean;errors:string[]}|null=null;
+ xmlPayload='<?xml version="1.0" encoding="utf-8"?><o:order xmlns:o="urn:integrationhub:orders" xmlns:c="urn:integrationhub:customer" id="DEMO-1">Before <c:name>Atlas &amp; Sons</c:name><![CDATA[ after <content> ]]><o:line/><o:line>İstanbul</o:line></o:order>';xmlDocument='';xmlOutput='';xmlBase64='';xmlEncoding='';xmlLimitations:string[]=[];
+ t(en:string,tr:string){return this.language==='tr'?tr:en}
+ ngOnChanges(){void this.action(()=>this.load())}
+ async action(fn:()=>Promise<void>){this.busy=true;this.error='';this.notice='';try{await fn()}catch(e){this.error=e instanceof Error?e.message:String(e)}finally{this.busy=false;this.cdr.markForCheck()}}
+ api(path:string,body?:unknown){return this.client.request(path,this.token,body)}
+ reload(){void this.action(()=>this.load())}
+ async load(){if(this.section==='Scheduler'){[this.schedules,this.workflows]=await Promise.all([this.api('/schedules'),this.api('/workflows')]);if(!this.workflowId)this.workflowId=this.workflows[0]?.id||''}if(this.section==='Schema registry')[this.schemas,this.workflows,this.mappings]=await Promise.all([this.api('/schemas'),this.api('/workflows'),this.api('/mappings')]);this.cdr.markForCheck()}
+ scheduleKindChanged(){this.expression=this.scheduleKind==='Cron'?'0 * * * *':'60'}
+ createSchedule(){void this.action(async()=>{await this.api('/schedules',{name:this.scheduleName,workflowId:this.workflowId,kind:this.scheduleKind,expression:this.expression,timezone:this.timezone,isEnabled:this.isEnabled,payload:this.schedulePayload,sourceFormat:this.sourceFormat});await this.load();this.notice=this.t('Schedule saved.','Zamanlama kaydedildi.')})}
+ toggleSchedule(schedule:Schedule){void this.action(async()=>{await this.api('/schedules/'+schedule.id+'/toggle',{isEnabled:!schedule.isEnabled});await this.load();this.notice=this.t('Schedule activity updated.','Zamanlama etkinliği güncellendi.')})}
+ triggerSchedule(schedule:Schedule){void this.action(async()=>{const result=await this.api('/schedules/'+schedule.id+'/trigger',{});await this.load();await this.loadHistory(schedule);this.notice=this.t('Manual schedule trigger: ','El ile zamanlama tetiklemesi: ')+result.status})}
+ async loadHistory(schedule:Schedule){this.historyName=schedule.name;this.runs=await this.api('/schedules/'+schedule.id+'/runs');this.cdr.markForCheck()}
+ history(schedule:Schedule){void this.action(()=>this.loadHistory(schedule))}
+ schemaSample(){const examples:Record<string,[string,string]>={JSON:['{"type":"object","required":["id"],"properties":{"id":{"type":"string"}}}','{"id":"ORDER-1001"}'],XSD:['<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="order" type="xs:string"/></xs:schema>','<order>Synthetic order</order>'],CSV:['{"columns":[{"name":"id","type":"string","required":true},{"name":"quantity","type":"number","required":true}]}','id,quantity\nDEMO-1,2'],EDI:['ORDERS-D96A-synthetic-v1',"UNB+UNOC:3+SYNTHETICBUYER+SYNTHETICSUPPLIER+261126:0900+DEMO1'UNH+1+ORDERS:D:96A:UN'BGM+220+DEMO-1001+9'DTM+137:20261126:102'NAD+BY+SYNBUYER::92'NAD+SU+SYNSUPPLIER::92'LIN+1++DEMO-TEAL-01:SA'QTY+21:2'UNS+S'UNT+9+1'UNZ+1+DEMO1'"]};[this.schemaDefinition,this.schemaPayload]=examples[this.schemaKind];this.validation=null}
+ validateSchema(){void this.action(async()=>{this.validation=await this.api('/schemas/validate',{kind:this.schemaKind,definition:this.schemaDefinition,payload:this.schemaPayload})})}
+ saveSchema(){void this.action(async()=>{await this.api('/schemas',{name:this.schemaName,kind:this.schemaKind,definition:this.schemaDefinition,mappingId:this.schemaMappingId||null,workflowId:this.schemaWorkflowId||null});await this.load();this.notice=this.t('Schema version saved.','Şema sürümü kaydedildi.')})}
+ useSchema(schema:Pick<SchemaVersion,'name'|'kind'|'definition'|'mappingId'|'workflowId'>){this.schemaName=schema.name;this.schemaKind=schema.kind;this.schemaDefinition=schema.definition;this.schemaMappingId=schema.mappingId||'';this.schemaWorkflowId=schema.workflowId||'';this.validation=null;this.notice=this.t('Schema version loaded.','Şema sürümü yüklendi.')}
+ download(name:string,value:string,type='application/json'){const url=URL.createObjectURL(new Blob([value],{type}));const link=document.createElement('a');link.href=url;link.download=name;link.click();URL.revokeObjectURL(url)}
+ exportSchema(schema:SchemaVersion){this.download('integrationhub-schema.json',JSON.stringify({name:schema.name,kind:schema.kind,definition:schema.definition,mappingId:schema.mappingId||null,workflowId:schema.workflowId||null},null,2))}
+ importSchema(event:Event){const input=event.target as HTMLInputElement;const file=input.files?.[0];if(!file)return;void this.action(async()=>{if(file.size>512000)throw new Error(this.t('Schema import maximum 512000 bytes.','Şema içe aktarımı en fazla 512000 bayt olabilir.'));const value=parseSchemaDefinition(await file.text());this.useSchema(value);this.notice=this.t('Schema imported locally. Save validates it on the server.','Şema yerel olarak içe aktarıldı. Kaydetme sunucuda doğrular.')}).finally(()=>{input.value=''})}
+ parseXml(){void this.action(async()=>{const result=await this.api('/xml/parse',{payload:this.xmlPayload});this.xmlDocument=JSON.stringify(result.document,null,2);this.xmlOutput=result.xml;this.xmlEncoding=result.encoding;this.xmlLimitations=result.limitations||[];this.xmlBase64=''})}
+ serializeXml(){void this.action(async()=>{if(this.xmlDocument.length>4000000)throw new Error('XML infoset maximum 4000000 characters.');const result=await this.api('/xml/serialize',{document:JSON.parse(this.xmlDocument)});this.xmlOutput=result.xml;this.xmlBase64=result.base64;this.xmlEncoding=result.encoding})}
+ downloadXml(){if(!this.xmlBase64){this.download('integrationhub-roundtrip.xml',this.xmlOutput,'application/xml');return}const bytes=Uint8Array.from(atob(this.xmlBase64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/xml'}));const link=document.createElement('a');link.href=url;link.download='integrationhub-roundtrip.xml';link.click();URL.revokeObjectURL(url)}
+}
