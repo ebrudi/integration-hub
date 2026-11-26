@@ -44,6 +44,10 @@ jobs:
           node-version: '22.22.0'
       - name: Authenticated integration smoke
         run: node scripts/smoke.mjs
+      - name: Phase II workflows, broker, EDI, administration and authorization
+        run: node scripts/phase2-smoke.mjs
+      - name: Production identity isolation
+        run: node scripts/production-security-check.mjs
       - name: ERP runtime contract
         run: docker compose exec -T erp-mock python - < tests/erp-mock/test_http.py
       - run: npm ci

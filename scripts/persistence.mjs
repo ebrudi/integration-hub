@@ -13,6 +13,10 @@ async function read(path){
 }
 const before=await read('/api/dashboard');
 const mappings=await read('/api/mappings');
+const paths=['/api/workflows','/api/users','/api/partners'];
+const snapshots=await Promise.all(paths.map(read));
+const workflow=snapshots[0][0];
+const executions=workflow?await read(`/api/workflows/${workflow.id}/executions`):[];
 const docker=process.env.DOCKER_EXE||(process.platform==='win32'?'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe':'docker');
 function compose(args){const p=spawnSync(docker,['compose',...args],{cwd:root,encoding:'utf8',timeout:120000});process.stdout.write(p.stdout||'');process.stderr.write(p.stderr||'');assert.equal(p.status,0,p.error?.message||p.stderr);}
 compose(['restart','postgres','api','worker']);
@@ -20,4 +24,6 @@ compose(['up','-d','--wait','--wait-timeout','90','api','worker','web']);
 const after=await read('/api/dashboard');const restored=await read('/api/mappings');
 assert.equal(after.total,before.total,'Messages must survive service restart');
 assert.deepEqual(restored.map(x=>x.id).sort(),mappings.map(x=>x.id).sort(),'Mapping versions must survive restart');
-console.log(`PASS service-restart persistence: ${after.total} messages and ${restored.length} immutable mapping versions retained.`);
+for(let i=0;i<paths.length;i++){const restored=await read(paths[i]);assert.deepEqual(restored.map(x=>x.id).sort(),snapshots[i].map(x=>x.id).sort(),`${paths[i]} must survive restart`);}
+if(workflow){const restored=await read(`/api/workflows/${workflow.id}/executions`);assert.deepEqual(restored.map(x=>x.id).sort(),executions.map(x=>x.id).sort(),'Workflow history must survive restart');}
+console.log(`PASS service-restart persistence: workflows/users/partners/history verified;  ${after.total} messages and ${restored.length} immutable mapping versions retained.`);

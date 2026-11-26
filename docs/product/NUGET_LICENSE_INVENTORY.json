@@ -1,429 +1,439 @@
 [
-    {
-        "Package":  "BouncyCastle.Cryptography/2.7.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "coverlet.collector/6.0.4",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Docker.DotNet.Enhanced.X509/3.129.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Docker.DotNet.Enhanced/3.129.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.AspNetCore.OpenApi/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.CodeCoverage/17.14.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.EntityFrameworkCore.Abstractions/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.EntityFrameworkCore.Analyzers/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.EntityFrameworkCore.Relational/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.EntityFrameworkCore/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Caching.Abstractions/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Caching.Memory/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.Abstractions/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.Abstractions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.Binder/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.CommandLine/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.FileExtensions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.Json/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration.UserSecrets/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Configuration/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.DependencyInjection/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.DependencyInjection/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.DependencyModel/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Diagnostics.Abstractions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Diagnostics/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.FileProviders.Abstractions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.FileProviders.Physical/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.FileSystemGlobbing/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Hosting.Abstractions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Hosting/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Http/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.Abstractions/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.Abstractions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.Configuration/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.Console/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.Debug/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.EventLog/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging.EventSource/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Logging/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Options.ConfigurationExtensions/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Options/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Options/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Primitives/10.0.0",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.Extensions.Primitives/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.IdentityModel.Abstractions/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.IdentityModel.JsonWebTokens/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.IdentityModel.Logging/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.IdentityModel.Protocols.OpenIdConnect/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.IdentityModel.Protocols/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.IdentityModel.Tokens/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.NET.Test.Sdk/17.14.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.OpenApi/2.7.5",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.TestPlatform.ObjectModel/17.14.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Microsoft.TestPlatform.TestHost/17.14.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Newtonsoft.Json/13.0.3",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.0",
-        "License":  "PostgreSQL",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Npgsql/10.0.0",
-        "License":  "PostgreSQL",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.AspNetCore/10.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Extensions.Hosting/10.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Extensions.Logging/10.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Formatting.Compact/3.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Settings.Configuration/10.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Sinks.Console/6.1.1",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Sinks.Debug/3.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog.Sinks.File/7.0.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Serilog/4.3.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "SharpZipLib/1.4.2",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "SSH.NET/2026.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "System.Diagnostics.EventLog/10.0.13",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "System.IdentityModel.Tokens.Jwt/8.0.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Testcontainers.PostgreSql/4.8.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "Testcontainers/4.8.1",
-        "License":  "MIT",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit.abstractions/2.0.3",
-        "License":  "Apache-2.0",
-        "Type":  "official-source-followup",
-        "Source":  "https://github.com/xunit/abstractions.xunit/blob/main/license.txt",
-        "Note":  "Cached historical nuspec has legacy license URL only; current official abstractions repository declares Apache-2.0. Exact release tag not resolved."
-    },
-    {
-        "Package":  "xunit.analyzers/1.18.0",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit.assert/2.9.3",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit.core/2.9.3",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit.extensibility.core/2.9.3",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit.extensibility.execution/2.9.3",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit.runner.visualstudio/3.1.4",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    },
-    {
-        "Package":  "xunit/2.9.3",
-        "License":  "Apache-2.0",
-        "Type":  "expression"
-    }
+  {
+    "Package": "BouncyCastle.Cryptography/2.7.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "coverlet.collector/6.0.4",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Docker.DotNet.Enhanced.X509/3.129.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Docker.DotNet.Enhanced/3.129.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.AspNetCore.Authentication.JwtBearer/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.AspNetCore.OpenApi/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.CodeCoverage/17.14.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.EntityFrameworkCore.Abstractions/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.EntityFrameworkCore.Analyzers/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.EntityFrameworkCore.Relational/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.EntityFrameworkCore/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Caching.Abstractions/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Caching.Memory/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.Abstractions/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.Abstractions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.Binder/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.CommandLine/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.EnvironmentVariables/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.FileExtensions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.Json/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration.UserSecrets/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Configuration/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.DependencyInjection/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.DependencyInjection/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.DependencyModel/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Diagnostics.Abstractions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Diagnostics/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.FileProviders.Abstractions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.FileProviders.Physical/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.FileSystemGlobbing/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Hosting.Abstractions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Hosting/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Http/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.Abstractions/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.Abstractions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.Configuration/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.Console/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.Debug/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.EventLog/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging.EventSource/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Logging/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Options.ConfigurationExtensions/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Options/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Options/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Primitives/10.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.Extensions.Primitives/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.IdentityModel.Abstractions/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.IdentityModel.JsonWebTokens/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.IdentityModel.Logging/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.IdentityModel.Protocols.OpenIdConnect/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.IdentityModel.Protocols/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.IdentityModel.Tokens/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.NET.Test.Sdk/17.14.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.OpenApi/2.7.5",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.TestPlatform.ObjectModel/17.14.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Microsoft.TestPlatform.TestHost/17.14.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Newtonsoft.Json/13.0.3",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.0",
+    "License": "PostgreSQL",
+    "Type": "expression"
+  },
+  {
+    "Package": "Npgsql/10.0.0",
+    "License": "PostgreSQL",
+    "Type": "expression"
+  },
+  {
+    "Package": "RabbitMQ.Client/7.3.0",
+    "License": "Apache-2.0 OR MPL-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.AspNetCore/10.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Extensions.Hosting/10.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Extensions.Logging/10.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Formatting.Compact/3.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Settings.Configuration/10.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Sinks.Console/6.1.1",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Sinks.Debug/3.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog.Sinks.File/7.0.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "Serilog/4.3.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "SharpZipLib/1.4.2",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "SSH.NET/2026.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "System.Diagnostics.EventLog/10.0.13",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "System.IdentityModel.Tokens.Jwt/8.0.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "System.Threading.RateLimiting/8.0.0",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Testcontainers.PostgreSql/4.8.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "Testcontainers/4.8.1",
+    "License": "MIT",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit.abstractions/2.0.3",
+    "License": "Apache-2.0",
+    "Type": "official-source-followup",
+    "Source": "https://github.com/xunit/abstractions.xunit/blob/main/license.txt",
+    "Note": "Cached historical nuspec has legacy license URL only; current official abstractions repository declares Apache-2.0. Exact release tag not resolved."
+  },
+  {
+    "Package": "xunit.analyzers/1.18.0",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit.assert/2.9.3",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit.core/2.9.3",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit.extensibility.core/2.9.3",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit.extensibility.execution/2.9.3",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit.runner.visualstudio/3.1.4",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  },
+  {
+    "Package": "xunit/2.9.3",
+    "License": "Apache-2.0",
+    "Type": "expression"
+  }
 ]

@@ -44,6 +44,11 @@ services:
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
   api:
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
     build:
       context: .
       dockerfile: src/IntegrationHub.API/Dockerfile
@@ -61,6 +66,11 @@ services:
         condition: service_healthy
     restart: unless-stopped
   worker:
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
     build:
       context: .
       dockerfile: src/IntegrationHub.Worker/Dockerfile
@@ -70,9 +80,14 @@ services:
         condition: service_healthy
     restart: unless-stopped
   web:
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
     build: ./src/integration-hub-web
     ports:
-      - '127.0.0.1:4280:80'
+      - '127.0.0.1:4280:8080'
     depends_on:
       api:
         condition: service_healthy

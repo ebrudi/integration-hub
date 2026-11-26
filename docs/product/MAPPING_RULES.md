@@ -17,7 +17,7 @@ This reference follows the implementation in `IntegrationHub.Application/Transfo
 }
 ```
 
-`source` is a dot-separated input path. Numeric components read array indexes, for example `lines.0.sku`. `target` is a dot-separated object path; missing parent objects are created. Target arrays, wildcard paths, escaped literal dots in field names and per-item array iteration are not supported. Conflicting parent/scalar paths fail validation. Duplicate exact target paths and ancestor/descendant target collisions are rejected during configuration validation.
+`source` is a dot-separated input path. Numeric components read array indexes, for example `lines.0.sku`. `target` is a dot-separated object path; missing parent objects are created. The `array` operation creates a target array by applying relative item rules. Arbitrary target index assignment, wildcard paths and escaped literal dots in field names remain unsupported. Conflicting parent/scalar paths fail validation. Duplicate exact target paths and ancestor/descendant target collisions are rejected during configuration validation.
 
 `required` rejects a null/missing or empty-string result. Whitespace strings, zero and false are valid values; it is not a complete schema validator. Rules read the original input, not results produced by earlier rules.
 
@@ -46,6 +46,7 @@ Saving calls dedicated configuration validation without executing data-dependent
 - Rules: at most200; target/source path lengths at most200 characters; target nesting at most16.
 - Source field/value and concatenation result:100,000 characters.
 - Cumulative mapped serialized values and final serialized output:2,000,000 characters. Character counts are not byte limits; HTTP request cap is separate.
+- Array mapping: at most200 source items per array, at most four nested array operations and2000 total rule/item work units per execution. Definition validation has a separate2000-rule budget. Nested serialized values count toward the shared2,000,000-character expansion budget at every produced level.
 - Unsupported operations fail; numeric conversion overflow is a controlled validation error.
 - No network calls, filesystem access, code loading or template execution are performed by mapping rules.
 
@@ -94,3 +95,27 @@ Expected semantic JSON output:
 ```
 
 Decimal lexical trailing zeros may differ after consumers parse/reserialize JSON; compare numeric meaning. To use a boolean or number as a conditional result, a later explicit typed branch feature would be needed: the current conditional operation returns strings only. Rules always read original input, so a subsequent rule cannot consume a target value produced by another rule.
+
+## Collection and lookup operations
+
+The engine supports fourteen operations: the twelve above plus `array` and `lookup`. Both use the existing rule shape and immutable mapping versions. Configuration is declarative JSON text in `value`; no expressions, network calls or code are evaluated.
+
+`array` requires `source` to resolve to a JSON array of at most200 items. Missing/null/nonarray source is an error; an empty source array produces `[]`. Its `value` is a serialized JSON array of at most200 ordinary mapping rules. Each item is mapped to an object; all child source paths are relative to that item. A null/scalar item has no named source properties, so optional copies become null and defaults/constants still work; required child results fail normally. A child `array` can repeat nested arrays, up to four array levels. Definition validation recursively checks child operations, targets, conflicts and configuration without requiring or executing any sample payload. Unknown/duplicate child-rule properties, wrong field types and unsupported operations are rejected, including on import/save.
+
+Example rule:
+
+```json
+{"source":"lines","target":"order.items","operation":"array","value":"[{\"source\":\"sku\",\"target\":\"code\",\"operation\":\"uppercase\"},{\"source\":\"qty\",\"target\":\"quantity\",\"operation\":\"number\"}]"}
+```
+
+For `{"lines":[{"sku":"one","qty":"2"},{"sku":"two","qty":"3"}]}`, the result is `{"order":{"items":[{"code":"ONE","quantity":2},{"code":"TWO","quantity":3}]}}`. The top-level source array is not stringified for the scalar100,000-character field limit; each child's scalar source/configuration remains bounded. The source input limit and global output/work limits still apply.
+
+`lookup` requires exactly `{"values":{"A":"Active"},"default":"Unknown"}` in its `value` text. `values` is an object with at most200 unique ordinal case-sensitive keys and string values; `default` is a required string. Unknown/duplicate fields or entries, nonstring values, nested objects and malformed JSON are rejected. Configuration is at most100,000 characters. Scalar input text is matched exactly: `A` differs from `a`; missing/null source becomes empty text and matches an explicit empty key if present, otherwise the default. Object/array lookup sources are rejected. Results are strings; text resembling code is returned literally. A lookup can be used inside an array's item rules.
+
+Example:
+
+```json
+{"source":"status","target":"state","operation":"lookup","value":"{\"values\":{\"A\":\"Active\",\"H\":\"Hold\"},\"default\":\"Unknown\"}"}
+```
+
+Array iteration preserves the existing XML local-name projection. It does not add namespace-URI/prefix round-trip fidelity, XSD validation, arbitrary tree editing or unrestricted wildcards.

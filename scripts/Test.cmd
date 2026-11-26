@@ -10,4 +10,6 @@ docker run --rm --mount "type=bind,source=%CD%\src\integration-hub-web,target=/a
 if errorlevel 1 exit /b 1
 node scripts\smoke.mjs
 if errorlevel 1 exit /b 1
+node scripts\phase2-smoke.mjs
+if errorlevel 1 exit /b 1
 docker compose exec -T erp-mock python - < tests\erp-mock\test_http.py

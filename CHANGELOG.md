@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 - Unreleased, local Phase II
+
+- Added bounded sixteen-type workflow engine, immutable definitions and execution history.
+- Connected RabbitMQ quorum queues, transactional outbox, confirms/ACK, retries, DLQ and deduplication.
+- Added array/lookup mapping, visual schema trees and import/export.
+- Added two synthetic EDI structural profiles with JSON/XML and validated roundtrip.
+- Added partner editing/associations/statistics, local HTTP profile tests and admin user lifecycle/token revocation.
+- Added default payload masking, audited role-controlled raw reveal and SQL metadata aggregation.
+- Added workflow/EDI/admin screens, bilingual preferences, queue polling/CSV and nonroot read-only application containers.
+- Final evidence is in docs/TEST_REPORT.md; no public release or license decision.
+
 ## 0.1.0 — Unreleased
 
 - Added .NET 10 modular API/Domain/Application/Infrastructure/Worker solution with PostgreSQL migration/snapshot and pinned package locks.

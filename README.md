@@ -1,129 +1,89 @@
-# IntegrationHub
+﻿# IntegrationHub
 
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4) ![Angular 21](https://img.shields.io/badge/Angular-21-DD0031) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1) ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED)
+A local B2B integration workspace with .NET 10, Angular 21, PostgreSQL, RabbitMQ and a separate worker. Synthetic data only. No paid service, public push or release has been activated. The project license remains pending owner approval.
 
-A B2B integration workspace for transforming messages, designing field mappings and tracing delivery to a local ERP sandbox. Built as a modular .NET monolith with an Angular operations console and a separate retry worker.
+[Türkçe](README.tr.md) · [Actual tests](docs/TEST_REPORT.md) · [API examples](docs/API_EXAMPLES.md) · [Demo](docs/DEMO_WALKTHROUGH.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-[Türkçe](README.tr.md) · [Architecture](docs/ARCHITECTURE.md) · [Actual test results](docs/TEST_REPORT.md) · [API examples](docs/API_EXAMPLES.md) · [Project status](docs/PROJECT_STATUS.md)
+## Implemented scope
 
-## Current scope
+- Four JWT roles with server policies; Admin user creation, role/active changes and password reset. Account/security-version checks invalidate old tokens after relevant changes. Development identities cannot authenticate outside Development.
+- XML/JSON/CSV transformation and fourteen bounded mapping operations, including relative per-item arrays and exact-key lookups; preview and immutable versions.
+- Sixteen workflow node types, a bounded DAG executor, immutable definitions and stored execution history with masked inspection snapshots.
+- Durable asynchronous dispatch: transactional PostgreSQL outbox, RabbitMQ publisher confirms, manual ACK after durable processing, quorum queues, bounded retry and DLQ visibility. Synchronous submission remains available.
+- Two synthetic EDI order profiles: ORDERS D96A and X12 850 004010. Structural JSON/XML projections and model round-trip serialization; no full-standard conformance claim.
+- Partner create/edit/inactivate, validated mapping/workflow associations, code-linked message history/statistics. Two configured local HTTP profiles expose read-only metadata and tests.
+- Dashboard, message filtering, authorized replay/payload access, audit feed, responsive layout and partial English/Turkish localization.
 
-- JWT login and backend role policies for Admin, Integration Developer, Operator and Viewer.
-- Dashboard counts, success rate, duration and seven-day activity derived from stored messages.
-- XML, JSON and CSV transformations; durable payload, output, correlation ID and processing history.
-- Message search, status filtering, pagination, inspection and authorized retry.
-- Visual field mapping with drag-and-drop, preview and saved versions. Bounded rules: copy, constant, uppercase/lowercase, concatenation, default, decimal/boolean conversion, checked addition/multiplication, date formatting and conditional string selection.
-- PostgreSQL persistence and EF Core migrations; separate database-polling retry worker.
-- Local ERP mock with idempotency keys; partner listing and creation form/API; admin audit feed.
-- Responsive navy/teal interface, light/dark mode and partial English/Turkish interface text.
-
-The working MVP has been verified locally through Docker Compose, backend/frontend builds, automated tests and real-browser workflows. See the [test report](docs/TEST_REPORT.md) for exact commands, counts, checkpoints and remaining limits. Deferred capabilities below remain outside the verified MVP.
+The [feature matrix](docs/phase-ii/FEATURE_MATRIX.md) separates implementation from remaining work. Latest acceptance evidence belongs to [TEST_REPORT](docs/TEST_REPORT.md). Source/target tree editing and mapping import/export UI are undergoing final browser verification; source presence alone is not a passed browser check.
 
 ## Run locally
 
-Requirements: Docker Desktop with Linux containers and Docker Compose. Git is needed to clone; .NET SDK 10 is required only for host builds/tests. The frontend image uses Node 22.22.0, avoiding changes to your global Node installation.
+Docker Desktop with Linux containers and Compose is required. Host builds/tests use .NET SDK 10. Angular uses pinned Docker Node 22.22.0; no global Node update is needed.
 
 ```powershell
 cd C:\Projects\integration-hub
-docker compose up --build -d
-```
-
-On Windows, use the `.cmd` launchers below. They resolve Docker at its standard installation path when it is absent from PATH, without changing global settings:
-
-```powershell
 .\scripts\Start.cmd
 .\scripts\Status.cmd
 ```
 
-| Service | Local address |
+| Service | Address |
 |---|---|
-| Angular console | http://localhost:4280 |
+| Console | http://localhost:4280 |
 | API health | http://localhost:5180/health |
-| Development OpenAPI JSON | http://localhost:5180/openapi/v1.json |
+| Development OpenAPI | http://localhost:5180/openapi/v1.json |
 
-PowerShell execution policy blocked `.ps1` files in the development environment. The `.cmd` launchers do not change or bypass that policy. The optional `.ps1` scripts remain available where existing policy permits.
+Windows launchers resolve Docker process-locally when absent from PATH. Existing PowerShell policy is preserved. API/web bind to loopback; database, broker and ERP mock stay inside Compose.
 
-Only web/API ports are published, bound to `127.0.0.1`. PostgreSQL, RabbitMQ and ERP mock remain on the Compose network. Existing services on ports 4280 or 5180 must be resolved before startup; no other project should be stopped automatically.
-
-Development accounts: `admin`, `developer`, `operator`, `viewer`. Default password for all four: `IntegrationHub!2026_Local`. These public synthetic demo credentials are seeded only in Development. The Compose file intentionally starts a local Development sandbox. Do not expose this configuration publicly.
-
-Optionally copy `.env.example` to `.env` before first startup to override local demo settings. `.env` is ignored by Git. Seeded user hashes live in the PostgreSQL volume: changing `DEMO_PASSWORD` later does not update existing users. No production identity provisioning is implemented.
+Development users: admin, developer, operator, viewer. Public synthetic initial password: `IntegrationHub!2026_Local`. These defaults exist in source/history; they are not private deployment credentials. Compose intentionally starts a Development sandbox. Copy .env.example to .env before first startup to override defaults. Changing DEMO_PASSWORD later does not update stored hashes; use Admin password reset. Outside Development, the public signing-key prefix is rejected and Development demo identities are denied. This is not a production deployment recipe.
 
 ```powershell
 .\scripts\Stop.cmd
 ```
 
-Stopping preserves named database/broker volumes. Do not remove volumes if their local data is needed.
+Stop preserves persistent volumes. Do not remove database/broker data to resolve ordinary errors.
 
-## Try the demo
+## Demo and verification
 
-1. Sign in as `admin` and open **Message monitor**.
-2. Submit the sample XML payload with JSON output and **Deliver to local ERP mock** enabled. Inspect the resulting status, output and timeline.
-3. Submit `samples/csv/customers.csv` as CSV -> JSON with ERP delivery disabled.
-4. Submit `samples/json/products.json` as JSON -> XML with ERP delivery disabled.
-5. Open **Mapping studio**, connect source fields to target paths, preview the example input and save a mapping version. Select the saved mapping in Message monitor, or pass its ID to the API, to apply that exact version.
-6. Submit malformed XML to create a failed message. Retry is available to operational roles; corrected payload replay is supported by the API. Replaying unchanged malformed input fails again. The total attempt budget is three.
-
-[Mapping rule reference](docs/product/MAPPING_RULES.md) documents all 12 operations, exact date formats, conditional configuration and limits. [Sample documentation](samples/README.md) describes namespace, Unicode, quoted CSV, null and array cases. EDIFACT/X12 files are future parser fixtures; the current engine rejects EDI formats.
-
-## Application screenshots
-
-Actual running application with synthetic local data; dashboard and mapping screenshots were captured during browser verification and visually inspected.
-
-![IntegrationHub dashboard with persisted synthetic message activity](screenshots/dashboard.png)
-
-![IntegrationHub mapping studio with source fields, safe rules and transformation preview](screenshots/mapping-studio.png)
-
-## Architecture
-
-```mermaid
-flowchart LR
-  Browser[Angular console] --> Web[Nginx]
-  Web --> API[ASP.NET Core API]
-  API --> App[Application rules and transformation]
-  App --> DB[(PostgreSQL)]
-  Worker[Retry worker] --> DB
-  API --> ERP[Local ERP mock]
-  Worker --> ERP
-  Broker[RabbitMQ - provisioned for next phase]
-```
-
-```mermaid
-flowchart LR
-  Receive[Receive and persist] --> Transform[Parse and transform]
-  Transform -->|valid| Deliver[Optional local ERP delivery]
-  Transform -->|invalid| Failed[Failed and history]
-  Deliver -->|success| Successful[Successful]
-  Deliver -->|transport failure| Retry[Bounded retry with backoff]
-  Retry --> Transform
-```
-
-`src/IntegrationHub.Domain`, `Application`, `Infrastructure`, `API` and `Worker` separate business models, safe transformation logic, persistence and hosts. This diagram describes current message handling; a configurable visual workflow engine is deferred. See [architecture](docs/ARCHITECTURE.md) and ADRs for decisions.
-
-## Build and verify
+Follow the [walkthrough](docs/DEMO_WALKTHROUGH.md). See the [fourteen-operation mapping reference](docs/product/MAPPING_RULES.md) and [EDI profiles](docs/edi/PROFILES.md) for exact contracts.
 
 ```powershell
-dotnet build IntegrationHub.slnx --configuration Release
-dotnet test IntegrationHub.slnx --configuration Release
-node scripts/smoke.mjs
 .\scripts\Test.cmd
 .\scripts\E2E.cmd
-node scripts/performance.mjs
+node scripts/smoke.mjs
 ```
 
-The portable smoke runner works with host Node 20.18.0; Angular compilation still uses Docker Node 22.22.0. Smoke checks require the running Compose environment. `Test.cmd` runs backend tests, frontend build/tests in a compatible Node container, then API smoke checks and local ERP HTTP tests. Browser E2E instructions and actual outcomes are recorded in [TEST_REPORT](docs/TEST_REPORT.md). `E2E.cmd` uses an installed Chrome or Edge browser plus the project Playwright package against the running stack. The performance script measures 20 sequential dashboard reads; it is a local smoke baseline, not a capacity benchmark. No hosted CI result is asserted here.
+Actual commands, counts and pending checks are in TEST_REPORT. Angular builds use Docker Node 22; portable smoke/Playwright entry points support existing host Node. No remote CI/public release result is claimed.
 
-## Limits and next steps
+## Architecture and limits
 
-- RabbitMQ is provisioned but is not yet the message transport. The worker polls PostgreSQL; a durable outbox, broker acknowledgement and DLQ are deferred.
-- Visual workflow editing, connection management, SOAP/FTP/SFTP, EDI parsing, user administration and full localization are deferred.
-- XML is normalized by local names; namespace prefixes/URIs are not preserved. Mixed content and empty arrays are not a lossless round-trip representation. XML/CSV values remain text unless a mapping converts them; CSV output requires flat object arrays.
-- ERP receipts and deduplication are in memory and reset with its container. Exactly-once delivery across restarts is not guaranteed.
-- Dashboard aggregation and message list payloads need scaling/retention work. Retry and dependency security follow-ups are tracked in the [security review](docs/security/REVIEW.md) and [known issues](docs/KNOWN_ISSUES.md).
-- No real customer data, external enterprise system or paid API is needed. No GitHub publication has been performed by this setup.
+```mermaid
+flowchart LR
+  Browser[Angular] --> Web[Nginx]
+  Web --> API[API and workflow module]
+  API --> DB[(PostgreSQL and outbox)]
+  Worker[Worker and outbox publisher] --> DB
+  Worker --> Broker[RabbitMQ quorum queues]
+  Broker --> Worker
+  API --> ERP[Local synthetic ERP]
+  Worker --> ERP
+```
 
-[Roadmap](docs/ROADMAP.md) · [Acceptance criteria](docs/product/ACCEPTANCE.md) · [Security policy](SECURITY.md) · [Contribution guide](CONTRIBUTING.md)
+Workflow execution is an in-process DAG, bounded to 20 seconds, 128 steps and four concurrent API runs. It is not a distributed long-running orchestration service. Broker retries use 10/20-second delay queues and a total three-attempt budget. Current database DLQ state differs from historical broker dead letters; replay does not erase broker history. BasicGet polling can show zero broker consumers while the worker is functioning.
 
-## License
+The ERP mock receipt ledger is process memory. External exactly-once side effects across restarts are not guaranteed. XML uses a local-name projection; namespace URI/prefix fidelity, mixed content and arbitrary empty-array round trips remain limited. SOAP, FTP/SFTP, six additional EDI families, an editable general connector/secret registry, full localization, SSO and production operations remain deferred.
 
-Final project license is pending owner approval. Apache-2.0 is proposed in [license options](docs/product/LICENSE_PROPOSAL.md); no open-source license grant is implied by this proposal. Dependency licenses remain applicable independently. [Third-party notices](THIRD_PARTY_NOTICES.md) preserve the installed browser dependency license texts.
+[Known issues](docs/KNOWN_ISSUES.md) · [Security review](docs/security/PHASE_II_REVIEW.md) · [Architecture](docs/ARCHITECTURE.md) · [Release preparation](docs/RELEASE_PREPARATION.md)
+
+## Screenshots and license
+
+Actual synthetic application captures; exact checkpoint evidence belongs to TEST_REPORT.
+
+![Dashboard](screenshots/dashboard.png)
+![Mapping studio](screenshots/mapping-studio.png)
+
+![Workflow designer](screenshots/workflow-designer.png)
+![EDI inspector](screenshots/edi-inspector.png)
+
+Verified local regression: 199 backend unit, 7 real container integration, 11 frontend unit and 13 Chrome E2E tests passed. API/security/runtime checks are recorded separately in [TEST_REPORT](docs/TEST_REPORT.md).
+
+Final project license is pending owner approval; no source license grant is implied. [Third-party notices](THIRD_PARTY_NOTICES.md) preserve dependency obligations. No push/publication or final license selection is authorized by these instructions.

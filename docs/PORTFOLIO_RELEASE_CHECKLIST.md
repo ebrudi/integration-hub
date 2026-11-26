@@ -4,14 +4,14 @@ This file prepares a reviewable release. It does not authorize repository creati
 
 ## Before requesting owner approval
 
-- [ ] Record final backend/frontend build, unit, integration, smoke and browser E2E commands/results in TEST_REPORT; link any failures.
-- [ ] Verify fresh Docker Compose startup, service health, loopback bindings and persistence after restart; document data-reset behavior of ERP mock.
+- [x] Record final backend/frontend build, unit, integration, smoke and browser E2E commands/results in TEST_REPORT, including corrected failures.
+- [x] Verify current-stack Docker rebuild/startup, service health, loopback bindings and persistence after restart; document ERP mock's process-local receipt behavior. A clean-machine installation remains untested.
 - [ ] Verify no secrets, real customer records, generated JWTs, .env, logs or browser traces containing credentials are tracked.
-- [ ] Confirm latest dependency vulnerability audits, direct/transitive license inventory and remaining advisories; preserve third-party notices.
-- [ ] Capture real screenshots from the working application and visually inspect login, dashboard, message detail and mapping preview. Add README image links only after files exist.
-- [ ] Keep limitations explicit: RabbitMQ transport/DLQ, EDI parser, workflows, protocol adapters and identity lifecycle must not be advertised as shipping if deferred.
+- [x] Confirm current package audits and dependency/license inventory; preserve notices. OS image CVE assessment remains open.
+- [x] Capture and inspect fifteen real application screenshots; README links reference existing files.
+- [x] Keep exact workflow/broker/two-profile EDI/admin implementation and deferred connector/schema/production scope explicit.
 - [ ] Review English/Turkish README installation instructions against a clean checkout and ensure links resolve.
-- [ ] Record local commit IDs, proposed repository description/topics and changelog for the actual delivered snapshot.
+- [x] Record local development stages, proposed repository metadata and actual changelog in RELEASE_PREPARATION.
 
 ## Concrete owner decisions
 

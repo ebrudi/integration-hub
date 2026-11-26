@@ -4,7 +4,7 @@ Work only within C:/Projects/integration-hub. Synthetic data only. Do not modify
 
 ## Current state
 
-The local MVP and twelve-operation mapping increment are verified. Read docs/PROJECT_STATUS.md, TEST_REPORT.md, ARCHITECTURE.md, KNOWN_ISSUES.md and NEXT_STEPS.md before continuing. No remote CI/public release is claimed. All six Compose services run locally; preserve working behavior while adding later phases.
+The preserved MVP and local Phase II increment include bounded workflows, actual RabbitMQ/outbox/retry/DLQ, fourteen mapping operations, two synthetic EDI profiles and administration. Read docs/PROJECT_STATUS.md, TEST_REPORT.md, ARCHITECTURE.md, KNOWN_ISSUES.md and NEXT_STEPS.md before continuing. No remote CI/public release is claimed. All six Compose services run locally; preserve working behavior while adding later phases.
 
 ## File ownership for parallel work
 
@@ -14,6 +14,8 @@ The local MVP and twelve-operation mapping increment are verified. Read docs/PRO
 - Product/security/writing work package: samples, docs/product, docs/security, README.md/README.tr.md, API/rule references and third-party notice review.
 
 These are ownership boundaries, not claims that agents are still running. Assign named agents/path ownership before new parallel work. Share API contracts early. Do not edit another owner's active files; narrow root grants must be explicit. Final shared docs/Git operations belong to root. Never report simulated agents or unexecuted checks as real.
+
+Phase II used three actual child agents: phase2_messaging, phase2_ui and phase2_edi_security. Their source is frozen; root owns final integration/reporting. See docs/AGENT_REPORTS.md and docs/phase-ii/OWNERSHIP.md for exact assignments and handoffs. Reassign ownership before resuming parallel edits.
 
 ## Build and verification
 

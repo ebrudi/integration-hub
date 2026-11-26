@@ -13,6 +13,7 @@ License declarations were read directly from restored NuGet cache `.nuspec` meta
 | Microsoft.OpenApi |2.7.5|MIT|Cached nuspec expression|
 | Serilog.AspNetCore |10.0.0|Apache-2.0|Cached nuspec expression|
 | Npgsql.EntityFrameworkCore.PostgreSQL |10.0.0|PostgreSQL|Cached nuspec expression|
+| RabbitMQ.Client |7.3.0|Apache-2.0 OR MPL-2.0|Cached nuspec; Apache dependency option retained in root notices|
 | Microsoft.Extensions.Hosting |10.0.13|MIT|Cached nuspec expression|
 | Microsoft.Extensions.Http |10.0.0|MIT|Cached nuspec expression|
 | coverlet.collector |6.0.4|MIT|Cached nuspec expression|
@@ -66,7 +67,7 @@ MIT/0BSD/PostgreSQL and Apache-2.0 dependency declarations are compatible candid
 
 ## Restored transitive NuGet inventory
 
-The current project assets and cached nuspec metadata were also inspected (application/test project files, deduplicated by package/version). [Machine-readable inventory](NUGET_LICENSE_INVENTORY.json) contains85 package/version entries:66 MIT,17 Apache-2.0 and2 PostgreSQL. Of these,84 declarations come from cached nuspec expressions; the legacy URL-only `xunit.abstractions/2.0.3` entry was classified using the [official abstractions repository license](https://github.com/xunit/abstractions.xunit/blob/main/license.txt), which declares Apache-2.0. Its exact historical release tag was not resolved, so package-specific notice preservation should still be confirmed. No missing cached nuspec remained after invariant-case path normalization.
+The current project assets and cached nuspec metadata were also inspected (application/test project files, deduplicated by package/version). [Machine-readable inventory](NUGET_LICENSE_INVENTORY.json) contains87 package/version entries:67 MIT,17 Apache-2.0,2 PostgreSQL and1 Apache-2.0 OR MPL-2.0. Of these,86 declarations come from cached nuspec expressions; the legacy URL-only `xunit.abstractions/2.0.3` entry was classified using the [official abstractions repository license](https://github.com/xunit/abstractions.xunit/blob/main/license.txt), which declares Apache-2.0. Its exact historical release tag was not resolved, so package-specific notice preservation should still be confirmed. No missing cached nuspec remained after invariant-case path normalization.
 
 This includes direct and transitive restored package versions at the inspection snapshot. It does not replace package vulnerability scanning or include runtime framework/container OS contents. A license expression is recorded as declared metadata; required license/notice text still needs preservation for distribution.
 
@@ -91,3 +92,14 @@ Specific obligations to retain in release preparation:
 - `entities@9.0.0` declares BSD-2-Clause; retain its copyright, conditions and disclaimer in source/binary distribution notices as applicable.
 - MIT/ISC packages require preservation of their applicable copyright/permission notices; Apache-2.0 packages require license and applicable notices, plus change notices when modified. tslib0BSD is permissive; preserve its supplied text in dependency notices for completeness.
 - Actual application bundles and container images still need a distribution notice/SBOM check. No final IntegrationHub license is chosen by this inventory.
+
+
+## Phase II backend package/distribution update
+
+Re-enumerated all seven current project.assets.json files on 2026-11-26: 87 unique NuGet package/version records. Added RabbitMQ.Client 7.3.0 (Apache-2.0 OR MPL-2.0) and System.Threading.RateLimiting 8.0.0 (MIT). There are 14 distinct direct packages. The existing URL-only xunit.abstractions classification caveat remains. See the generated [table](NUGET_LICENSE_INVENTORY.md) and JSON inventory.
+
+The RabbitMQ nupkg contains no standalone LICENSE/NOTICE files. Root THIRD_PARTY_NOTICES retains its nuspec copyright and the complete unmodified LICENSE dual-license declaration plus LICENSE-APACHE2 fetched from nuspec upstream commit 04db999754ef756a370a63633dee2a75bd44d882. Apache-2.0 is the dependency redistribution option only; the IntegrationHub license remains pending owner approval. The cached System.Threading.RateLimiting MIT license and its entire supplied third-party notices are also preserved. Supplied ecosystem notices can cover components beyond this assembly; this is not a complete container SBOM.
+
+API and Worker Dockerfiles now copy root THIRD_PARTY_NOTICES.md into /app/THIRD_PARTY_NOTICES.md before USER app. Root final rebuild/inspection must verify that newly built images contain it; Dockerfile edits alone do not change existing images. Frontend notice packaging was not changed.
+
+Correction to the Phase II security note: the RabbitMQ package contains net8.0/netstandard2.0 assets. The .NET 10 application consumes compatible net8.0 assets, with framework dependency pruning reflected in the restored graph. It does not contain a net10.0-specific assembly.

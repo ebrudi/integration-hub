@@ -1,17 +1,19 @@
 # Known issues and declared limits
 
-The local MVP is runnable and verified; this file deliberately distinguishes it from the complete enterprise roadmap.
+Updated 2026-11-26. Phase II builds on the preserved MVP. These limits are not completed requirements.
 
-- RabbitMQ is provisioned and healthy but has no application publisher/consumer/outbox or broker DLQ. The independent worker polls durable PostgreSQL state, recovers Pending messages and retries delivery failures with bounded backoff. Failed-message monitoring is not a RabbitMQ dead-letter queue.
-- Workflow designer/execution/versioning, connection manager, SOAP/FTP/SFTP/webhook adapters and EDI parsing remain unimplemented. EDI fixtures identify illustrative ORDERS D96A and 850 004010 data; no implemented standard conformance is claimed.
-- Partners support create/list, not full edit/inactivate/associations. Users are Development-only seeded accounts; enterprise user administration, password reset, refresh/revocation and full settings management are pending.
-- Localization is partial English/Turkish. Schema field discovery supports bounded nested paths, but full schema registry, tree editing and target-array iteration are pending.
-- XML uses a documented canonical local-name projection; namespace URI round-trip, mixed content and general schema-aware typing are not lossless. Ambiguous sibling/attribute local names are rejected; xsi:nil is handled. CSV output requires flat object arrays. BOM-aware bounded XML/JSON/CSV paths are tested.
-- Mapping rules are declarative and bounded. Source array indexes work; wildcard/per-item array mapping and literal dots in names are not supported. The twelve-operation date/arithmetic/conditional increment is verified; advanced schema/array capabilities remain out of scope. Authoritative results are in TEST_REPORT.
-- ERP mock receipts/idempotency are process-memory only. Restarting the mock loses its ledger. Exactly-once external side effects are not guaranteed; production connectors require a durable recipient ledger and operational recovery policy.
-- Dashboard aggregates currently materialize message metadata in memory; high-volume SQL aggregation/retention/performance engineering remains backlog. Recorded latency is a tiny local smoke baseline.
-- JWTs remain valid until expiry after client logout; payload access is shared by demo roles per documented policies. Production needs stricter retention/access review, secret/key lifecycle, TLS, backups and monitoring.
-- Package vulnerability and license declaration checks were run. Container OS CVE scanning, production load tests and remote GitHub Actions have not been executed. No production certification is claimed.
-- Project license and public GitHub creation/push/release require owner approval. No final LICENSE file or remote is configured.
+- EDI supports only two bounded synthetic structural profiles: ORDERS D96A and X12 850 004010. INVOIC/DESADV/ORDRSP/810/856/997 and full standard certification remain open.
+- Connections are two server-controlled local HTTP profiles. A credential-bearing registry, SOAP, FTP, SFTP and authenticated inbound webhook infrastructure are absent. Host-key validation has not been disabled.
+- Partner workflow association is stored/viewable, not an automatic submission trigger. Workflow runs are manual bounded DAGs; scheduling and distributed long-running orchestration are absent.
+- XML canonical projection uses local names. Namespace URI roundtrip, mixed content and general schema-aware typing are not lossless. Mapping arrays/lookups are supported within explicit limits; full schema registry/XSD is absent.
+- CSV requires flat output objects. Overall input/output limits exist; finer early CSV row/column/cell allocation limits and adversarial memory benchmarks remain backlog.
+- Broker DLQ depth includes historical envelopes after corrected DB reprocessing. Current actionable dead-letter count comes from PostgreSQL. Queue consumers may display zero because the worker uses manual-ACK polling.
+- At-least-once broker delivery uses application deduplication. ERP mock idempotency receipts are process-memory only and do not provide durable distributed exactly-once side effects.
+- Most static UI text is bilingual; backend diagnostic messages and some data/status identifiers remain English. Preferences persist locally; JWT is not persisted.
+- Current-page CSV report export is not an unbounded server-wide export. Monitoring uses polling, not server push.
+- Logout clears the client token but does not revoke it server-side; role/status/password changes revoke subsequent requests through security versions.
+- Public synthetic demo credentials/signing defaults exist in examples and historical commits. Production rejects demo accounts and public signing defaults; initial non-demo owner provisioning and private secret/key lifecycle remain deployment work.
+- Production TLS, backups/restore, retention, broker/vhost isolation, capacity evidence and OS image CVE scan remain open. Package audits do not establish image security.
+- Remote GitHub Actions has not run. No project license, public repository, push or release is authorized.
 
-Resolved environment failures (Docker PATH, PowerShell script execution restriction, initial registry/TLS/DNS timeouts, UTF-8 BOM parsing and numeric overflow) are retained as chronology in TEST_REPORT. No global configuration or security policy was changed.
+Resolved test failures and actual verification are in TEST_REPORT. No global execution policy, Node, Codex or other project was changed.

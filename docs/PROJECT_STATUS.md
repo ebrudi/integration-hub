@@ -1,27 +1,28 @@
 # Project status
 
-Updated 2026-11-26. **Verified working local MVP plus extended visual mapping rules.** UI http://localhost:4280; API http://localhost:5180. Six Compose services are running healthy. Project license/publication decisions remain pending; no remote or public release is configured.
+Updated 2026-11-26. The local Phase II increment is implemented and regression-verified. All six services are healthy. UI http://localhost:4280; API http://localhost:5180. No public push, repository creation or project license decision has occurred.
 
-## Implemented and verified
+## Reverified baseline
 
-The backend uses .NET 10 and Clean Architecture, with a PostgreSQL migration and model snapshot, JWT authentication and four server-enforced roles. It provides bounded XML/JSON/CSV transformations, durable messages and history, search, filtering, pagination, a data-driven dashboard, audit records, idempotency, corrected retries, backoff, attempt limits and Pending recovery. A separate worker shares the safe processor; the synthetic ERP enables an actual XML→JSON delivery scenario.
+Seven original Git commits and six healthy services were inspected. Test.cmd and E2E.cmd passed: 63 backend unit + 3 integration + 5 frontend unit + 5 E2E + 31 API checks + 6 ERP checks = 113 tests/checks. This baseline is not the new total.
 
-Angular 21 provides a navy/teal responsive console, light/dark themes, partial EN/TR text, real message monitoring, partner creation/listing and visual mapping with pointer drag, source discovery/type inference, preview and immutable versions. Twelve safe operations cover copy/constant/casing/concat/default/number/date/add/multiply/boolean/conditional. Configuration validation is independent of sample payloads; no user code runs.
+## Phase II implementation
+
+- Versioned sixteen-type DAG workflows, bounded real execution, node results/history and visual canvas.
+- Real RabbitMQ quorum queues, confirms, manual ACK, transactional outbox, retries, DLQ and generation-based deduplication/reprocessing.
+- Fourteen bounded mapping operations including arrays/item rules and lookup tables; no arbitrary code.
+- Structural EDI parsing/validation/JSON/XML/serialization for synthetic ORDERS D96A and X12 850 004010 profiles only.
+- Partner editing/activation/associations/stats/history; two server-controlled local HTTP connection profiles and actual tests.
+- Admin user lifecycle, immediate token revocation, production demo-account rejection and no default production administrator.
+- Payload masking, audited role-controlled raw reveal, metadata-only SQL list projections and dashboard aggregation.
+- Angular workflow/EDI/admin workspaces, persistent language/theme preferences, async polling, queue monitoring and CSV export.
 
 ## Evidence
 
-- Builds: .NET, 0 warnings and 0 errors; strict Angular AOT/linker/esbuild production build passed.
-- Tests: 63 backend unit tests, 3 real PostgreSQL integration tests, 5 frontend unit tests, 5 Chrome E2E tests, 31 API smoke checks and 6 ERP runtime tests passed.
-- Data: 26 messages and 10 mapping versions survived PostgreSQL/API/worker restart.
-- Package audits: 0 known findings for current restored graphs; direct/transitive license declarations inventoried.
-- Actual dashboard/mapping screenshots inspected; bilingual README, scripts and API/rule documentation supplied.
+Final Release build: zero warnings/errors. Backend unit: 199 passed; real PostgreSQL/RabbitMQ integration: 7 passed. Frontend unit: 11 passed; strict Angular build passed; Chrome E2E: 13 passed. Original API smoke: 31 passed; Phase II API smoke: 35 passed; production isolation: 9 passed; ERP runtime: 6 passed. Restart retained 69 messages, 29 mapping versions and workflow/user/partner/history records. Application containers are nonroot/read-only with all capabilities dropped. TEST_REPORT records commands, scope, earlier failures and evidence.
 
-See TEST_REPORT for exact commands, timing, chronological failures and scope. GitHub Actions is defined but has not run remotely.
+## Remaining scope
 
-## Phase accounting
+SOAP/FTP/SFTP, generic credential-bearing connector registry; six additional EDI types and formal conformance; namespace-URI-preserving XML roundtrip; full schema registry/XSD; production capacity/retention and OS image CVE assessment; remote CI; owner license/publication decisions. Partner workflow associations do not automatically trigger workflows. ERP mock receipts are process-local.
 
-Phase 0 is complete. The Phase 1 foundation and Phase 2 core MVP are verified. The Phase 3 designer, rules, preview, validation and versioning MVP is verified, including advanced rules; a full schema registry, tree editing and array iteration remain. Phase 4 has durable polling retry/recovery and basic partners; RabbitMQ is provisioned only, with no dispatch/outbox/DLQ/workflow. Phase 5 EDI/SOAP/FTP/SFTP/webhooks/full localization/users remain roadmap work. Phase 6 local MVP quality/docs/screenshots/release draft are prepared; production and remote release gates remain open.
-
-## Safe continuation
-
-Use the main branch and AGENTS/NEXT_STEPS. Docker PATH is resolved only inside project launchers. Host Node, global settings, Codex and other projects were not changed. Existing PowerShell execution policy remains intact; use Windows .cmd or portable Node commands. All data is synthetic. Stop.cmd preserves volumes. No publication, license grant, external service activation or paid API was performed.
+Read AGENTS.md, TEST_REPORT, NEXT_STEPS and phase-ii/OWNERSHIP.md to continue. PowerShell execution policy, host Node, Codex and other projects are untouched. Public synthetic development defaults already occur in Git history; production protections are independently tested.

@@ -1,6 +1,14 @@
 # Release preparation
 
-Target: ebrudi/integration-hub. Local MVP is verified; no remote repository creation or push has been performed. The proposed project license is Apache-2.0; owner decision is still required, so no LICENSE file is present.
+Target: ebrudi/integration-hub. Local Phase II builds on the verified MVP; exact final evidence is in TEST_REPORT. No remote repository creation or push has been performed. The proposed project license is Apache-2.0; owner decision is still required, so no LICENSE file is present.
+
+## Actual local development stages
+
+- `b2b9d55`: bounded workflow engine, RabbitMQ/outbox/retry/DLQ, EDI profiles, administration/security, additive migrations and backend tests.
+- `f44c26f`: Angular workflow canvas, mapping trees/import-export, EDI/admin/localization, frontend/browser tests and actual screenshots.
+- Automation/report stage follows those commits: hardened Compose, Phase II/production/restart scripts, CI definition, license inventory and final evidence. Inspect `git log -3 --oneline` for its actual resulting hash; this file does not invent a future hash.
+
+The seven baseline commits remain intact. No artificial history or hosted CI result was created.
 
 Before approval, inspect README/README.tr, docs/TEST_REPORT, KNOWN_ISSUES, THIRD_PARTY_NOTICES and the actual screenshots. Run scripts/Start.cmd, scripts/Test.cmd and scripts/E2E.cmd. Review the exact local diff/history and confirm that all data and credentials are synthetic Development defaults.
 
@@ -19,8 +27,8 @@ The project scripts resolve Docker only for their own process. They do not chang
 
 ## Proposed repository metadata (not applied)
 
-- Description: B2B integration workspace with .NET 10, Angular, safe transformations, visual mapping and durable message monitoring.
+- Description: B2B integration workspace with .NET 10, Angular, bounded visual workflows, safe mapping, RabbitMQ outbox and scoped EDI inspection.
 - Topics: b2b-integration, dotnet, angular, postgresql, data-mapping, middleware, docker.
 - Visibility: public only after owner approval.
 - License recommendation: Apache-2.0, decision pending.
-- Release draft: .github/RELEASE_DRAFT.md; version 0.1.0 remains unreleased until publication and observed CI.
+- Release draft: .github/RELEASE_DRAFT.md; Phase II 0.2.0 remains unreleased until publication and observed CI. Package assembly versions retain the existing development version.
