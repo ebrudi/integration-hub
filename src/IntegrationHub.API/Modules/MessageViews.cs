@@ -19,7 +19,8 @@ public static class MessageViews
             message.Status, message.CreatedAt, message.DurationMs, message.Attempts, message.Error, message.IdempotencyKey,
             message.MappingId, message.SendToErp, message.AsyncProcessing, message.DispatchGeneration, message.NextAttemptAt,
             Payload = payload, Output = output, PayloadAccess = access,
-            PayloadMasked = access && (payload != message.Payload || output != message.Output), message.History
+            PayloadMasked = access && (payload != message.Payload || output != message.Output),
+            History = message.History.OrderBy(x => x.At).ThenBy(x => x.Id).ToArray()
         };
     }
 }

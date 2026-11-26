@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const base=process.env.API_URL||'http://localhost:5180';
+const proxyBase=process.env.WEB_URL||'http://localhost:4280';
 const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'admin',password:process.env.DEMO_PASSWORD||'IntegrationHub!2026_Local'})});
 assert.equal(login.status,200);const {token}=await login.json();
 async function read(path){
@@ -12,6 +13,15 @@ async function read(path){
  }
 }
 const before=await read('/api/dashboard');
+async function throughProxy(){
+ const deadline=Date.now()+15000;let lastError;
+ do{
+  try{const r=await fetch(proxyBase+'/api/dashboard',{headers:{Authorization:`Bearer ${token}`,Connection:'close'},signal:AbortSignal.timeout(Math.max(1,Math.min(3000,deadline-Date.now())))});assert.equal(r.status,200,'Web proxy must reach API after restart/Docker DNS refresh');return await r.json();}
+  catch(error){lastError=error;if(Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,250));}
+ }while(Date.now()<deadline);
+ throw lastError;
+}
+assert.equal((await throughProxy()).total,before.total,'Web proxy must expose actual persisted dashboard before restart');
 const mappings=await read('/api/mappings');
 const paths=['/api/workflows','/api/users','/api/partners','/api/schemas','/api/schedules'];
 const snapshots=await Promise.all(paths.map(read));
@@ -23,6 +33,7 @@ function compose(args){const p=spawnSync(docker,['compose',...args],{cwd:root,en
 compose(['restart','postgres','api','worker','protocol-mock']);
 compose(['up','-d','--wait','--wait-timeout','90','api','worker','web']);
 const after=await read('/api/dashboard');const restored=await read('/api/mappings');
+assert.equal((await throughProxy()).total,after.total,'Web proxy must recover API routing after service restart');
 assert.equal(after.total,before.total,'Messages must survive service restart');
 assert.deepEqual(restored.map(x=>x.id).sort(),mappings.map(x=>x.id).sort(),'Mapping versions must survive restart');
 for(let i=0;i<paths.length;i++){const restored=await read(paths[i]);assert.deepEqual(restored.map(x=>x.id).sort(),snapshots[i].map(x=>x.id).sort(),`${paths[i]} must survive restart`);}
@@ -30,4 +41,4 @@ if(workflow){const restored=await read(`/api/workflows/${workflow.id}/executions
 assert.equal((await read('/api/operations/retention')).retentionDays,retention.retentionDays,'Retention settings must survive restart');
 const file=await fetch(base+'/api/connectors/local-sftp-key/execute',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'download',fileName:'customers.csv'}),signal:AbortSignal.timeout(15000)});
 assert.equal(file.status,200);assert.equal((await file.json()).statusCode,200,'Encrypted credentials/private key and host pin survive mock restart');
-console.log(`PASS service-restart persistence: workflow/user/partner/schema/schedule/history/retention and encrypted SFTP credentials verified; ${after.total} messages and ${restored.length} immutable mapping versions retained.`);
+console.log(`PASS service-restart persistence: web proxy recovery, workflow/user/partner/schema/schedule/history/retention and encrypted SFTP credentials verified; ${after.total} messages and ${restored.length} immutable mapping versions retained.`);

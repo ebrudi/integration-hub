@@ -73,6 +73,7 @@ const own=users.find(x=>x.username==='admin');await post(`/api/users/${own.id}/u
 const bad=await post('/api/messages',{source:'PhaseII retry',target:'ERP schema rejection',sourceFormat:'JSON',targetFormat:'JSON',payload:'42',sendToErp:true,asyncProcessing:true,idempotencyKey:'dead-'+suffix},operator,202);
 const dead=await waitMessage(bad.id,'DeadLettered',75000);check(dead.attempts===3&&dead.history.some(x=>x.status==='DeadLettered'),'Actual ERP rejection retries then reaches DLQ after three attempts');
 await post(`/api/messages/${bad.id}/reprocess`,{payload:'{"corrected":true,"synthetic":true}'},operator,202);const recovered=await waitMessage(bad.id,'Successful');check(recovered.dispatchGeneration===dead.dispatchGeneration+1&&recovered.attempts===1,'Operator reprocesses corrected DLQ message with fresh generation');
+check(recovered.history.every((event,index)=>index===0||Date.parse(recovered.history[index-1].at)<=Date.parse(event.at))&&recovered.history.at(-1).status==='Successful','Recovered message timeline is chronological and ends in its actual successful state');
 const queues=await read('/api/queues');check(queues.available&&queues.queues.length===4,'Live RabbitMQ queue monitoring reads all four queues');
 await post(`/api/users/${user.id}/update`,{role:'Viewer',isActive:false});
 console.log(`Phase II smoke: ${checks} checks passed. Workflow=${workflow.id}; message=${asyncMessage.id}`);
