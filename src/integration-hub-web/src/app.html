@@ -31,6 +31,7 @@
 </section>
 </main>
 } @else {
+ <a class="skip-link" href="#workspace-main">{{t('Skip to workspace','Çalışma alanına geç')}}</a>
  <aside class="sidebar">
 <div class="brand">
 <span class="brand-mark"><svg class="ih-logo" viewBox="0 0 40 40" aria-label="IntegrationHub" role="img"><path d="M8 11h9l6 18h9M8 29h9l6-18h9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="11" r="4" fill="currentColor"/><circle cx="8" cy="29" r="4" fill="currentColor"/><circle cx="32" cy="11" r="4" fill="currentColor"/><circle cx="32" cy="29" r="4" fill="currentColor"/></svg></span>
@@ -70,18 +71,18 @@
 <span class="avatar small">A</span>
 </div>
 </header>
- <main class="content">
+ <main class="content" id="workspace-main" tabindex="-1">
 <div class="page-heading">
 <div>
 <div class="eyebrow">{{tr('INTEGRATION OPERATIONS')}}</div>
-<h1>{{page()==='Overview'?t('Your integrations, in focus.','Entegrasyonlarınız, odak noktasında.'):tr(page())}}</h1>
+<h1 id="workspace-title" tabindex="-1">{{page()==='Overview'?t('Your integrations, in focus.','Entegrasyonlarınız, odak noktasında.'):tr(page())}}</h1>
 <p>{{page()==='Overview'?t('A live pulse on every message moving through your business.','İşletmenizdeki her mesajın canlı görünümü.'):tr('Design, inspect, and operate your connected business.')}}</p>
 </div>
 @if(page()!=='Platform'&&page()!=='Settings'){<button class="secondary" [disabled]="busy()" (click)="refresh()">&#8635; {{t('Refresh','Yenile')}}</button>}
 </div>
  @if(error()){<div class="alert error" role="alert">{{error()}}</div>}@if(notice()){<div class="alert" role="status">{{tr(notice())}}<button aria-label="Dismiss notification" (click)="notice.set('')">×</button>
 </div>}
- @if(busy()){<div class="loading" aria-label="Loading">
+ @if(busy()){<div class="loading" role="progressbar" [attr.aria-label]="t('Loading','Yükleniyor')">
 </div>}
  @if(page()==='Overview'){
  @if(busy()&&!dashboard()){<div class="metric-grid" aria-label="Loading dashboard">@for(item of [1,2,3,4];track item){<div class="metric skeleton">
@@ -341,7 +342,7 @@
 <button class="secondary" [disabled]="busy()||!canDesign()" (click)="preview()">{{tr('▷ Preview')}}</button> <button class="primary" [disabled]="busy()||!canDesign()||!mappingName.trim()" (click)="saveMapping()">{{tr('Save version')}}</button><button class="secondary" (click)="exportMapping()">{{t('Export mapping JSON','Eşleme JSON dışa aktar')}}</button><label class="mapping-import">{{t('Import mapping JSON','Eşleme JSON içe aktar')}}<input type="file" accept="application/json,.json" [disabled]="busy()||!canDesign()" (change)="importMapping($event)"></label>
 </div>
 </div>
- <label class="mapping-name">{{tr('Mapping name')}}<input [(ngModel)]="mappingName">
+ <label class="mapping-name">{{tr('Mapping name')}}<input [(ngModel)]="mappingName" [disabled]="!canEditMapping()" (ngModelChange)="mappingChanged()" maxlength="100">
 </label>
 <div class="studio">
 <section class="panel schema">
@@ -349,33 +350,33 @@
 <h2>{{tr('Source schema')}}</h2>
 <span class="format">JSON</span>
 </div>
-<div cdkDropList [cdkDropListData]="sourceFields" cdkDropListConnectedTo="mapping-canvas" [cdkDropListSortingDisabled]="true">@for(field of sourceTree();track field.path){@if(field.branch){<button class="tree-branch" [style.padding-left.px]="field.depth*10" [attr.aria-expanded]="!collapsedSource.has(field.path)" (click)="toggleTree(field.path)">{{collapsedSource.has(field.path)?'▸':'▾'}} {{field.label}} <small>{{tr('object')}}</small></button>}@else{<button class="tree-field" cdkDrag [cdkDragData]="field.path" (click)="selectedField=field.path" [class.chosen]="selectedField===field.path" [style.margin-left.px]="field.depth*5">
+<div cdkDropList [cdkDropListData]="sourceFields" cdkDropListConnectedTo="mapping-canvas" [cdkDropListSortingDisabled]="true">@for(field of sourceTree();track field.path){@if(field.branch){<button class="tree-branch" [style.padding-left.px]="field.depth*10" [attr.aria-expanded]="!collapsedSource.has(field.path)" (click)="toggleTree(field.path)">{{collapsedSource.has(field.path)?'▸':'▾'}} {{field.label}} <small>{{tr('object')}}</small></button>}@else{<button class="tree-field" cdkDrag [cdkDragDisabled]="!canEditMapping()" [cdkDragData]="field.path" (click)="selectedField=field.path" [class.chosen]="selectedField===field.path" [style.margin-left.px]="field.depth*5">
 <span>&#8942;&#8942;</span> {{field.path}} <small>{{tr(sourceType(field.path))}}</small>
 </button>}}</div>
-<button class="secondary wide" (click)="addRule()">{{tr('+ Map selected field')}}</button>
+<button class="secondary wide" [disabled]="!canEditMapping()||rules.length>=200" (click)="addRule()">{{tr('+ Map selected field')}}</button>
 <div class="schema-note">{{tr('Nested paths use dot notation. Rules run in a bounded engine without user code.')}} {{t('Up to 200 discovered fields. Arrays remain selectable leaves.','En fazla 200 keşfedilmiş alan. Diziler seçilebilir yapraklar olarak kalır.')}}</div>
 </section>
-<section class="panel rule-canvas" id="mapping-canvas" cdkDropList (cdkDropListDropped)="drop($event)">
+<section class="panel rule-canvas" id="mapping-canvas" cdkDropList [cdkDropListDisabled]="!canEditMapping()" (cdkDropListDropped)="drop($event)">
 <div class="panel-heading">
 <h2>{{tr('Field connections')}}</h2>
 <span class="count">{{rules.length}} {{t('rules','kural')}}</span>
 </div>@for(rule of rules;track $index;let index=$index){<div class="mapping-rule">
 <div class="connection">
-<input class="source-path" [attr.aria-label]="tr('Source field')" maxlength="200" [placeholder]="rule.operation==='concat'?'path, other.path':'Source path'" [(ngModel)]="rule.source">
+<input class="source-path" [attr.aria-label]="tr('Source field')" maxlength="200" [placeholder]="rule.operation==='concat'?'path, other.path':'Source path'" [(ngModel)]="rule.source" (ngModelChange)="mappingChanged()" [disabled]="!canEditMapping()">
 <i>&#8644;</i>
-<input [attr.aria-label]="tr('Target field')" [placeholder]="tr('Target field')" maxlength="200" [(ngModel)]="rule.target">
-<button class="remove" [attr.aria-label]="tr('Remove mapping rule')" (click)="rules.splice(index,1)">×</button>
+<input [attr.aria-label]="tr('Target field')" [placeholder]="tr('Target field')" maxlength="200" [(ngModel)]="rule.target" (ngModelChange)="mappingChanged()" [disabled]="!canEditMapping()">
+<button class="remove" [attr.aria-label]="tr('Remove mapping rule')" [disabled]="!canEditMapping()" (click)="removeRule(index)">×</button>
 </div>
 <div class="rule-options">
-<select [attr.aria-label]="tr('Rule operation')" [(ngModel)]="rule.operation">
+<select [attr.aria-label]="tr('Rule operation')" [(ngModel)]="rule.operation" (ngModelChange)="mappingChanged()" [disabled]="!canEditMapping()">
 @for(operation of operations;track operation.value){<option [value]="operation.value">{{tr(operation.label)}}</option>}
 </select>
-@if(['array','lookup','conditional'].includes(rule.operation)){<textarea class="code rule-json-value" [attr.aria-label]="tr('Rule value')" rows="3" maxlength="100000" [placeholder]="tr(ruleHint(rule.operation).placeholder)" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value"></textarea>}@else{<input [attr.aria-label]="tr('Rule value')" maxlength="100000" [placeholder]="tr(ruleHint(rule.operation).placeholder)" [disabled]="!ruleHint(rule.operation).usesValue" [attr.inputmode]="ruleHint(rule.operation).inputMode" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value">}
+@if(['array','lookup','conditional'].includes(rule.operation)){<textarea [disabled]="!canEditMapping()" class="code rule-json-value" [attr.aria-label]="tr('Rule value')" rows="3" maxlength="100000" [placeholder]="tr(ruleHint(rule.operation).placeholder)" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value" (ngModelChange)="mappingChanged()"></textarea>}@else{<input [attr.aria-label]="tr('Rule value')" maxlength="100000" [placeholder]="tr(ruleHint(rule.operation).placeholder)" [disabled]="!canEditMapping()||!ruleHint(rule.operation).usesValue" [attr.inputmode]="ruleHint(rule.operation).inputMode" [attr.aria-describedby]="'rule-help-'+index" [(ngModel)]="rule.value" (ngModelChange)="mappingChanged()">}
 <label class="checkbox">
-<input type="checkbox" [(ngModel)]="rule.required">{{tr('Required')}}</label>
+<input type="checkbox" [(ngModel)]="rule.required" (ngModelChange)="mappingChanged()" [disabled]="!canEditMapping()">{{tr('Required')}}</label>
 </div>
 <p class="rule-help" [id]="'rule-help-'+index">{{tr(ruleHint(rule.operation).help)}} <span>{{tr('Output')}}: {{tr(ruleHint(rule.operation).outputType)}}</span></p>
-</div>}<button class="text-button" (click)="addRule()">{{tr('+ Add field connection')}}</button>
+</div>}<button class="text-button" [disabled]="!canEditMapping()||rules.length>=200" (click)="addRule()">{{tr('+ Add field connection')}}</button>
 </section>
 <section class="panel schema">
 <div class="panel-heading">
@@ -388,9 +389,9 @@
 <section class="panel">
 <div class="panel-heading">
 <h2>{{tr('Test input')}}</h2>
-<button class="secondary" (click)="discoverSchema()">{{tr('Discover source fields')}}</button>
+<button class="secondary" [disabled]="busy()" (click)="discoverSchema()">{{tr('Discover source fields')}}</button>
 </div>
-<label>{{tr('JSON payload')}}<textarea class="code" rows="8" [(ngModel)]="mappingPayload">
+<label>{{tr('JSON payload')}}<textarea class="code" rows="8" [(ngModel)]="mappingPayload" [disabled]="!canEditMapping()" (ngModelChange)="mappingChanged()" maxlength="1048576">
 </textarea>
 </label>
 </section>
@@ -404,7 +405,7 @@
 <strong>{{mapping.name}}</strong>
 <span class="pill">v{{mapping.version}}</span>
 <span>{{mapping.rules.length}} {{t('rules','kural')}}</span>
-<button class="text-button" (click)="useMapping(mapping)">{{tr('Load version ›')}}</button>
+<button class="text-button" [disabled]="busy()" (click)="useMapping(mapping)">{{tr('Load version ›')}}</button>
 </div>}@empty{<div class="empty">{{tr('Save your first mapping to start a version history.')}}</div>}</section>
  }
  @if(page()==='Partners'){

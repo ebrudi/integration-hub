@@ -2,6 +2,7 @@ import {Component,Input,OnInit,ViewChild,ElementRef,ChangeDetectorRef,inject} fr
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ApiClient} from './api-client';
+import {keyboardNodePosition} from './workflow-accessibility';
 
 interface Node {id:string;type:string;x:number;y:number;config:Record<string,string>}
 interface Edge {from:string;to:string;label?:string}
@@ -25,32 +26,35 @@ export class WorkflowDesigner implements OnInit {
  undoStack:string[]=[];redoStack:string[]=[];private gesture:{kind:'node'|'pan';x:number;y:number;node?:Node;ox:number;oy:number;dirty?:boolean}|null=null;
  t(en:string,tr:string){return this.language==='tr'?tr:en} label(type:string){return this.language==='tr'?turkish[type]:labels[type]||type}
  get selected(){return this.graph.nodes.find(n=>n.id===this.selectedId)}
+ get canEdit(){return this.canDesign&&!this.busy}
+ nodeKey(event:KeyboardEvent,node:Node){if(event.target!==event.currentTarget)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();this.select(node);return}if(!this.canEdit)return;const position=keyboardNodePosition(event.key,event.shiftKey,node.x,node.y);if(position){event.preventDefault();event.stopPropagation();if(position.x!==node.x||position.y!==node.y){this.checkpoint();Object.assign(node,position)}}}
+ canvasKey(event:KeyboardEvent){if(event.target!==event.currentTarget)return;const vectors:Record<string,[number,number]>={ArrowLeft:[30,0],ArrowRight:[-30,0],ArrowUp:[0,30],ArrowDown:[0,-30]};const delta=vectors[event.key];if(delta){event.preventDefault();this.panX+=delta[0];this.panY+=delta[1]}else if(event.key==='Escape'){this.connecting=''}else if(event.key==='Home'){event.preventDefault();this.fit()}}
  hint(type:string){const h=hints[type];return h?this.t(h[0],h[1]):''}
  propertyKeys(node:Node){return [...new Set([...Object.keys(defaults[node.type]||{}),...(node.type==='Validate'?['schemaId']:[]),...Object.keys(node.config)])]}
  propertyValue(key:string){try{return JSON.parse(this.configText)[key]||''}catch{return ''}}
- setProperty(key:string,value:string){try{const config=JSON.parse(this.configText);if(key==='schemaId'&&!value.trim())delete config[key];else config[key]=value;this.configText=JSON.stringify(config,null,2)}catch{this.configError=this.t('Repair the JSON configuration first.','Önce JSON yapılandırmasını düzeltin.')}}
+ setProperty(key:string,value:string){if(!this.canEdit)return;try{const config=JSON.parse(this.configText);if(key==='schemaId'&&!value.trim())delete config[key];else config[key]=value;this.configText=JSON.stringify(config,null,2)}catch{this.configError=this.t('Repair the JSON configuration first.','Önce JSON yapılandırmasını düzeltin.')}}
  ngOnInit(){void this.action(()=>this.load())}
  async api(path:string,body?:unknown){return this.client.request(path,this.token,body)}
- async action(fn:()=>Promise<void>){this.busy=true;this.error='';try{await fn()}catch(e){this.error=e instanceof Error?e.message:String(e)}finally{this.busy=false;this.cdr.markForCheck()}}
+ async action(fn:()=>Promise<void>){if(this.busy)return;this.stop();this.busy=true;this.error='';try{await fn()}catch(e){this.error=e instanceof Error?e.message:String(e)}finally{this.busy=false;this.cdr.markForCheck()}}
  connectorProfiles:{id:string;name:string;operations:string[]}[]=[];
  async load(){[this.versions,this.connectorProfiles]=await Promise.all([this.api('/workflows'),this.api('/connectors')]);this.cdr.markForCheck()}
- chooseConnector(id:string){const node=this.selected;if(!node||node.type!=='HttpRequest')return;this.checkpoint();const profile=this.connectorProfiles.find(p=>p.id===id);node.config=profile?{connection:id,operation:profile.operations[0],...(id.includes('ftp')?{fileName:'customers.csv',pattern:'*.csv'}:{})}:{connection:id,method:id==='local-erp-health'?'GET':'POST'};this.configText=JSON.stringify(node.config,null,2);this.configError=''}
+ chooseConnector(id:string){if(!this.canEdit)return;const node=this.selected;if(!node||node.type!=='HttpRequest')return;this.checkpoint();const profile=this.connectorProfiles.find(p=>p.id===id);node.config=profile?{connection:id,operation:profile.operations[0],...(id.includes('ftp')?{fileName:'customers.csv',pattern:'*.csv'}:{})}:{connection:id,method:id==='local-erp-health'?'GET':'POST'};this.configText=JSON.stringify(node.config,null,2);this.configError=''}
  checkpoint(){this.undoStack.push(JSON.stringify(this.graph));if(this.undoStack.length>50)this.undoStack.shift();this.redoStack=[];this.validation=null;this.savedId=''}
- undo(){if(!this.undoStack.length)return;this.redoStack.push(JSON.stringify(this.graph));this.graph=JSON.parse(this.undoStack.pop()!);this.resetSelection()}
- redo(){if(!this.redoStack.length)return;this.undoStack.push(JSON.stringify(this.graph));this.graph=JSON.parse(this.redoStack.pop()!);this.resetSelection()}
+ undo(){if(!this.canEdit||!this.undoStack.length)return;this.redoStack.push(JSON.stringify(this.graph));this.graph=JSON.parse(this.undoStack.pop()!);this.resetSelection()}
+ redo(){if(!this.canEdit||!this.redoStack.length)return;this.undoStack.push(JSON.stringify(this.graph));this.graph=JSON.parse(this.redoStack.pop()!);this.resetSelection()}
  resetSelection(){this.selectedId='';this.savedId='';this.validation=null;this.connecting=''}
- rename(name:string){if(name!==this.graph.name){this.checkpoint();this.graph.name=name}}
- add(type:string,x=100+this.graph.nodes.length*35,y=80+this.graph.nodes.length*35){if(!this.canDesign||this.graph.nodes.length>=32)return;this.checkpoint();const node={id:crypto.randomUUID().slice(0,8),type,x:Math.max(0,x),y:Math.max(0,y),config:{...(defaults[type]||{})}};this.graph.nodes.push(node);this.select(node)}
+ rename(name:string){if(!this.canEdit)return;if(name!==this.graph.name){this.checkpoint();this.graph.name=name}}
+ add(type:string,x=100+this.graph.nodes.length*35,y=80+this.graph.nodes.length*35){if(!this.canEdit||this.graph.nodes.length>=32)return;this.checkpoint();const node={id:crypto.randomUUID().slice(0,8),type,x:Math.max(0,x),y:Math.max(0,y),config:{...(defaults[type]||{})}};this.graph.nodes.push(node);this.select(node)}
  paletteDrag(event:DragEvent,type:string){event.dataTransfer?.setData('text/plain',type)}
  drop(event:DragEvent){event.preventDefault();const type=event.dataTransfer?.getData('text/plain');if(type&&this.types.includes(type)){const r=(event.currentTarget as HTMLElement).getBoundingClientRect();this.add(type,(event.clientX-r.left-this.panX)/this.scale,(event.clientY-r.top-this.panY)/this.scale)}}
  select(node:Node){this.selectedId=node.id;this.configText=JSON.stringify(node.config,null,2);this.configError=''}
- applyConfig(){try{const value:unknown=JSON.parse(this.configText);if(!value||Array.isArray(value)||typeof value!=='object'||Object.values(value).some(v=>typeof v!=='string'))throw new Error(this.t('Use a JSON object with string values.','Metin değerleri içeren JSON nesnesi kullanın.'));if(this.selected){this.checkpoint();this.selected.config=value as Record<string,string>;this.notice=this.t('Node properties applied.','Düğüm özellikleri uygulandı.')}}catch(e){this.configError=e instanceof Error?e.message:String(e)}}
- remove(){if(!this.selected||!this.canDesign)return;this.checkpoint();this.graph.nodes=this.graph.nodes.filter(n=>n.id!==this.selectedId);this.graph.edges=this.graph.edges.filter(e=>e.from!==this.selectedId&&e.to!==this.selectedId);this.resetSelection()}
- port(node:Node,input:boolean){if(!this.canDesign)return;if(input&&this.connecting&&this.connecting!==node.id){if(!this.graph.edges.some(e=>e.from===this.connecting&&e.to===node.id)){this.checkpoint();this.graph.edges.push({from:this.connecting,to:node.id,...(this.edgeLabel?{label:this.edgeLabel}:{})})}this.connecting=''}else if(!input){this.connecting=node.id}}
- deleteEdge(index:number){if(this.canDesign){this.checkpoint();this.graph.edges.splice(index,1)}}
- startNode(event:PointerEvent,node:Node){if((event.target as HTMLElement).closest('button'))return;event.stopPropagation();this.select(node);if(!this.canDesign)return;this.gesture={kind:'node',x:event.clientX,y:event.clientY,node,ox:node.x,oy:node.y};(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)}
+ applyConfig(){if(!this.canEdit)return;try{const value:unknown=JSON.parse(this.configText);if(!value||Array.isArray(value)||typeof value!=='object'||Object.values(value).some(v=>typeof v!=='string'))throw new Error(this.t('Use a JSON object with string values.','Metin değerleri içeren JSON nesnesi kullanın.'));if(this.selected){this.checkpoint();this.selected.config=value as Record<string,string>;this.notice=this.t('Node properties applied.','Düğüm özellikleri uygulandı.')}}catch(e){this.configError=e instanceof Error?e.message:String(e)}}
+ remove(){if(!this.selected||!this.canEdit)return;this.checkpoint();this.graph.nodes=this.graph.nodes.filter(n=>n.id!==this.selectedId);this.graph.edges=this.graph.edges.filter(e=>e.from!==this.selectedId&&e.to!==this.selectedId);this.resetSelection()}
+ port(node:Node,input:boolean){if(!this.canEdit||(input&&node.type==='Start')||(!input&&node.type==='End'))return;if(input&&this.connecting&&this.connecting!==node.id){if(!this.graph.edges.some(e=>e.from===this.connecting&&e.to===node.id)){this.checkpoint();this.graph.edges.push({from:this.connecting,to:node.id,...(this.edgeLabel?{label:this.edgeLabel}:{})})}this.connecting=''}else if(!input){this.connecting=node.id}}
+ deleteEdge(index:number){if(this.canEdit){this.checkpoint();this.graph.edges.splice(index,1)}}
+ startNode(event:PointerEvent,node:Node){if((event.target as HTMLElement).closest('button'))return;event.stopPropagation();this.select(node);if(!this.canEdit)return;this.gesture={kind:'node',x:event.clientX,y:event.clientY,node,ox:node.x,oy:node.y};(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)}
  startPan(event:PointerEvent){if((event.target as HTMLElement).closest('.wf-node,button'))return;this.gesture={kind:'pan',x:event.clientX,y:event.clientY,ox:this.panX,oy:this.panY};(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)}
- move(event:PointerEvent){const g=this.gesture;if(!g)return;if(g.kind==='node'&&g.node){if(!g.dirty){if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)<4)return;this.checkpoint();g.dirty=true}g.node.x=Math.max(0,Math.min(2200,g.ox+(event.clientX-g.x)/this.scale));g.node.y=Math.max(0,Math.min(1400,g.oy+(event.clientY-g.y)/this.scale))}else{this.panX=g.ox+event.clientX-g.x;this.panY=g.oy+event.clientY-g.y}}
+ move(event:PointerEvent){const g=this.gesture;if(!g)return;if(g.kind==='node'&&g.node){if(!this.canEdit){this.stop();return}if(!g.dirty){if(Math.abs(event.clientX-g.x)+Math.abs(event.clientY-g.y)<4)return;this.checkpoint();g.dirty=true}g.node.x=Math.max(0,Math.min(2200,g.ox+(event.clientX-g.x)/this.scale));g.node.y=Math.max(0,Math.min(1400,g.oy+(event.clientY-g.y)/this.scale))}else{this.panX=g.ox+event.clientX-g.x;this.panY=g.oy+event.clientY-g.y}}
  stop(){this.gesture=null}
  zoom(delta:number){this.scale=Math.max(.35,Math.min(2,this.scale+delta))}
  wheel(event:WheelEvent){event.preventDefault();this.zoom(event.deltaY>0?-.1:.1)}
@@ -62,7 +66,7 @@ export class WorkflowDesigner implements OnInit {
  edgeY(edge:Edge){return ((this.graph.nodes.find(n=>n.id===edge.from)?.y||0)+(this.graph.nodes.find(n=>n.id===edge.to)?.y||0))/2+27}
  async validate(){await this.action(async()=>{this.validation=await this.api('/workflows/validate',this.graph)})}
  async save(){await this.action(async()=>{const version:Version=await this.api('/workflows',this.graph);this.savedId=version.id;await this.load();this.notice=this.t('Workflow version saved.','İş akışı sürümü kaydedildi.')})}
- use(version:Version){this.graph=structuredClone(version.graph);this.resetSelection();this.savedId=version.id;this.undoStack=[];this.redoStack=[];this.execution=null;void this.history()}
+ use(version:Version){if(this.busy)return;this.graph=structuredClone(version.graph);this.resetSelection();this.savedId=version.id;this.undoStack=[];this.redoStack=[];this.execution=null;void this.history()}
  async history(){if(this.savedId)await this.action(async()=>{this.executions=await this.api('/workflows/'+this.savedId+'/executions')})}
  async run(){if(!this.savedId)return;await this.action(async()=>{this.execution=await this.api('/workflows/'+this.savedId+'/run',{payload:this.payload,sourceFormat:this.sourceFormat});this.executions=await this.api('/workflows/'+this.savedId+'/executions')})}
  async inspect(id:string){await this.action(async()=>{this.execution=await this.api('/workflow-executions/'+id)})}
