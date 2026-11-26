@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+.env
+.env.*
+!.env.example
+artifacts/
+**/TestResults/
+**/playwright-report/
+**/test-results/
+.vs/
+*.user
