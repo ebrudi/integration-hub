@@ -2,9 +2,9 @@
 
 .NET 10, Angular 21, PostgreSQL ve RabbitMQ ile çalışan yerel B2B entegrasyon platformu. Görsel iş akışları, güvenli eşleme, kalıcı mesaj işleme ve sentetik protokol servisleri tek projede birlikte çalışır.
 
-**Yayın hazırlığı: v0.1.0-beta — yayımlanmadı.** Tüm demo verileri sentetiktir. Public repository oluşturulmadı, push yapılmadı, ücretli servis kullanılmadı ve nihai proje lisansı seçilmedi.
+**Public beta kaynak kodu · v0.1.0-beta · Apache-2.0.** Bu depo GitHub'da herkese açıktır ve inceleme/yerel değerlendirme içindir. Tüm demo verileri sentetiktir. Üretime hazır dağıtım iddiası yoktur; kalan doğrulama maddeleri [yayın hazırlığında](docs/RELEASE_READINESS.md) ve [güvenlik kanıtlarında](docs/phase-v/SECURITY.md) belgelenmiştir.
 
-Yerel doğrulama: **579 test/kontrol** başarılı: 313 backend unit, 23 integration, 19 frontend unit ve 23 gerçek Chrome testi dahil. Yedi güncel servis sağlıklı; 67 gerçek PNG mevcut. Kullanıcının beş kurallı mapping kaydı korundu. Çalışan yedi image için **kritik/yüksek bulgu yok**; 67 orta, 28 düşük ve bir sınıflandırılmamış bulgu sürüyor. Tam sonuçlar [test raporunda](docs/TEST_REPORT.md), sınırlar [yayın kapılarında](docs/RELEASE_READINESS.md). Gizlilik, lisans ve yayın onayları bekleniyor; üretim veya sıfır açık iddiası yoktur.
+**Doğrulama durumu:** yayın çalıştırmasında **313 backend unit testi ve 23 integration testi başarılı** oldu. Yayın ortamında frontend build/test tamamlanamadı; hosted CI ve tam container SBOM doğrulanmadı. Kapsam ve kalan işler için [test raporunu](docs/TEST_REPORT.md), [yayın hazırlığını](docs/RELEASE_READINESS.md) ve [güvenlik kanıtlarını](docs/phase-v/SECURITY.md) inceleyin. Üretime hazır olma veya sıfır açık iddiası yoktur.
 
 [English](README.md) · [Gerçek test sonuçları](docs/TEST_REPORT.md) · [API örnekleri](docs/API_EXAMPLES.md) · [Altı demo](docs/DEMO_WALKTHROUGH.md) · [Sorun giderme](docs/TROUBLESHOOTING.md)
 
@@ -44,7 +44,7 @@ Arayüz: http://localhost:4280 · API sağlık: http://localhost:5180/health · 
 
 Windows başlatıcıları Docker PATH eksikliğini yalnızca kendi süreçlerinde çözer; PowerShell ilkesi korunur. API, worker, web, PostgreSQL, RabbitMQ, ERP mock ve protokol mock Compose içindedir. Yalnızca API/web loopback portu yayımlar.
 
-Development kullanıcıları admin, developer, operator ve viewer; herkese açık sentetik başlangıç parolası **IntegrationHub!2026_Local**. Bu varsayılanlar Git geçmişinde vardır. İlk kurulumdan önce isteğe bağlı .env ayarları kullanılabilir. DEMO_PASSWORD değişikliği mevcut hash'leri değiştirmez; Admin parola sıfırlamasını kullanın. Production demo hesaplarını ve herkese açık signing-key önekini reddeder; varsayılan production yöneticisi oluşturmaz.
+Development kullanıcıları admin, developer, operator ve viewer rollerini kullanır. Seed edilen demo kimlik bilgilerini ve Compose varsayılanlarını herkese açık örnekler olarak değerlendirin: ilk kurulumdan önce .env içinde benzersiz yerel kimlik bilgileri belirleyin; bunları production ortamında kullanmayın ve development ortamını internete açmayın. DEMO_PASSWORD değişikliği mevcut hash'leri değiştirmez; Admin parola sıfırlama akışını kullanın. Production demo hesaplarını ve herkese açık signing-key önekini reddeder; varsayılan production yöneticisi oluşturmaz.
 
 Protokol mock ilk başlangıçta rastgele yerel kimlik bilgileri üretir. AES-256-GCM şifreli dosyalar ve ayrı master-key volume kullanılır; SFTP sağlanan host fingerprint olmadan bağlanmaz. Üretilen anahtar/parolalar Git'e yazılmaz. Protokol veri/secret/key/trust volume'lerini koruyun. Yerel şifreli depo bir KMS/HSM veya genel enterprise credential vault değildir.
 
@@ -114,4 +114,4 @@ Güncel sonuçların kaynağı [test raporu](docs/TEST_REPORT.md) ve [yayın kap
 
 [Şifreli yedekleme ve izole geri yükleme](docs/phase-iv/BACKUP_RESTORE.md), [yerel TLS/DR örnekleri](docs/phase-iv/PRODUCTION_OPERATIONS.md), [temiz kurulum doğrulaması](docs/phase-iv/CLEAN_INSTALL.md) ve [retention rehberi](docs/phase-iv/RETENTION.md) gerçek kapsamı açıklar. Retention varsayılan olarak kapalıdır; Admin önizlemesi ve süreli açık onayla en fazla50 kaydın içeriği temizlenebilir. Kimlik/idempotency/audit korunur; ana ortamda temizlik testi yapılmaz.
 
-Asenkron credential key-provider için yerel dosya uygulaması vardır; bulut KMS veya otomatik rotasyon kurulmadı. Apache-2.0 seçimi [lisans incelemesinde](docs/phase-iv/LICENSE_REVIEW.md) belgelenmiştir. Git author gizliliği, tarama engelleri ve yayın izinleri [kontrol listesinde](docs/GITHUB_PUBLISH_CHECKLIST.md) izlenir.
+Asenkron credential key-provider için yerel dosya uygulaması vardır; bulut KMS veya otomatik rotasyon kurulmadı. Apache-2.0 seçimi [lisans incelemesinde](docs/phase-iv/LICENSE_REVIEW.md) belgelenmiştir. Depo public olarak yayımlanmıştır; beta sürümünün kalan doğrulama ve operasyon kapıları [yayın kontrol listesinde](docs/GITHUB_PUBLISH_CHECKLIST.md) izlenir.
