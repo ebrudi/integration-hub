@@ -1,4 +1,4 @@
-# IntegrationHub v0.1.0-beta — unpublished release preparation
+# IntegrationHub v0.1.0-beta — release preparation
 
 This is a reviewable local release draft. The tag/release has not been created; no repository or public push has been performed. Package assembly versions are not changed by this document.
 

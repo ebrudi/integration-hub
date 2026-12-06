@@ -1,6 +1,6 @@
 # Protocol mock Python third-party notices
 
-Generated from pinned installed distributions. IntegrationHub project license remains undecided. License files remain installed in each distribution; this aggregate preserves supplied texts.
+Generated from pinned installed distributions. IntegrationHub is licensed under the Apache License, Version 2.0; see the repository root LICENSE file. License files remain installed in each distribution; this aggregate preserves supplied texts.
 
 ## bcrypt 5.0.0
 

@@ -106,7 +106,7 @@ Görüntüler yerel sentetik uygulamadan alınmıştır. [Phase IV UI raporu](do
 
 ## Lisans ve yayın
 
-Apache-2.0 öneridir; nihai karar verilmemiştir ve kaynak kod için lisans hakkı verilmiş sayılmaz. [Lisans önerisini](docs/product/LICENSE_PROPOSAL.md), [bağımlılık yükümlülüklerini](docs/product/DEPENDENCY_LICENSES.md) ve [üçüncü taraf bildirimlerini](THIRD_PARTY_NOTICES.md) inceleyin. ebrudi/integration-hub repository oluşturma, push, görünürlük ve v0.1.0-beta yayını kullanıcı onayına bağlıdır.
+IntegrationHub kaynak kodu Apache-2.0 ile lisanslanmıştır. [Bağımlılık yükümlülüklerini](docs/product/DEPENDENCY_LICENSES.md) ve [üçüncü taraf bildirimlerini](THIRD_PARTY_NOTICES.md) inceleyin. v0.1.0-beta yayını kalan yayın kapılarına bağlıdır.
 
 ## Phase IV kalite ve yayın denetimi
 
@@ -114,4 +114,4 @@ Güncel sonuçların kaynağı [test raporu](docs/TEST_REPORT.md) ve [yayın kap
 
 [Şifreli yedekleme ve izole geri yükleme](docs/phase-iv/BACKUP_RESTORE.md), [yerel TLS/DR örnekleri](docs/phase-iv/PRODUCTION_OPERATIONS.md), [temiz kurulum doğrulaması](docs/phase-iv/CLEAN_INSTALL.md) ve [retention rehberi](docs/phase-iv/RETENTION.md) gerçek kapsamı açıklar. Retention varsayılan olarak kapalıdır; Admin önizlemesi ve süreli açık onayla en fazla50 kaydın içeriği temizlenebilir. Kimlik/idempotency/audit korunur; ana ortamda temizlik testi yapılmaz.
 
-Asenkron credential key-provider için yerel dosya uygulaması vardır; bulut KMS veya otomatik rotasyon kurulmadı. MIT ve Apache-2.0 [karşılaştırıldı](docs/phase-iv/LICENSE_REVIEW.md); öneri Apache-2.0, nihai seçim kullanıcıya aittir. Git author gizliliği, tarama engelleri ve yayın izinleri [kontrol listesinde](docs/GITHUB_PUBLISH_CHECKLIST.md) açıktır. GitHub push/public yayın yapılmadı.
+Asenkron credential key-provider için yerel dosya uygulaması vardır; bulut KMS veya otomatik rotasyon kurulmadı. Apache-2.0 seçimi [lisans incelemesinde](docs/phase-iv/LICENSE_REVIEW.md) belgelenmiştir. Git author gizliliği, tarama engelleri ve yayın izinleri [kontrol listesinde](docs/GITHUB_PUBLISH_CHECKLIST.md) izlenir.

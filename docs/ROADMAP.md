@@ -14,7 +14,7 @@ Updated 2026-11-27. The local beta and production/enterprise ambitions have sepa
 | UX |Keyboard/busy/preview/focus fixes, real multi-theme/language/browser evidence|Full dynamic diagnostics/localization and assistive-technology certification |
 | Release |Independent audit, actual tests/screenshots/notices/local CI definition|OS image scan blocked, owner privacy/license/publication decisions, observed hosted CI |
 
-Exact counts/evidence: TEST_REPORT. Current gates: RELEASE_READINESS. No source LICENSE, public push or paid service has been authorized.
+Exact counts/evidence: TEST_REPORT. Current gates: RELEASE_READINESS. Apache-2.0 is selected; public push remains subject to final release gates.
 
 ## Phase V verified increment
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-This document preserves license and copyright notices supplied with the installed frontend runtime dependencies listed below. It does not select or grant a license for IntegrationHub itself. The final project license remains pending owner approval.
+This document preserves license and copyright notices supplied with the installed frontend runtime dependencies listed below. IntegrationHub is licensed under the Apache License, Version 2.0; see the repository root LICENSE file. These notices do not replace the applicable third-party licenses.
 
 Package versions and full texts below were read from installed packages after dependency installation. Acknowledging a runtime dependency does not claim every module is present in the final tree-shaken bundle. Retain bundler-emitted legal comments as well.
 

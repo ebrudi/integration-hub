@@ -2,13 +2,13 @@ name: integrationhub
 x-app-environment: &app-environment
   DOTNET_ENVIRONMENT: Development
   ASPNETCORE_ENVIRONMENT: Development
-  ConnectionStrings__Database: Host=postgres;Port=5432;Database=integrationhub;Username=integrationhub;Password=${POSTGRES_PASSWORD:-ihub_local_database_2026}
-  Jwt__Key: ${JWT_KEY:-development-only-integrationhub-signing-key-2026-change-before-production}
-  DEMO_PASSWORD: ${DEMO_PASSWORD:-IntegrationHub!2026_Local}
+  ConnectionStrings__Database: Host=postgres;Port=5432;Database=integrationhub;Username=integrationhub;Password=${POSTGRES_PASSWORD:-example-only-local-postgres-password}
+  Jwt__Key: ${JWT_KEY:-example-only-local-jwt-signing-key-not-for-production}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-LocalDemoOnly-ChangeMe-2026!}
   ERP__Url: http://erp-mock:8080/orders
   RabbitMQ__Host: rabbitmq
   RabbitMQ__Username: integrationhub
-  RabbitMQ__Password: ${RABBITMQ_PASSWORD:-ihub_local_broker_2026}
+  RabbitMQ__Password: ${RABBITMQ_PASSWORD:-example-only-local-rabbitmq-password}
 services:
   postgres:
     mem_limit: 512m
@@ -20,7 +20,7 @@ services:
     environment:
       POSTGRES_DB: integrationhub
       POSTGRES_USER: integrationhub
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ihub_local_database_2026}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-example-only-local-postgres-password}
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -36,7 +36,7 @@ services:
     hostname: ${INTEGRATIONHUB_BROKER_HOSTNAME:-integrationhub-broker}
     environment:
       RABBITMQ_DEFAULT_USER: integrationhub
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-ihub_local_broker_2026}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-example-only-local-rabbitmq-password}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:

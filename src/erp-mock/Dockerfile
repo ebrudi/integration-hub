@@ -4,6 +4,7 @@ RUN python -m pip uninstall --yes pip && python -c "import shutil,sysconfig; shu
 WORKDIR /app
 COPY server.py .
 COPY health.py .
+COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
 USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s CMD python health.py

@@ -2,9 +2,9 @@
 
 A local B2B integration workspace built with .NET 10, Angular 21, PostgreSQL and RabbitMQ. It connects bounded visual workflows, safe mapping, durable messages and synthetic protocol services in one runnable project.
 
-**Release preparation: v0.1.0-beta — unpublished.** All demo data is synthetic. No public repository, push, paid service or final project-license decision has been made.
+**Release preparation: v0.1.0-beta.** All demo data is synthetic. Apache-2.0 is the selected project license; public publication remains subject to final release checks.
 
-Verified locally: **579 tests/checks**, including 313 backend unit, 23 integration, 19 frontend unit and 23 real Chrome tests. Seven patched services are healthy, and 67 real PNGs are available. Exact accounting and earlier failures are in the [test report](docs/TEST_REPORT.md). The exact seven deployed images match reviewed scans: **zero Critical/High**, with 67 Medium, 28 Low and one Unknown remaining. NuGet, npm and ten exact Python pins report no advisories in checked feeds. Release stays HOLD for owner privacy/license/publication decisions. See [release gates](docs/RELEASE_READINESS.md) and [security evidence](docs/phase-v/SECURITY.md).
+Verified locally: **579 tests/checks**, including 313 backend unit, 23 integration, 19 frontend unit and 23 real Chrome tests. Seven patched services are healthy, and 67 real PNGs are available. Exact accounting and earlier failures are in the [test report](docs/TEST_REPORT.md). The exact seven deployed images match reviewed scans: **zero Critical/High**, with 67 Medium, 28 Low and one Unknown remaining. NuGet, npm and ten exact Python pins report no advisories in checked feeds. Release remains subject to the residual operational gates in [release readiness](docs/RELEASE_READINESS.md) and [security evidence](docs/phase-v/SECURITY.md).
 
 [Türkçe](README.tr.md) · [Actual test results](docs/TEST_REPORT.md) · [API examples](docs/API_EXAMPLES.md) · [Six demos](docs/DEMO_WALKTHROUGH.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
@@ -48,7 +48,7 @@ docker compose up --build -d
 
 Windows launchers resolve Docker for their process when it is absent from PATH. Existing PowerShell policy is preserved. The Compose configuration includes API, worker, web, PostgreSQL, RabbitMQ, ERP mock and a protocol mock; only API/web publish loopback ports.
 
-Development users are admin, developer, operator and viewer, with public synthetic initial password **IntegrationHub!2026_Local**. These public defaults already exist in Git history. Optional .env overrides must be supplied before first seeding; changing DEMO_PASSWORD later does not rotate existing hashes. Use Admin password reset. Production rejects demo identities and the public signing-key prefix; no default production administrator is created.
+Development users are admin, developer, operator and viewer, with the synthetic local-demo initial password **LocalDemoOnly-ChangeMe-2026!**. The values in `.env.example` and the Compose fallbacks are public examples for local development only; never use them in production or expose the development sandbox publicly. Optional `.env` overrides must be supplied before first seeding; changing `DEMO_PASSWORD` later does not rotate existing hashes. Use Admin password reset. Production rejects demo identities and the public signing-key prefix; no default production administrator is created.
 
 The protocol mock initializes random local credentials automatically. Credentials use AES-256-GCM envelopes with a separate runtime master-key volume; SFTP requires its provisioned host fingerprint. No generated key/password is checked in. Preserve all protocol data/secret/key/trust volumes. The asynchronous key-provider boundary has a bounded local file implementation; no cloud KMS or rotation service is activated.
 
@@ -112,7 +112,7 @@ Images are genuine local synthetic application captures. The [Phase V UI evidenc
 
 ## License and publication
 
-The suggested source license is Apache-2.0; the owner has not selected a final license and no source license grant is implied. Review the [proposal](docs/product/LICENSE_PROPOSAL.md), [dependency obligations](docs/product/DEPENDENCY_LICENSES.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Creating ebrudi/integration-hub, pushing, selecting visibility and publishing v0.1.0-beta require owner approval.
+IntegrationHub is licensed under the [Apache License 2.0](LICENSE). Review the [dependency obligations](docs/product/DEPENDENCY_LICENSES.md) and [third-party notices](THIRD_PARTY_NOTICES.md). Dependency licenses remain separate from the project license; public publication follows the release checklist.
 
 ## Release and recovery audit
 

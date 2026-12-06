@@ -20,3 +20,12 @@ artifacts/
 **/.aot/
 tests/e2e/results.json
 tests/e2e/artifacts/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.dump
+*.bak
+*.sqlite
+*.db

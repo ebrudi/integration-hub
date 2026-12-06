@@ -54,18 +54,18 @@ The frontend switched from Angular CLI/build to Angular compiler-cli AOT plus Ba
 ## Containers and redistribution boundaries
 
 - PostgreSQL17.9-alpine: server uses the [PostgreSQL License](https://www.postgresql.org/about/licence/).
-- RabbitMQ4.2.5-alpine: server is MPL-2.0; [official source license](https://github.com/rabbitmq/rabbitmq-server/blob/v4.2.5/LICENSE). Network request to this exact source failed during review, so local image license-file confirmation remains pending.
+- RabbitMQ4.2.9-alpine: server is documented as MPL-2.0; the local Compose reference and digest are exact, but the exact image filesystem license notice was not available for this offline review. Retain the server's applicable MPL-2.0 notice with image redistribution.
 - .NET SDK/runtime, Node22.22.0, nginx and Python images contain additional runtime and OS packages with their own licenses. This direct-package inventory does not clear those transitive container components. Record resolved image digests and generate a container SBOM before distribution.
 - Docker Desktop terms are separate; this repository does not grant rights to third-party tooling.
 
-MIT/0BSD/PostgreSQL and Apache-2.0 dependency declarations are compatible candidates for the proposed permissive portfolio release when notices and license obligations are retained. MPL-2.0 service distribution requires its own source/notice obligation review; it is not overridden by the application's chosen license. No project LICENSE file or final license grant is created here.
+MIT/0BSD/PostgreSQL and Apache-2.0 dependency declarations are compatible candidates for the Apache-2.0 project release when notices and license obligations are retained. MPL-2.0 service distribution requires its own source/notice obligation review; it is not overridden by the application's chosen license.
 
 ## Outstanding release evidence
 
 1. Keep final SSH.NET license/vulnerability evidence aligned with the committed dependency graph (cached MIT declaration verified).
 2. Preserve required notices for the completed npm lockfile inventory; current13 direct exact-version registry declarations and103 lockfile package records have now been inspected.
 3. Review complete NuGet transitive license inventory, runtime images and required third-party NOTICE files.
-4. Obtain owner approval for the IntegrationHub license and public publication separately.
+4. Preserve the selected Apache-2.0 LICENSE and obtain public publication approval separately.
 
 ## Restored transitive NuGet inventory
 
@@ -100,7 +100,7 @@ Specific obligations to retain in release preparation:
 
 Re-enumerated all seven current project.assets.json files on 2026-11-26: 87 unique NuGet package/version records. Added RabbitMQ.Client 7.3.0 (Apache-2.0 OR MPL-2.0) and System.Threading.RateLimiting 8.0.0 (MIT). There are 14 distinct direct packages. The existing URL-only xunit.abstractions classification caveat remains. See the generated [table](NUGET_LICENSE_INVENTORY.md) and JSON inventory.
 
-The RabbitMQ nupkg contains no standalone LICENSE/NOTICE files. Root THIRD_PARTY_NOTICES retains its nuspec copyright and the complete unmodified LICENSE dual-license declaration plus LICENSE-APACHE2 fetched from nuspec upstream commit 04db999754ef756a370a63633dee2a75bd44d882. Apache-2.0 is the dependency redistribution option only; the IntegrationHub license remains pending owner approval. The cached System.Threading.RateLimiting MIT license and its entire supplied third-party notices are also preserved. Supplied ecosystem notices can cover components beyond this assembly; this is not a complete container SBOM.
+The RabbitMQ nupkg contains no standalone LICENSE/NOTICE files. Root THIRD_PARTY_NOTICES retains its nuspec copyright and the complete unmodified LICENSE dual-license declaration plus LICENSE-APACHE2 fetched from nuspec upstream commit 04db999754ef756a370a63633dee2a75bd44d882. Apache-2.0 is the selected IntegrationHub project license; dependency licenses remain separate. The cached System.Threading.RateLimiting MIT license and its entire supplied third-party notices are also preserved. Supplied ecosystem notices can cover components beyond this assembly; this is not a complete container SBOM.
 
 API and Worker Dockerfiles now copy root THIRD_PARTY_NOTICES.md into /app/THIRD_PARTY_NOTICES.md before USER app. Root final rebuild/inspection must verify that newly built images contain it; Dockerfile edits alone do not change existing images. Frontend notice packaging was not changed.
 

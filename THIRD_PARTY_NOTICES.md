@@ -2,7 +2,7 @@
 
 Phase III: SSH.NET 2026.0.1, already included in this inventory under MIT, is now also a direct Infrastructure runtime dependency. The separate protocol mock image redistributes ten pinned Python dependencies; its complete supplied license texts are retained in `src/protocol-mock/THIRD_PARTY_NOTICES.md` and copied into that image. See `docs/phase-iii/PROTOCOL_LICENSES.md` and `PYTHON_LICENSE_INVENTORY.json`. This does not select a project license for IntegrationHub.
 
-This document preserves license and copyright notices supplied with the frontend runtime dependencies and added backend messaging dependencies listed below. It does not select or grant a license for IntegrationHub itself. The final project license remains pending owner approval.
+This document preserves license and copyright notices supplied with the frontend runtime dependencies and added backend messaging dependencies listed below. IntegrationHub is licensed under the Apache License, Version 2.0; see the root LICENSE file. These notices do not replace the applicable third-party licenses.
 
 Package versions and full texts below were read from installed packages after dependency installation. Acknowledging a runtime dependency does not claim every module is present in the final tree-shaken bundle. Retain bundler-emitted legal comments as well.
 
@@ -452,7 +452,7 @@ The backend uses separately restored NuGet packages. Preserve package-supplied c
 
 xUnit, coverlet, Testcontainers, SSH.NET and Microsoft.NET.Test.Sdk are test/development dependencies here; exact versions and declarations appear in the NuGet inventory. They are not browser runtime code.
 
-PostgreSQL uses the [PostgreSQL License](https://www.postgresql.org/about/licence/). RabbitMQ server uses [MPL-2.0](https://github.com/rabbitmq/rabbitmq-server/blob/v4.2.5/LICENSE). Images include additional OS/runtime software; retain their supplied notices and inspect the image SBOM before external redistribution. The project license does not override those licenses.
+PostgreSQL uses the [PostgreSQL License](https://www.postgresql.org/about/licence/). The Compose deployment uses RabbitMQ server `4.2.9-alpine`; the local evidence confirms the image reference and digest but does not contain the exact image's filesystem license notice. RabbitMQ server's MPL-2.0 obligation remains applicable and must be retained with the image distribution. Images include additional OS/runtime software; retain their supplied notices and inspect the image SBOM before external redistribution. The project license does not override those licenses.
 
 ## Build-tool data attribution
 
